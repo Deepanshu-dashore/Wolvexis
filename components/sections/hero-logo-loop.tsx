@@ -1,0 +1,147 @@
+"use client"
+
+import React from "react"
+import LogoLoop, { LogoItem } from "@/components/ui/logo-loop"
+
+const techLogos: LogoItem[] = [
+  {
+    node: (
+      <div className="flex items-center gap-2.5">
+        <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M18.66 0C19.4 0 20 .6 20 1.34v21.32c0 .74-.6 1.34-1.34 1.34H5.34C4.6 24 4 23.4 4 22.66V1.34C4 .6 4.6 0 5.34 0h13.32zm-7.61 14.12l-3.32-5.46H6.1v6.68h1.49v-4.99l3.05 4.99h1.61v-6.68h-1.49v5.46h.29zm6.65-4.47h-3.41v1.65h3.19v1.27h-3.19v1.31h3.41v1.27h-4.9V8.38h4.9v1.27z" />
+        </svg>
+        <span className="font-semibold text-sm tracking-tight">Next.js 16</span>
+      </div>
+    ),
+    title: "Next.js 16",
+    hoverColor: "#17191B"
+  },
+  {
+    node: (
+      <div className="flex items-center gap-2.5">
+        <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="12" r="2" />
+          <path d="M12 4.5C7.3 4.5 3.5 7.8 3.5 12s3.8 7.5 8.5 7.5 8.5-3.3 8.5-7.5-3.8-7.5-8.5-7.5zm0 13c-3.6 0-6.5-2.5-6.5-5.5S8.4 6.5 12 6.5s6.5 2.5 6.5 5.5-2.9 5.5-6.5 5.5z" opacity="0.3" />
+          <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(90 12 12)" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(150 12 12)" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+        <span className="font-semibold text-sm tracking-tight">React 19</span>
+      </div>
+    ),
+    title: "React 19",
+    hoverColor: "#61DAFB"
+  },
+  {
+    node: (
+      <div className="flex items-center gap-2.5">
+        <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M1.5 0h21l-1.9 21.4L12 24l-8.6-2.6L1.5 0zm17.3 5.4H5.2l.3 3.6h12.9l-.3 3.5H9.1l.2 2.5h8.6l-.5 5.3-5.4 1.5-5.4-1.5-.3-3.6H4l.6 5.8 7.4 2.1 7.4-2.1.8-10.7z" />
+        </svg>
+        <span className="font-semibold text-sm tracking-tight">TypeScript</span>
+      </div>
+    ),
+    title: "TypeScript",
+    hoverColor: "#3178C6"
+  },
+  {
+    node: (
+      <div className="flex items-center gap-2.5">
+        <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M11.9 0C5.9 0 5.4 2.6 5.4 2.6l.01 2.7h6.6v.9H3.7S0 5.7 0 11.8c0 6.1 3.2 5.9 3.2 5.9h1.9v-2.7c0-3.1 2.6-2.9 2.6-2.9h6.4s2.5.1 2.5-2.5V2.6S16.9 0 11.9 0zm-3 1.8c.6 0 1.1.5 1.1 1.1s-.5 1.1-1.1 1.1-1.1-.5-1.1-1.1.5-1.1 1.1-1.1zM12.1 24c6 0 6.5-2.6 6.5-2.6l-.01-2.7h-6.6v-.9h8.3s3.7.5 3.7-5.6c0-6.1-3.2-5.9-3.2-5.9h-1.9v2.7c0 3.1-2.6 2.9-2.6 2.9H9.9s-2.5-.1-2.5 2.5v6.9s-.3 2.6 4.7 2.6zm3-1.8c-.6 0-1.1-.5-1.1-1.1s.5-1.1 1.1-1.1 1.1.5 1.1 1.1-.5 1.1-1.1 1.1z" />
+        </svg>
+        <span className="font-semibold text-sm tracking-tight">Python Core</span>
+      </div>
+    ),
+    title: "Python",
+    hoverColor: "#3776AB"
+  },
+  {
+    node: (
+      <div className="flex items-center gap-2.5">
+        <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 14.93V18h-2v-1.07c-2.3-.4-4-2.13-4-4.43h2c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5c0-1.16-.76-2.13-1.83-2.42l-1.42-.39C9.28 9.3 8 7.79 8 6c0-2.3 1.7-4.03 4-4.43V0h2v1.57c2.3.4 4 2.13 4 4.43h-2c0-1.38-1.12-2.5-2.5-2.5S11 4.62 11 6c0 1.16.76 2.13 1.83 2.42l1.42.39C15.72 9.2 17 10.71 17 12.5c0 2.3-1.7 4.03-4 4.43z" />
+        </svg>
+        <span className="font-semibold text-sm tracking-tight">PostgreSQL</span>
+      </div>
+    ),
+    title: "PostgreSQL",
+    hoverColor: "#336791"
+  },
+  {
+    node: (
+      <div className="flex items-center gap-2.5">
+        <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8.2 12.8c-.8 0-1.4.3-1.9.9l-.1-.8H4.6v8.9h1.7v-4.7c.4.6 1 1 1.8 1 1.8 0 3.2-1.4 3.2-3.7 0-2.3-1.4-3.6-3.1-3.6zm-.2 5.9c-.9 0-1.6-.7-1.6-2.2 0-1.5.7-2.2 1.6-2.2s1.6.7 1.6 2.2c0 1.5-.7 2.2-1.6 2.2zm11.9-5.9c-1 0-1.9.5-2.3 1.3V8.8h-1.7v10h1.7v-4.4c0-1.6.8-2.3 1.9-2.3.9 0 1.4.5 1.4 1.5v5.2h1.7v-5.6c0-1.8-1-2.9-2.7-2.9zM1.9 14.5l14.2-8.2c.4-.2.8-.2 1.2 0l4.8 2.8c.4.2.6.6.6 1v11.8c0 .4-.2.8-.6 1l-4.8 2.8c-.4.2-.8.2-1.2 0L1.9 17.5c-.4-.2-.6-.6-.6-1v-1c0-.4.2-.8.6-1z" />
+        </svg>
+        <span className="font-semibold text-sm tracking-tight">AWS Cloud</span>
+      </div>
+    ),
+    title: "AWS Cloud",
+    hoverColor: "#FF9900"
+  },
+  {
+    node: (
+      <div className="flex items-center gap-2.5">
+        <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L1.6 6v12L12 24l10.4-6V6L12 0zm0 2.3l8.4 4.8-2.6 1.5L12 5.3 6.2 8.6 3.6 7.1 12 2.3zm-8.4 6.3l2.6 1.5v6.5l-2.6-1.5V8.6zm4.6 7.6v-6.5l3.8 2.2v6.5l-3.8-2.2zm5.6 2.2v-6.5l3.8-2.2v6.5l-3.8 2.2zm4.6-3.7V8.2l2.6-1.5v6.5l-2.6 1.5z" />
+        </svg>
+        <span className="font-semibold text-sm tracking-tight">Kubernetes</span>
+      </div>
+    ),
+    title: "Kubernetes",
+    hoverColor: "#326CE5"
+  },
+  {
+    node: (
+      <div className="flex items-center gap-2.5">
+        <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M13.98 11.08h1.99v1.98h-1.99zm-2.98 0h1.99v1.98H11zm-2.99 0h1.99v1.98H8.01zm-2.99 0h1.99v1.98H5.02zm5.97-2.98h1.99v1.98H11zm-2.99 0h1.99v1.98H8.01zm-2.99 0h1.99v1.98H5.02zm8.96 0h1.99v1.98h-1.99zm-2.99-2.98h1.99v1.98H11zm12.96 8.94c-.45-.3-1.57-.45-2.52-.37-.15-.75-.6-1.5-1.2-1.95l-.6.45c.45.45.75 1.05.9 1.65-.9.3-2.4.45-3.6-.3-.3-.15-.6-.15-.9-.15H.97c-.3 0-.6.15-.9.45-.15.45.15.9.6.9 1.2.15 2.1.45 2.7 1.05.6.6.9 1.35.9 2.25 0 2.85 2.55 5.1 7.2 5.1 4.5 0 7.8-2.1 8.7-5.7 1.5 0 3-.6 3.75-1.95.3-.45.3-.9.15-1.35z" />
+        </svg>
+        <span className="font-semibold text-sm tracking-tight">Docker</span>
+      </div>
+    ),
+    title: "Docker",
+    hoverColor: "#2496ED"
+  },
+]
+
+export function HeroLogoLoop() {
+  return (
+    <section className="relative w-full bg-[#FAF9F6] border-b border-[#E2E6EB] py-10 overflow-hidden z-20">
+      {/* Centered Heading matching reference image: media_1795884086768_50fd96b8.png */}
+      <div className="site-container text-center mb-8">
+        <p className="text-xs sm:text-sm font-medium text-[#5A626A] tracking-normal">
+          Powering resilient digital architectures &amp; cloud systems for forward-thinking organizations
+        </p>
+      </div>
+
+      {/* Dashed Border Node Grid Container — matching exact reference design */}
+      <div className="w-full border-t border-b border-dashed border-[#D1D5DB] bg-white">
+        {/* Continuous Smooth Loop with Dashed Node Cells */}
+        <LogoLoop
+          logos={techLogos}
+          speed={60}
+          direction="left"
+          logoHeight={24}
+          gap={0}
+          scaleOnHover={false}
+          hoverSpeed={0}
+          fadeOut={true}
+          fadeOutWidth={0.08}
+          labels="none"
+          ariaLabel="Technology ecosystem powering Wolvexis Technologies"
+          className="text-[#5A626A]"
+          renderItem={(item) => (
+            <div className="flex items-center justify-center px-10 py-7 min-w-[210px] h-[92px] border-r border-dashed border-[#D1D5DB] transition-all duration-200 group hover:bg-[#FAF9F6] cursor-default">
+              <div className="text-[#4B5563] group-hover:text-[#17191B] opacity-75 group-hover:opacity-100 group-hover:scale-105 transition-all duration-200">
+                {'node' in item ? item.node : <span>{item.title}</span>}
+              </div>
+            </div>
+          )}
+        />
+      </div>
+    </section>
+  )
+}
+export default HeroLogoLoop

@@ -15,7 +15,7 @@ interface RevealProps {
   y?: number
 }
 
-export function FadeReveal({ children, className = "", delay = 0, y = 30 }: RevealProps) {
+export function FadeReveal({ children, className = "", delay = 0, y = 24 }: RevealProps) {
   const elRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -35,17 +35,20 @@ export function FadeReveal({ children, className = "", delay = 0, y = 30 }: Reve
         {
           opacity: 1,
           y: 0,
-          duration: 0.9,
+          duration: 0.8,
           delay,
           ease: "power2.out",
           scrollTrigger: {
             trigger: el,
-            start: "top 88%",
+            start: "top 90%",
             toggleActions: "play none none none",
           },
         }
       )
     }, elRef)
+
+    // Refresh triggers to ensure correct layout calculations
+    ScrollTrigger.refresh()
 
     return () => ctx.revert()
   }, [delay, y])

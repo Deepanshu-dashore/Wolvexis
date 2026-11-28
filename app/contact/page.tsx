@@ -1,7 +1,9 @@
 "use client"
 
 import { useState } from "react"
-import { Mail, MapPin, Globe, CheckCircle2, AlertCircle, Loader2 } from "lucide-react"
+import { Mail, MapPin, Globe, CheckCircle2, AlertCircle, Loader2, Sparkles, Shield } from "lucide-react"
+import Lanyard from "@/components/ui/lanyard"
+import { BorderGlow } from "@/components/ui/border-glow"
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -248,60 +250,116 @@ export default function ContactPage() {
               )}
             </div>
 
-            {/* Right Column: Contact Details & SLA */}
-            <div className="lg:col-span-5 space-y-8">
-              <div className="bg-[#0B1F44] text-white p-8 sm:p-10 space-y-6">
-                <span className="text-xs font-mono text-[#D4AF6A] uppercase tracking-widest font-semibold">
-                  Direct Inquiries
-                </span>
-                <h3 className="text-2xl font-heading font-semibold text-white">
-                  Engineering Hub &amp; Engagement
-                </h3>
-                <p className="text-sm text-white/80 leading-relaxed font-light">
-                  We engage with organizations through structured advisory calls, architecture workshops,
-                  and fixed-scope discovery sprints.
-                </p>
+            {/* Right Column: 3D Interactive Lanyard Access Pass */}
+            <div className="lg:col-span-5 flex flex-col justify-start">
+              <div className="bg-[#0B1F44] border border-[#132D5E] p-6 flex flex-col justify-between relative overflow-hidden h-[540px] shadow-sm">
+                <div className="w-full flex items-center justify-between text-xs font-mono text-[#D4AF6A] pb-3 border-b border-white/10 z-10">
+                  <span className="tracking-wider uppercase font-semibold">Wolvexis Secure Pass</span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-mono font-medium">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    ENG-LEAD
+                  </span>
+                </div>
 
-                <div className="space-y-4 pt-4 border-t border-[#132D5E] text-xs text-white/90">
-                  <div className="flex items-start gap-3">
-                    <Mail className="w-4 h-4 text-[#D4AF6A] shrink-0 mt-0.5" />
-                    <div>
-                      <span className="block font-semibold text-white">General &amp; Technical RFQs</span>
-                      <a href="mailto:contact@wolvexistechnologies.com" className="hover:text-white underline">
-                        contact@wolvexistechnologies.com
-                      </a>
+                {/* 3D Lanyard Interactive Canvas */}
+                <div className="w-full flex-1 relative flex items-center justify-center">
+                  <Lanyard
+                    frontImage="/logo/03_reversed_horizontal_dark_background.png"
+                    backImage="/logo/05_monochrome_white_transparent.png"
+                    cardColor="#0B1F44"
+                    finish="holographic"
+                    metal="gold"
+                    strapColor="#06122B"
+                    orientation="portrait"
+                    size={0.62}
+                    interactive={true}
+                    gravity={0.9}
+                    elasticity={0.4}
+                    damping={0.45}
+                  />
+                </div>
+
+                <div className="w-full pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/60 z-10">
+                  <span className="flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#D4AF6A]" />
+                    <span>DRAG TO ROTATE • TAP TO FLIP</span>
+                  </span>
+                  <span className="text-[#D4AF6A] font-semibold">3D INTERACTIVE</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Relocated Direct Inquiries & Engagement Protocol with BorderGlow */}
+          <div className="mt-16">
+            <BorderGlow
+              glowColor="40 80 80"
+              backgroundColor="#0B1F44"
+              borderRadius={16}
+              glowRadius={36}
+              glowIntensity={1.2}
+              colors={['#D4AF6A', '#2563EB', '#EF476F']}
+              animated={true}
+              className="w-full"
+            >
+              <div className="p-8 sm:p-12 text-white space-y-8">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-6">
+                  <div>
+                    <span className="text-xs font-mono text-[#D4AF6A] uppercase tracking-widest font-semibold block mb-1">
+                      Direct Inquiries &amp; Engagement Protocol
+                    </span>
+                    <h3 className="text-2xl sm:text-3xl font-heading font-semibold text-white">
+                      Engineering Hub &amp; Architecture Advisory
+                    </h3>
+                  </div>
+                  <div className="flex items-center gap-2 px-3.5 py-2 bg-white/10 border border-white/15 text-xs font-mono text-[#D4AF6A]">
+                    <span className="w-2 h-2 rounded-full bg-[#D4AF6A] animate-pulse" />
+                    <span>Guaranteed Response &lt; 24h</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-white/90">
+                  <div className="space-y-2 p-5 bg-white/5 border border-white/10 rounded-xs">
+                    <div className="flex items-center gap-2.5 text-[#D4AF6A] font-semibold text-sm">
+                      <Mail className="w-4 h-4 shrink-0" />
+                      <span>General &amp; Technical RFQs</span>
                     </div>
+                    <a href="mailto:contact@wolvexistechnologies.com" className="text-white hover:text-[#D4AF6A] underline block text-sm pt-1 break-all">
+                      contact@wolvexistechnologies.com
+                    </a>
+                    <p className="text-white/60 text-[11px] pt-1 leading-normal font-light">
+                      Submit project requirements, architecture RFQs, or tender documents directly to our engineering practice.
+                    </p>
                   </div>
 
-                  <div className="flex items-start gap-3">
-                    <MapPin className="w-4 h-4 text-[#D4AF6A] shrink-0 mt-0.5" />
-                    <div>
-                      <span className="block font-semibold text-white">Engineering Offices</span>
-                      <span>Wolvexis Technologies Enterprise Practice</span>
+                  <div className="space-y-2 p-5 bg-white/5 border border-white/10 rounded-xs">
+                    <div className="flex items-center gap-2.5 text-[#D4AF6A] font-semibold text-sm">
+                      <MapPin className="w-4 h-4 shrink-0" />
+                      <span>Engineering Offices</span>
                     </div>
+                    <p className="text-white text-sm pt-1 font-medium">
+                      Wolvexis Technologies Enterprise Practice
+                    </p>
+                    <p className="text-white/60 text-[11px] pt-1 leading-normal font-light">
+                      Available for hybrid architecture sprints, onsite discovery workshops, and technical reviews.
+                    </p>
                   </div>
 
-                  <div className="flex items-start gap-3">
-                    <Globe className="w-4 h-4 text-[#D4AF6A] shrink-0 mt-0.5" />
-                    <div>
-                      <span className="block font-semibold text-white">Response Guarantee</span>
-                      <span>Every business inquiry is reviewed by an engineer within 1 business day.</span>
+                  <div className="space-y-2 p-5 bg-white/5 border border-white/10 rounded-xs">
+                    <div className="flex items-center gap-2.5 text-[#D4AF6A] font-semibold text-sm">
+                      <Shield className="w-4 h-4 shrink-0" />
+                      <span>Mutual Confidentiality (NDA)</span>
                     </div>
+                    <p className="text-white text-sm pt-1 font-medium">
+                      Pre-Discussion Execution
+                    </p>
+                    <p className="text-white/60 text-[11px] pt-1 leading-normal font-light">
+                      We execute bilateral non-disclosure agreements prior to reviewing proprietary source repositories or client data.
+                    </p>
                   </div>
                 </div>
               </div>
-
-              {/* Engagement Assurance */}
-              <div className="border border-[#E2E6EB] p-6 space-y-3 bg-[#F5F7FA]">
-                <h4 className="text-xs font-bold tracking-wider uppercase text-[#17191B]">
-                  Our Confidentiality Standard
-                </h4>
-                <p className="text-xs text-[#5A626A] leading-relaxed">
-                  We respect corporate data boundaries. Non-disclosure agreements (NDAs) are executed prior to
-                  in-depth technical discussions or code audits upon request.
-                </p>
-              </div>
-            </div>
+            </BorderGlow>
           </div>
         </div>
       </section>

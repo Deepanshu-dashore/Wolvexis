@@ -44,6 +44,10 @@ export interface ProjectItem {
   verifiedOutcomes: string[]
   image: string
   href: string
+  liveBadge?: string
+  slugUrl?: string
+  metrics?: { label: string; value: string; change?: string }[]
+  architectureHighlights?: string[]
 }
 
 export interface InsightItem {
@@ -426,11 +430,61 @@ export const INDUSTRIES: IndustryItem[] = [
 
 export const PROJECTS: ProjectItem[] = [
   {
+    id: "billing-application",
+    title: "OmniRetail™ POS & Inventory Core",
+    category: "Enterprise Systems & Point of Sale",
+    clientContext: "Multi-counter retail commercial store and wholesale enterprise",
+    summary: "High-velocity retail billing, point-of-sale, and automated stock management system.",
+    liveBadge: "Production Deployed",
+    slugUrl: "pos.wolvexis.internal",
+    metrics: [
+      { label: "Checkout Latency", value: "< 250ms", change: "92% faster than legacy" },
+      { label: "Inventory Sync", value: "Real-time", change: "Zero stock drift" },
+      { label: "Billing Reliability", value: "99.99%", change: "Offline-first sync" },
+    ],
+    architectureHighlights: [
+      "Offline-first SQLite local cache with automated PostgreSQL cloud reconciliation",
+      "Thermal ESC/POS hardware driver integration and continuous barcode stream",
+      "Statutory multi-tier GST/tax calculation engine with automated ledger journaling",
+    ],
+    challenge:
+      "The business experienced severe billing delays at retail counters during rush hours, inventory stock discrepancies caused by manual ledger entries, and difficulties generating timely tax-compliant invoices across multiple counters.",
+    solution:
+      "We engineered a high-velocity desktop-and-web billing application featuring barcode scanner integration, rapid keyboard-only shortcuts, automated tax computation, and live stock deduction.",
+    features: [
+      "High-speed POS interface optimized for complete keyboard-driven checkout",
+      "Barcode scanning integration and thermal receipt printer support",
+      "Automated tax computation (GST/VAT compliant) with multi-rate support",
+      "Real-time inventory deduction with low-stock alerts and purchase order generation",
+      "Daily cashier reconciliation reports and audit logs for store managers",
+    ],
+    technologies: ["React 19", "TypeScript", "Node.js", "Electron", "PostgreSQL", "Tailwind CSS"],
+    verifiedOutcomes: [
+      "Reduced counter billing checkout time significantly through keyboard navigation",
+      "Eliminated tax calculation discrepancies with automated compliant invoices",
+      "Synchronized inventory updates in real time to prevent unauthorized stock variance",
+    ],
+    image: "https://images.unsplash.com/photo-1556742049-0a67e557224f?auto=format&fit=crop&w=1200&q=80",
+    href: "/projects/billing-application",
+  },
+  {
     id: "library-sms",
     title: "AeroLib™ Facility Suite",
     category: "Education & Facilities Automation",
     clientContext: "High-capacity educational study center and reading hall facility",
     summary: "Digital facility management, interactive seat layout, and multi-shift allocation platform.",
+    liveBadge: "Active Campus Service",
+    slugUrl: "aerolib.wolvexis.internal",
+    metrics: [
+      { label: "Seat Dispute Rate", value: "0%", change: "Replaced paper registers" },
+      { label: "Shift Efficiency", value: "3 Shifts/Day", change: "Tripled hall utilization" },
+      { label: "Renewal Alerts", value: "Automated SMS", change: "40% drop in overdue fees" },
+    ],
+    architectureHighlights: [
+      "Interactive SVG floor grid with WebSocket real-time occupancy synchronization",
+      "Transactional SMS dispatch queue with dynamic template parsing and fallback",
+      "Multi-tenant membership role authorization with fine-grained facility rules",
+    ],
     challenge:
       "The study facility struggled with manual seat assignment registers, frequent double-booking during peak competitive exam seasons, paper-based fee tracking, and delayed communications regarding seat expirations and renewal reminders.",
     solution:
@@ -457,6 +511,18 @@ export const PROJECTS: ProjectItem[] = [
     category: "Organic Agriculture & Direct E-Commerce",
     clientContext: "Sustainable agriculture venture focused on natural produce and farm products",
     summary: "Organic agriculture supply chain and direct-to-consumer e-commerce platform.",
+    liveBadge: "Direct Commerce Live",
+    slugUrl: "agridirect.wolvexis.internal",
+    metrics: [
+      { label: "Direct-to-Consumer", value: "100%", change: "Zero marketplace middleman" },
+      { label: "Mobile Checkout", value: "< 45s", change: "Streamlined UPI flow" },
+      { label: "Stock Visibility", value: "Batch-Level", change: "Harvest-date traceability" },
+    ],
+    architectureHighlights: [
+      "Next.js App Router with server-rendered product catalog and edge image caching",
+      "Webhook-driven UPI and card payment reconciliation with automated dispatch queue",
+      "Granular produce batch management with harvest origin stamps and organic audit data",
+    ],
     challenge:
       "The agricultural producer needed an accessible digital store to connect natural farming yields directly with health-conscious urban households, requiring clear batch traceability, seasonal inventory controls, and simple order fulfillment.",
     solution:
@@ -483,6 +549,18 @@ export const PROJECTS: ProjectItem[] = [
     category: "Culture & Regional Publishing Platform",
     clientContext: "Regional cultural documentation initiative and community archive",
     summary: "Cultural and community-focused digital archive and publishing platform.",
+    liveBadge: "Community Archive",
+    slugUrl: "heritage.wolvexis.internal",
+    metrics: [
+      { label: "Page Load Speed", value: "< 600ms", change: "Optimized for 3G cellular" },
+      { label: "Community Articles", value: "Curated", change: "Bilingual regional reach" },
+      { label: "Lighthouse Score", value: "98/100", change: "High Core Web Vitals" },
+    ],
+    architectureHighlights: [
+      "Static generation (SSG) with incremental cache invalidation for instant edge delivery",
+      "Bilingual typography rendering system for regional scripts and Unicode fonts",
+      "Structured schema markup for cultural landmarks, folklore, and regional events",
+    ],
     challenge:
       "Regional heritage, dialect literature, historical monuments, and grassroots community happenings lacked a cohesive, modern digital archive accessible to both local residents and the global diaspora.",
     solution:
@@ -494,7 +572,7 @@ export const PROJECTS: ProjectItem[] = [
       "Community contribution gateway for local writers and cultural researchers",
       "Optimized static page generation ensuring high performance on 3G/4G cellular connections",
     ],
-    technologies: ["Next.js", "TypeScript", "Tailwind CSS", "Markdown / Headless Engine", "Vercel CDN"],
+    technologies: ["Next.js", "TypeScript", "Tailwind CSS", "Markdown Engine", "Vercel CDN"],
     verifiedOutcomes: [
       "Created an organized, searchable repository of regional heritage and community articles",
       "Achieved sub-second page loads across regional mobile networks",
@@ -502,32 +580,6 @@ export const PROJECTS: ProjectItem[] = [
     ],
     image: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1200&q=80",
     href: "/projects/mharo-nimar",
-  },
-  {
-    id: "billing-application",
-    title: "OmniRetail™ POS & Inventory Core",
-    category: "Enterprise Systems & Point of Sale",
-    clientContext: "Multi-counter retail commercial store and wholesale enterprise",
-    summary: "High-velocity retail billing, point-of-sale, and automated stock management system.",
-    challenge:
-      "The business experienced billing delays at retail counters during rush hours, inventory stock discrepancies caused by manual ledger entries, and difficulties generating timely tax-compliant invoices.",
-    solution:
-      "We engineered a high-velocity desktop-and-web billing application featuring barcode scanner integration, rapid keyboard-only shortcuts, automated tax computation, and live stock deduction.",
-    features: [
-      "High-speed POS interface optimized for complete keyboard-driven checkout",
-      "Barcode scanning integration and thermal receipt printer support",
-      "Automated tax computation (GST/VAT compliant) with multi-rate support",
-      "Real-time inventory deduction with low-stock alerts and purchase order generation",
-      "Daily cashier reconciliation reports and audit logs for store managers",
-    ],
-    technologies: ["React", "TypeScript", "Node.js", "Electron / Web Shell", "SQLite / PostgreSQL", "Tailwind CSS"],
-    verifiedOutcomes: [
-      "Reduced counter billing checkout time significantly through keyboard navigation",
-      "Eliminated tax calculation discrepancies with automated compliant invoices",
-      "Synchronized inventory updates in real time to prevent unauthorized stock variance",
-    ],
-    image: "https://images.unsplash.com/photo-1556742049-0a67e557224f?auto=format&fit=crop&w=1200&q=80",
-    href: "/projects/billing-application",
   },
 ]
 

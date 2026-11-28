@@ -1,0 +1,35 @@
+WOLVEXIS TECHNOLOGIES — BRAND ASSET PACKAGE
+
+Primary name: Wolvexis Technologies
+Tagline: Engineering Tomorrow. Together.
+
+COLOR PALETTE
+Primary Navy: #0B1F44
+Technology Blue: #2563EB
+Champagne Gold: #D4AF6A
+Coral Accent: #EF476F
+Light Background: #F5F7FA
+Dark Text: #17212B
+Muted Text: #6B7280
+
+TYPOGRAPHY
+Suggested headings: Plus Jakarta Sans / Inter
+Suggested body: Inter
+Fallback: Arial, sans-serif
+
+ASSETS
+01–09: Horizontal, stacked, light, dark, and monochrome logo PNGs.
+10–14: Standalone symbol PNGs on transparent and solid backgrounds.
+favicon_*.png: App icons and favicon sizes (16, 32, 48, 64, 180, 192, 512).
+*.svg: Scalable vector logo files.
+
+USAGE
+- Use navy/gold/blue as the primary identity.
+- Use white logo on dark navy backgrounds.
+- Use navy logo on light backgrounds.
+- Use standalone symbol for favicon, app icon, avatar, and watermark.
+- Coral is an accent color, not a primary logo color.
+
+NOTE
+These are generated brand concept assets, not trademark clearance or a final legal identity.
+Review the wordmark and symbol before commercial production. SVG files are editable vector starting points.
