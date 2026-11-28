@@ -264,14 +264,14 @@ export default function ContactPage() {
                 {/* 3D Lanyard Interactive Canvas */}
                 <div className="w-full flex-1 relative flex items-center justify-center">
                   <Lanyard
-                    frontImage="/logo/03_reversed_horizontal_dark_background.png"
-                    backImage="/logo/05_monochrome_white_transparent.png"
-                    cardColor="#0B1F44"
-                    finish="holographic"
+                    frontImage="/images/lanyard-card.jpg"
+                    backImage="/images/lanyard-card.jpg"
+                    cardColor="#FFFFFF"
+                    finish="glossy"
                     metal="gold"
-                    strapColor="#06122B"
+                    strapColor="#0B1F44"
                     orientation="portrait"
-                    size={0.62}
+                    size={0.65}
                     interactive={true}
                     gravity={0.9}
                     elasticity={0.4}
