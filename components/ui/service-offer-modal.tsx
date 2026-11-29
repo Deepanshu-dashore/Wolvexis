@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { X, Cloud, Database, Cpu, Smartphone, ArrowRight, Sparkles } from "lucide-react"
+import { SectionBadge } from "@/components/ui/section-badge"
 
 const MODAL_STORAGE_KEY = "wolvexis_service_modal_seen"
 const INTRO_STORAGE_KEY = "wolvexis_intro_seen"
@@ -11,6 +12,7 @@ const INTRO_STORAGE_KEY = "wolvexis_intro_seen"
 export function ServiceOfferModal() {
   const [isOpen, setIsOpen] = useState(false)
   const [isClosing, setIsClosing] = useState(false)
+  const [illustrationError, setIllustrationError] = useState(false)
 
   useEffect(() => {
     try {
@@ -95,10 +97,14 @@ export function ServiceOfferModal() {
         <div className="grid grid-cols-1 md:grid-cols-12 items-center p-6 sm:p-10 lg:p-12 gap-8">
           {/* Left Column: Heading, Subtitle & Action Buttons */}
           <div className="md:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#F5F3FF] border border-[#DDD6FE] rounded-full text-[11px] font-mono uppercase tracking-widest text-[#5227FF]">
-              <Sparkles className="w-3.5 h-3.5 text-[#5227FF]" />
-              <span>Enterprise Systems &amp; Capabilities</span>
-            </div>
+            <SectionBadge
+              label="Enterprise Systems & Capabilities"
+              icon="sparkles"
+              variant="tech-glow"
+              pill
+              uppercase={false}
+              className="text-xs"
+            />
 
             <div className="space-y-3">
               <h2
@@ -135,121 +141,135 @@ export function ServiceOfferModal() {
             </div>
           </div>
 
-          {/* Right Column: Isometric 3D Voxel Node Visual on Light Theme */}
+          {/* Right Column: Illustration Image or Isometric 3D Voxel Node Visual */}
           <div className="md:col-span-5 flex items-center justify-center relative min-h-[260px] sm:min-h-[290px]">
             {/* Ambient Soft Light Radial Tint */}
             <div className="absolute inset-0 bg-radial-[at_50%_50%] from-[#5227FF]/15 via-[#FF9FFC]/10 to-transparent blur-2xl pointer-events-none" />
 
-            <div className="relative w-full aspect-square max-w-[280px] flex items-center justify-center">
-              {/* Central Glowing 3D Isometric Voxel Cube SVG */}
-              <svg
-                viewBox="0 0 320 320"
-                className="w-full h-full drop-shadow-[0_10px_30px_rgba(82,39,255,0.2)]"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                {/* Projection Rays connecting Core to 4 Corner Nodes */}
-                <line x1="160" y1="120" x2="48" y2="52" stroke="#CBD5E1" strokeWidth="1.2" strokeDasharray="3 3" />
-                <line x1="160" y1="120" x2="272" y2="52" stroke="#CBD5E1" strokeWidth="1.2" strokeDasharray="3 3" />
-                <line x1="160" y1="200" x2="48" y2="268" stroke="#CBD5E1" strokeWidth="1.2" strokeDasharray="3 3" />
-                <line x1="160" y1="200" x2="272" y2="268" stroke="#CBD5E1" strokeWidth="1.2" strokeDasharray="3 3" />
-
-                {/* Outer Wireframe Projection Box */}
-                <path
-                  d="M160 85 L225 122 L225 198 L160 235 L95 198 L95 122 Z"
-                  stroke="#5227FF"
-                  strokeWidth="1.2"
-                  strokeDasharray="4 4"
-                  opacity="0.35"
+            {!illustrationError ? (
+              <div className="relative w-full aspect-square max-w-[280px] rounded-2xl overflow-hidden flex items-center justify-center shadow-xl border border-slate-100 group bg-slate-50">
+                <Image
+                  src="/images/service-model-illustration.png"
+                  alt="Wolvexis Service Model & Digital Architecture"
+                  fill
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  onError={() => setIllustrationError(true)}
+                  priority
                 />
+              </div>
+            ) : (
+              <div className="relative w-full aspect-square max-w-[280px] flex items-center justify-center">
+                {/* Central Glowing 3D Isometric Voxel Cube SVG */}
+                <svg
+                  viewBox="0 0 320 320"
+                  className="w-full h-full drop-shadow-[0_10px_30px_rgba(82,39,255,0.2)]"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  {/* Projection Rays connecting Core to 4 Corner Nodes */}
+                  <line x1="160" y1="120" x2="48" y2="52" stroke="#CBD5E1" strokeWidth="1.2" strokeDasharray="3 3" />
+                  <line x1="160" y1="120" x2="272" y2="52" stroke="#CBD5E1" strokeWidth="1.2" strokeDasharray="3 3" />
+                  <line x1="160" y1="200" x2="48" y2="268" stroke="#CBD5E1" strokeWidth="1.2" strokeDasharray="3 3" />
+                  <line x1="160" y1="200" x2="272" y2="268" stroke="#CBD5E1" strokeWidth="1.2" strokeDasharray="3 3" />
 
-                {/* Isometric Top Face Pixels (Vibrant Violet / Magenta) */}
-                <g transform="translate(160, 115)">
-                  {[-30, -15, 0, 15, 30].map((dx, r) =>
-                    [-20, -10, 0, 10, 20].map((dy, c) => (
-                      <polygon
-                        key={`top-${r}-${c}`}
-                        points={`${dx},${dy} ${dx + 8},${dy - 4} ${dx + 16},${dy} ${dx + 8},${dy + 4}`}
-                        fill={((r + c) % 3 === 0) ? "#C084FC" : ((r + c) % 2 === 0) ? "#818CF8" : "#6366F1"}
-                        opacity={0.9}
-                      />
-                    ))
-                  )}
-                </g>
+                  {/* Outer Wireframe Projection Box */}
+                  <path
+                    d="M160 85 L225 122 L225 198 L160 235 L95 198 L95 122 Z"
+                    stroke="#5227FF"
+                    strokeWidth="1.2"
+                    strokeDasharray="4 4"
+                    opacity="0.35"
+                  />
 
-                {/* Isometric Left Face Pixels */}
-                <g transform="translate(115, 160)">
-                  {[-24, -12, 0, 12, 24].map((dx, r) =>
-                    [-24, -12, 0, 12, 24].map((dy, c) => (
-                      <polygon
-                        key={`left-${r}-${c}`}
-                        points={`${dx},${dy} ${dx + 8},${dy + 4} ${dx + 8},${dy + 14} ${dx},${dy + 10}`}
-                        fill={((r + c) % 3 === 0) ? "#4338CA" : ((r + c) % 2 === 0) ? "#3730A3" : "#312E81"}
-                        opacity={0.92}
-                      />
-                    ))
-                  )}
-                </g>
+                  {/* Isometric Top Face Pixels (Vibrant Violet / Magenta) */}
+                  <g transform="translate(160, 115)">
+                    {[-30, -15, 0, 15, 30].map((dx, r) =>
+                      [-20, -10, 0, 10, 20].map((dy, c) => (
+                        <polygon
+                          key={`top-${r}-${c}`}
+                          points={`${dx},${dy} ${dx + 8},${dy - 4} ${dx + 16},${dy} ${dx + 8},${dy + 4}`}
+                          fill={((r + c) % 3 === 0) ? "#C084FC" : ((r + c) % 2 === 0) ? "#818CF8" : "#6366F1"}
+                          opacity={0.9}
+                        />
+                      ))
+                    )}
+                  </g>
 
-                {/* Isometric Right Face Pixels (Pink/Magenta Accent) */}
-                <g transform="translate(175, 160)">
-                  {[-24, -12, 0, 12, 24].map((dx, r) =>
-                    [-24, -12, 0, 12, 24].map((dy, c) => (
-                      <polygon
-                        key={`right-${r}-${c}`}
-                        points={`${dx},${dy} ${dx + 8},${dy - 4} ${dx + 8},${dy + 6} ${dx},${dy + 10}`}
-                        fill={((r + c) % 4 === 0) ? "#F472B6" : ((r + c) % 2 === 0) ? "#EC4899" : "#DB2777"}
-                        opacity={0.9}
-                      />
-                    ))
-                  )}
-                </g>
+                  {/* Isometric Left Face Pixels */}
+                  <g transform="translate(115, 160)">
+                    {[-24, -12, 0, 12, 24].map((dx, r) =>
+                      [-24, -12, 0, 12, 24].map((dy, c) => (
+                        <polygon
+                          key={`left-${r}-${c}`}
+                          points={`${dx},${dy} ${dx + 8},${dy + 4} ${dx + 8},${dy + 14} ${dx},${dy + 10}`}
+                          fill={((r + c) % 3 === 0) ? "#4338CA" : ((r + c) % 2 === 0) ? "#3730A3" : "#312E81"}
+                          opacity={0.92}
+                        />
+                      ))
+                    )}
+                  </g>
 
-                {/* Central Sensor Eyes */}
-                <rect x="144" y="152" width="7" height="15" fill="#FFFFFF" rx="1.5" />
-                <rect x="168" y="152" width="7" height="15" fill="#FFFFFF" rx="1.5" />
-              </svg>
+                  {/* Isometric Right Face Pixels (Pink/Magenta Accent) */}
+                  <g transform="translate(175, 160)">
+                    {[-24, -12, 0, 12, 24].map((dx, r) =>
+                      [-24, -12, 0, 12, 24].map((dy, c) => (
+                        <polygon
+                          key={`right-${r}-${c}`}
+                          points={`${dx},${dy} ${dx + 8},${dy - 4} ${dx + 8},${dy + 6} ${dx},${dy + 10}`}
+                          fill={((r + c) % 4 === 0) ? "#F472B6" : ((r + c) % 2 === 0) ? "#EC4899" : "#DB2777"}
+                          opacity={0.9}
+                        />
+                      ))
+                    )}
+                  </g>
 
-              {/* Node 1: Top Left - CLOUD */}
-              <div className="absolute -top-1 -left-2 flex flex-col items-center">
-                <span className="text-[9px] font-mono font-bold tracking-widest text-[#64748B] uppercase mb-1">
-                  Cloud
-                </span>
-                <div className="w-10 h-10 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center text-[#0284C7] shadow-md">
-                  <Cloud className="w-4 h-4" />
+                  {/* Central Sensor Eyes */}
+                  <rect x="144" y="152" width="7" height="15" fill="#FFFFFF" rx="1.5" />
+                  <rect x="168" y="152" width="7" height="15" fill="#FFFFFF" rx="1.5" />
+                </svg>
+
+                {/* Node 1: Top Left - CLOUD */}
+                <div className="absolute -top-1 -left-2 flex flex-col items-center">
+                  <span className="text-[9px] font-mono font-bold tracking-widest text-[#64748B] uppercase mb-1">
+                    Cloud
+                  </span>
+                  <div className="w-10 h-10 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center text-[#0284C7] shadow-md">
+                    <Cloud className="w-4 h-4" />
+                  </div>
+                </div>
+
+                {/* Node 2: Top Right - SYSTEMS */}
+                <div className="absolute -top-1 -right-2 flex flex-col items-center">
+                  <span className="text-[9px] font-mono font-bold tracking-widest text-[#64748B] uppercase mb-1">
+                    Systems
+                  </span>
+                  <div className="w-10 h-10 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center text-[#059669] shadow-md">
+                    <Database className="w-4 h-4" />
+                  </div>
+                </div>
+
+                {/* Node 3: Bottom Left - APPS */}
+                <div className="absolute -bottom-1 -left-2 flex flex-col items-center">
+                  <div className="w-10 h-10 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center text-[#7C3AED] shadow-md">
+                    <Smartphone className="w-4 h-4" />
+                  </div>
+                  <span className="text-[9px] font-mono font-bold tracking-widest text-[#64748B] uppercase mt-1">
+                    Apps
+                  </span>
+                </div>
+
+                {/* Node 4: Bottom Right - AI CORE */}
+                <div className="absolute -bottom-1 -right-2 flex flex-col items-center">
+                  <div className="w-10 h-10 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center text-[#D97706] shadow-md">
+                    <Cpu className="w-4 h-4" />
+                  </div>
+                  <span className="text-[9px] font-mono font-bold tracking-widest text-[#64748B] uppercase mt-1">
+                    AI Core
+                  </span>
                 </div>
               </div>
-
-              {/* Node 2: Top Right - SYSTEMS */}
-              <div className="absolute -top-1 -right-2 flex flex-col items-center">
-                <span className="text-[9px] font-mono font-bold tracking-widest text-[#64748B] uppercase mb-1">
-                  Systems
-                </span>
-                <div className="w-10 h-10 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center text-[#059669] shadow-md">
-                  <Database className="w-4 h-4" />
-                </div>
-              </div>
-
-              {/* Node 3: Bottom Left - APPS */}
-              <div className="absolute -bottom-1 -left-2 flex flex-col items-center">
-                <div className="w-10 h-10 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center text-[#7C3AED] shadow-md">
-                  <Smartphone className="w-4 h-4" />
-                </div>
-                <span className="text-[9px] font-mono font-bold tracking-widest text-[#64748B] uppercase mt-1">
-                  Apps
-                </span>
-              </div>
-
-              {/* Node 4: Bottom Right - AI CORE */}
-              <div className="absolute -bottom-1 -right-2 flex flex-col items-center">
-                <div className="w-10 h-10 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center text-[#D97706] shadow-md">
-                  <Cpu className="w-4 h-4" />
-                </div>
-                <span className="text-[9px] font-mono font-bold tracking-widest text-[#64748B] uppercase mt-1">
-                  AI Core
-                </span>
-              </div>
-            </div>
+            )}
+          </div>
           </div>
         </div>
       </div>

@@ -13,7 +13,15 @@ import {
   Briefcase,
 } from "lucide-react"
 
-export type BadgeVariant = "violet" | "blue" | "pink" | "gold" | "dark" | "neutral"
+export type BadgeVariant =
+  | "violet"
+  | "blue"
+  | "pink"
+  | "gold"
+  | "dark"
+  | "neutral"
+  | "tech-glow"
+  | "glow-pill-light"
 export type BadgeSize = "sm" | "md"
 export type BadgeIconName =
   | "sparkles"
@@ -47,6 +55,8 @@ export interface SectionBadgeProps {
   variant?: BadgeVariant
   size?: BadgeSize
   className?: string
+  pill?: boolean
+  uppercase?: boolean
 }
 
 const variantStyles: Record<BadgeVariant, {
@@ -55,7 +65,27 @@ const variantStyles: Record<BadgeVariant, {
   labelColor: string
   tagColor: string
   dividerColor: string
+  defaultPill?: boolean
+  defaultUppercase?: boolean
 }> = {
+  "tech-glow": {
+    container: "bg-[#0A071B]/95 border-[#8B5CF6]/45 shadow-[0_0_22px_-3px_rgba(139,92,246,0.35),inset_0_1px_1px_rgba(255,255,255,0.12)] hover:border-[#C084FC]/70 hover:shadow-[0_0_26px_-2px_rgba(168,85,247,0.5)]",
+    iconColor: "text-[#818CF8] drop-shadow-[0_0_8px_rgba(129,140,248,0.6)]",
+    labelColor: "bg-gradient-to-r from-[#818CF8] via-[#C084FC] to-[#F472B6] bg-clip-text text-transparent font-medium tracking-normal",
+    tagColor: "text-[#F472B6] font-semibold",
+    dividerColor: "text-[#C084FC]/50",
+    defaultPill: true,
+    defaultUppercase: false,
+  },
+  "glow-pill-light": {
+    container: "bg-white/95 border-[#C084FC]/40 shadow-[0_4px_18px_-2px_rgba(168,85,247,0.18)] hover:border-[#8B5CF6]/70",
+    iconColor: "text-[#6366F1]",
+    labelColor: "bg-gradient-to-r from-[#4F46E5] via-[#7C3AED] to-[#DB2777] bg-clip-text text-transparent font-semibold tracking-normal",
+    tagColor: "text-[#DB2777] font-bold",
+    dividerColor: "text-[#7C3AED]/40",
+    defaultPill: true,
+    defaultUppercase: false,
+  },
   violet: {
     container: "bg-[#5227FF]/[0.08] border-[#5227FF]/25 shadow-2xs hover:border-[#5227FF]/40",
     iconColor: "text-[#5227FF]",
@@ -107,12 +137,23 @@ export function SectionBadge({
   variant = "violet",
   size = "md",
   className = "",
+  pill,
+  uppercase,
 }: SectionBadgeProps) {
   const styles = variantStyles[variant] || variantStyles.violet
 
+  const isPill = pill ?? styles.defaultPill ?? false
+  const isUppercase = uppercase ?? styles.defaultUppercase ?? true
+
+  const roundedClass = isPill
+    ? "rounded-full px-3.5 sm:px-4"
+    : size === "sm"
+      ? "rounded-md px-2.5"
+      : "rounded-lg px-3.5"
+
   const sizeClasses = size === "sm"
-    ? "px-2.5 py-1 text-[10.5px] gap-1.5 rounded-md"
-    : "px-3.5 py-1.5 text-[11px] sm:text-xs gap-2 rounded-lg"
+    ? `py-1 text-[10.5px] sm:text-[11px] gap-2 ${roundedClass}`
+    : `py-1.5 text-[11px] sm:text-xs gap-2.5 ${roundedClass}`
 
   const iconSizes = size === "sm" ? "w-3 h-3" : "w-3.5 h-3.5"
 
@@ -122,7 +163,9 @@ export function SectionBadge({
 
   return (
     <div
-      className={`inline-flex items-center font-mono uppercase tracking-wider font-semibold border backdrop-blur-xs transition-all duration-200 select-none ${sizeClasses} ${styles.container} ${className}`}
+      className={`inline-flex items-center font-sans tracking-wide border backdrop-blur-md transition-all duration-300 select-none ${
+        isUppercase ? "font-mono uppercase tracking-wider" : "font-medium"
+      } ${sizeClasses} ${styles.container} ${className}`}
     >
       {IconComponent && <IconComponent className={`${iconSizes} ${styles.iconColor} shrink-0`} />}
       <span className={styles.labelColor}>{label}</span>
