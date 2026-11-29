@@ -3,7 +3,7 @@ import Image from "next/image"
 
 interface LogoProps {
   className?: string
-  variant?: "dark" | "light"
+  variant?: "dark" | "light" | "white"
   showTagline?: boolean
   symbolOnly?: boolean
   height?: number
@@ -15,7 +15,7 @@ export function Logo({
   symbolOnly = false,
   height = 42,
 }: LogoProps) {
-  const isLight = variant === "light" // on dark background
+  const isLight = variant === "light"
 
   if (symbolOnly) {
     return (
@@ -36,13 +36,15 @@ export function Logo({
     )
   }
 
-  // Exact uploaded navbar logo for navbar/light backgrounds: 746x189 (ratio 3.947)
-  // Monochrome white transparent logo for dark backgrounds (footer)
+  // Exact uploaded nav main logo (1024x317, aspect ratio ~3.23):
+  // Uses high-res navy + gold logo for navbar / light backgrounds
   const logoSrc = isLight
-    ? "/Comapny logo/05_monochrome_white_transparent.png"
-    : "/Comapny logo/navbar-logo.png"
+    ? "/Comapny logo/logo_horizontal_navy.png"
+    : variant === "white"
+      ? "/Comapny logo/logo_horizontal_white.png"
+      : "/Comapny logo/logo_horizontal_navy.png"
 
-  const aspectRatio = isLight ? 3.67 : 3.95
+  const aspectRatio = variant === "white" ? 3.67 : 3.23
   const calculatedWidth = Math.round(height * aspectRatio)
 
   return (
@@ -58,12 +60,8 @@ export function Logo({
           width={calculatedWidth}
           height={height}
           priority
-          className={
-            isLight
-              ? "h-11 sm:h-12 lg:h-[54px] w-auto object-contain"
-              : "h-8 sm:h-9 md:h-10 lg:h-[42px] w-auto object-contain"
-          }
-          style={{ maxHeight: `${Math.max(height, isLight ? 54 : 42)}px` }}
+          className="h-8 sm:h-9 md:h-10 lg:h-[42px] w-auto object-contain"
+          style={{ maxHeight: `${Math.max(height, 44)}px` }}
         />
       </div>
     </Link>

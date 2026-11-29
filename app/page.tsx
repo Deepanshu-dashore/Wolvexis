@@ -27,6 +27,8 @@ import { HeroLogoLoop } from "@/components/sections/hero-logo-loop"
 import CardSwap from "@/components/ui/card-swap"
 import { SectionBadge } from "@/components/ui/section-badge"
 import { AccordionGallery } from "@/components/ui/accordion-gallery"
+import { StrokeText } from "@/components/ui/stroke-text"
+import TypewriterText from "@/components/ui/typing-text"
 
 export default function HomePage() {
   const principleIcons = [
@@ -43,9 +45,11 @@ export default function HomePage() {
       {/* ========================================================
           SECTION 1 — CINEMATIC HERO (DYNAMIC GRADIENT WAVES ON WHITE)
       ======================================================== */}
-      <section className="relative min-h-[92vh] flex items-center justify-center bg-white text-[#17191B] overflow-hidden -mt-[76px] sm:-mt-[82px] pt-[76px] sm:pt-[82px]">
+      <section className="relative min-h-[92dvh] flex items-center justify-center bg-white text-[#17191B] overflow-hidden -mt-[76px] sm:-mt-[82px] pt-[76px] sm:pt-[82px]">
         {/* Dynamic WebGL GradientWaves Canvas on Light Background */}
-        <div className="absolute inset-0 z-0 bg-white">
+        <div className="absolute inset-0 z-0 bg-white -bottom-10
+        
+        ">
           <GradientWaves
             horizonColor="#5227FF"
             waveColor="#FF9FFC"
@@ -77,28 +81,38 @@ export default function HomePage() {
             </FadeReveal>
 
             <FadeReveal delay={0.2}>
-              <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold font-heading tracking-tight text-[#0A0D14] leading-[1.12]">
-                Technology built around{" "}
+              <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold font-heading tracking-tight text-[#0A0D14] leading-[1.16]">
+                Technology built around{" "}<br></br>
                 <span className="relative inline-block px-3 sm:px-4 py-0.5 mx-1 align-baseline whitespace-nowrap">
                   <span
                     className="absolute inset-0 bg-[#FF9FFC]/35 border border-[#5227FF]/25 rounded-md -rotate-0.5 pointer-events-none"
                     aria-hidden="true"
                   />
                   <span className="relative z-10 text-[#1a2338] font-extrabold">
-                    your business.
+                    <TypewriterText
+                      words={[
+                        "your business.",
+                        "enterprise CRMs.",
+                        "cloud architectures.",
+                        "digital products.",
+                        "workflow engines.",
+                        "intelligent POS cores.",
+                        "scalable platforms.",
+                      ]}
+                    />
                   </span>
                 </span>
               </h1>
             </FadeReveal>
 
             <FadeReveal delay={0.3}>
-              <p className="text-lg sm:text-xl lg:text-2xl font-semibold text-[#5227FF] leading-snug max-w-2xl mx-auto">
+              <p className="text-lg sm:text-xl lg:text-2xl font-semibold text-white leading-snug max-w-2xl mx-auto">
                 Engineering solutions that create lasting operational impact.
               </p>
             </FadeReveal>
 
             <FadeReveal delay={0.4}>
-              <p className="text-base sm:text-lg text-[#374151] font-normal leading-relaxed max-w-2xl mx-auto">
+              <p className="text-base sm:text-lg text-[#d5cbee] font-normal leading-relaxed max-w-2xl mx-auto">
                 We are an independent technology company delivering innovative software solutions, scalable systems,
                 and professional development programs for forward-thinking organizations.
               </p>
