@@ -1,0 +1,111 @@
+import { resend, EMAIL_CONFIG } from "@/lib/email/client"
+import {
+  ContactEmailPayload,
+  renderInternalInquiryEmail,
+  renderClientAcknowledgmentEmail,
+} from "@/lib/email/templates"
+
+export interface SendInquiryResult {
+  internalSent: boolean
+  acknowledgmentSent: boolean
+  internalError?: string
+  acknowledgmentError?: string
+}
+
+/**
+ * Enterprise email dispatch service for Wolvexis Technologies.
+ * Sends an internal notification to the engineering team and
+ * an auto-acknowledgment email to the prospective client.
+ */
+export async function sendContactInquiry(
+  payload: ContactEmailPayload
+): Promise<SendInquiryResult> {
+  const result: SendInquiryResult = {
+    internalSent: false,
+    acknowledgmentSent: false,
+  }
+
+  const apiKey = process.env.RESEND_API_KEY
+  if (!apiKey) {
+    console.warn(
+      "[Resend Email Service] RESEND_API_KEY is not configured in environment variables. Skipping email dispatch."
+    )
+    return result
+  }
+
+  // 1. Dispatch Internal RFQ Notification to the team
+  try {
+    const internal = renderInternalInquiryEmail(payload)
+    const { data: internalData, error: internalErr } = await resend.emails.send({
+      from: EMAIL_CONFIG.from,
+      to: [EMAIL_CONFIG.internalRecipient],
+      replyTo: payload.email,
+      subject: internal.subject,
+      html: internal.html,
+    })
+
+    if (internalErr) {
+      console.error("[Resend] Internal notification failed:", internalErr)
+      result.internalError = internalErr.message
+    } else {
+      console.info("[Resend] Internal notification sent successfully:", internalData?.id)
+      result.internalSent = true
+    }
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Unknown error"
+    console.error("[Resend] Exception sending internal email:", err)
+    result.internalError = message
+  }
+
+  // 2. Dispatch Client Confirmation / Auto-acknowledgment
+  try {
+    const clientEmail = renderClientAcknowledgmentEmail(payload)
+    const { data: ackData, error: ackErr } = await resend.emails.send({
+      from: EMAIL_CONFIG.from,
+      to: [payload.email],
+      subject: clientEmail.subject,
+      html: clientEmail.html,
+    })
+
+    if (ackErr) {
+      // In sandbox mode with onboarding@resend.dev, Resend only allows sending to the verified account email.
+      console.warn("[Resend] Client acknowledgment could not be sent (note: sandbox mode restrictions may apply):", ackErr)
+      result.acknowledgmentError = ackErr.message
+    } else {
+      console.info("[Resend] Client acknowledgment sent successfully:", ackData?.id)
+      result.acknowledgmentSent = true
+    }
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Unknown error"
+    console.warn("[Resend] Exception sending client acknowledgment:", err)
+    result.acknowledgmentError = message
+  }
+
+  return result
+}
+
+/**
+ * Diagnostic test utility to verify Resend setup
+ */
+export async function sendTestEmail(recipientEmail: string = "delivered@resend.dev") {
+  const { data, error } = await resend.emails.send({
+    from: EMAIL_CONFIG.from,
+    to: [recipientEmail],
+    subject: "Wolvexis Technologies — Resend Mailer Verification",
+    html: `
+      <div style="font-family: sans-serif; padding: 24px; background: #0B1F44; color: #ffffff; border-radius: 8px;">
+        <h2 style="color: #D4AF6A; margin: 0 0 10px 0;">Resend Service Online</h2>
+        <p style="color: #E2E6EB; line-height: 1.5;">This email confirms that the Wolvexis Technologies Resend email service is properly configured and operational.</p>
+        <p style="font-family: monospace; font-size: 12px; color: rgba(255,255,255,0.7);">Timestamp: ${new Date().toISOString()}</p>
+      </div>
+    `,
+  })
+
+  if (error) {
+    console.error("[Resend Test Error]", error)
+    return { success: false, error }
+  }
+
+  console.info("[Resend Test Success]", data)
+  return { success: true, data }
+}

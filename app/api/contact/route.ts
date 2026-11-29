@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { sendContactInquiry } from "@/lib/email/service"
 
 export async function POST(request: Request) {
   try {
@@ -39,9 +40,22 @@ export async function POST(request: Request) {
       receivedAt: new Date().toISOString(),
     })
 
+    // Dispatch email notifications via Resend
+    const emailResult = await sendContactInquiry({
+      name,
+      email,
+      company,
+      service,
+      budget,
+      message,
+      referenceId,
+      submittedAt: new Date().toUTCString(),
+    })
+
     return NextResponse.json({
       success: true,
       referenceId,
+      emailSent: emailResult.internalSent,
       message: "Your inquiry has been received by the Wolvexis Technologies engineering team. We typically respond within 1 business day.",
     })
   } catch (error) {

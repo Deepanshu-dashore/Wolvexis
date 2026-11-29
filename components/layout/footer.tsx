@@ -1,5 +1,4 @@
 import Link from "next/link"
-import { ShieldCheck, ArrowUpRight } from "lucide-react"
 
 export function Footer() {
   const currentYear = new Date().getFullYear()
@@ -24,9 +23,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/what-we-do#digital-product-engineering" className="hover:text-white transition-colors inline-flex items-center gap-1.5">
-                  <span>Digital Products</span>
-                  <span className="text-[9px] font-mono px-1.5 py-0.2 bg-white/10 text-white rounded font-medium">LIVE</span>
+                <Link href="/what-we-do#digital-product-engineering" className="hover:text-white transition-colors block">
+                  Digital Products
                 </Link>
               </li>
               <li>
@@ -128,9 +126,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/projects" className="text-white hover:text-[#5227FF] transition-colors inline-flex items-center gap-1 font-medium pt-1">
-                  <span>View All Projects</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
+                <Link href="/projects" className="text-white font-medium hover:text-[#93C5FD] transition-colors block">
+                  View All Projects
                 </Link>
               </li>
             </ul>
@@ -145,11 +142,9 @@ export function Footer() {
               <li>
                 <Link
                   href="/verify-certificate"
-                  className="text-[#93C5FD] hover:text-white transition-colors inline-flex items-center gap-1.5 font-medium"
+                  className="text-white font-medium hover:text-[#93C5FD] transition-colors block"
                 >
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#5227FF]" />
-                  <span>Verify Certificate</span>
-                  <span className="text-[9px] font-mono px-1 py-0.2 bg-[#5227FF]/40 text-white rounded">PORTAL</span>
+                  Verify Certificate
                 </Link>
               </li>
               <li>

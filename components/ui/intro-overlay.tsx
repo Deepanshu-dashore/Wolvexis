@@ -7,8 +7,8 @@ import { ArrowRight, Sparkles } from "lucide-react"
 const STORAGE_KEY = "wolvexis_intro_seen"
 
 export function IntroOverlay() {
-  const [mounted, setMounted] = useState(false)
-  const [show, setShow] = useState(false)
+  const [mounted, setMounted] = useState(true)
+  const [show, setShow] = useState(true)
   const [fadingOut, setFadingOut] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
 
@@ -44,7 +44,7 @@ export function IntroOverlay() {
     setFadingOut(true)
     try {
       localStorage.setItem(STORAGE_KEY, "true")
-    } catch {}
+    } catch { }
     setTimeout(() => {
       setShow(false)
     }, 700)
@@ -54,9 +54,8 @@ export function IntroOverlay() {
 
   return (
     <div
-      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#070A11] select-none transition-opacity duration-700 px-4 ${
-        fadingOut ? "opacity-0 pointer-events-none" : "opacity-100"
-      }`}
+      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#070A11] select-none transition-opacity duration-700 px-4 ${fadingOut ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
       role="dialog"
       aria-modal="true"
       aria-label="Welcome to Wolvexis Technologies"
@@ -76,7 +75,7 @@ export function IntroOverlay() {
       </div>
 
       {/* Main Particle Text Display - Responsive font size for phones & desktop */}
-      <div className="relative w-full max-w-4xl h-[240px] sm:h-[340px] flex items-center justify-center">
+      <div className="relative w-full max-w-7xl h-[240px] sm:h-[540px] flex items-center justify-center">
         <ParticleText
           text={isMobile ? "WOLVEXIS" : "Wolvexis Technologies"}
           particleSize={isMobile ? 2.0 : 2.4}

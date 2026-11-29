@@ -147,12 +147,13 @@ export function ServiceOfferModal() {
             <div className="absolute inset-0 bg-radial-[at_50%_50%] from-[#5227FF]/15 via-[#FF9FFC]/10 to-transparent blur-2xl pointer-events-none" />
 
             {!illustrationError ? (
-              <div className="relative w-full aspect-square max-w-[280px] rounded-2xl overflow-hidden flex items-center justify-center shadow-xl border border-slate-100 group bg-slate-50">
+              <div className="relative w-full aspect-square max-w-[300px] rounded-2xl overflow-hidden flex items-center justify-center shadow-xl border border-slate-100/80 group bg-white">
                 <Image
                   src="/images/service-model-illustration.png"
                   alt="Wolvexis Service Model & Digital Architecture"
                   fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  sizes="(max-width: 768px) 260px, 300px"
+                  className="object-contain p-1 transition-transform duration-500 group-hover:scale-105"
                   onError={() => setIllustrationError(true)}
                   priority
                 />
@@ -269,7 +270,6 @@ export function ServiceOfferModal() {
                 </div>
               </div>
             )}
-          </div>
           </div>
         </div>
       </div>

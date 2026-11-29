@@ -90,7 +90,7 @@ export const SERVICES: ServiceItem[] = [
       "Enterprise Service Bus & API Gateways",
     ],
     technologies: ["TypeScript", "Node.js", "Next.js", "Python", "PostgreSQL", "Docker", "Redis"],
-    image: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/service-model-illustration.png",
     href: "/what-we-do#enterprise-software",
   },
   {
