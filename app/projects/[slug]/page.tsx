@@ -8,21 +8,23 @@ import {
   Cpu,
   ArrowUpRight,
   ShieldCheck,
+  Zap,
+  BarChart3,
   Layers,
   Sparkles,
-  Smartphone,
-  BarChart3,
-  Server,
-  Zap,
   Lock,
   RefreshCw,
+  Clock,
   Database,
-  Cloud,
-  FileText,
-  Boxes,
+  Printer,
+  Barcode,
+  ShoppingBag,
+  Building2,
+  Check,
 } from "lucide-react"
 import { PROJECTS } from "@/lib/data/site-content"
 import { SectionBadge } from "@/components/ui/section-badge"
+import { ProjectTechLoop } from "@/components/sections/project-tech-loop"
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -59,274 +61,116 @@ export default async function ProjectDetailPage({ params }: Props) {
   }
 
   const otherProjects = PROJECTS.filter((p) => p.id !== project.id).slice(0, 3)
-
   const isOmniPOS = project.id === "billing-application"
   const heroImageSrc = isOmniPOS ? "/images/projects/omnipos-illustration.png" : project.image
   const mobileImageSrc = isOmniPOS ? "/images/projects/omnipos-mobile.png" : project.image
 
-  // Bento Feature items tailored to project
-  const bentoFeatures = isOmniPOS
-    ? [
-        {
-          title: "High-Throughput POS Engine",
-          description: "Sub-millisecond barcode lookups, offline transaction buffering, and multi-lane cashier synchronization.",
-          badge: "Sub-80ms Latency",
-          visual: "pos-engine",
-        },
-        {
-          title: "Multi-Warehouse Inventory Mesh",
-          description: "Automated stock reconciliation across distributed regional depots with real-time transfer telemetry.",
-          badge: "Real-Time Sync",
-          visual: "inventory",
-        },
-        {
-          title: "Automated Fiscal & GST Invoicing",
-          description: "Instant tax calculation, compliant audit seals, and multi-currency PDF invoice generation.",
-          badge: "Tax Compliant",
-          visual: "invoicing",
-        },
-        {
-          title: "Offline-First Resilient Buffer",
-          description: "Zero register lockups during internet downtime with automatic IndexedDB queue replication.",
-          badge: "Zero Downtime",
-          visual: "offline",
-        },
-        {
-          title: "Role-Based Audit & Security",
-          description: "Tamper-evident manager overrides, shift cash drawer balancing, and granular cryptographic logs.",
-          badge: "Role-Based Access",
-          visual: "security",
-        },
-        {
-          title: "Executive Revenue Telemetry",
-          description: "Live gross margin streams, top-performing SKU rankings, and automated end-of-day sales reports.",
-          badge: "Live Telemetry",
-          visual: "telemetry",
-        },
-      ]
-    : project.features.map((f, idx) => ({
-        title: f,
-        description: `Mission-critical capability module delivered and production-verified for ${project.title}.`,
-        badge: `Module 0${idx + 1}`,
-        visual: "default",
-      }))
-
   return (
-    <div className="flex flex-col bg-white">
-      {/* 1. Editorial Hero Header */}
-      <section className="bg-[#0B132B] text-white pt-24 pb-16 lg:pt-28 lg:pb-20 relative overflow-hidden">
-        {/* Soft radial glow */}
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-radial-[at_50%_50%] from-[#5227FF]/20 via-[#FF9FFC]/10 to-transparent blur-3xl pointer-events-none" />
+    <div className="flex flex-col bg-white text-[#17191B]">
+      {/* ========================================================
+          1. CLEAN WHITE HERO (MATCHING KITCHEN.CO REFERENCE IMAGE 1)
+      ======================================================== */}
+      <section className="bg-white pt-24 pb-16 lg:pt-32 lg:pb-24 border-b border-[#F0F2F5] relative overflow-hidden">
+        {/* Subtle decorative background tint */}
+        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-bl from-[#5227FF]/5 via-[#FF9FFC]/5 to-transparent rounded-full blur-3xl pointer-events-none" />
 
         <div className="site-container relative z-10">
-          <div className="max-w-4xl space-y-6">
+          {/* Breadcrumb Back Link */}
+          <div className="mb-6">
             <Link
               href="/projects"
-              className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#93C5FD] hover:text-white transition-colors"
+              className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#64748B] hover:text-[#5227FF] transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Case Studies</span>
             </Link>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <SectionBadge
-                label={project.category}
-                icon="cpu"
-                variant="tech-glow"
-                pill
-                uppercase={false}
-              />
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-mono font-medium">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span>{project.liveBadge || "Live in Production"}</span>
-              </span>
-            </div>
-
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold font-heading tracking-tight leading-[1.12]">
-              {project.title}
-            </h1>
-
-            <p className="text-white/85 text-lg sm:text-xl font-light leading-relaxed max-w-3xl">
-              {project.summary}
-            </p>
-
-            {/* Live Operational Metrics HUD Bar */}
-            {project.metrics && project.metrics.length > 0 && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-white/15">
-                {project.metrics.map((m) => (
-                  <div key={m.label} className="bg-white/5 border border-white/10 rounded-2xl p-4 sm:p-5 space-y-1 backdrop-blur-xs">
-                    <p className="text-xs font-mono uppercase tracking-wider text-white/60">
-                      {m.label}
-                    </p>
-                    <p className="text-2xl sm:text-3xl font-bold font-mono text-white">
-                      {m.value}
-                    </p>
-                    {m.change && (
-                      <p className="text-xs text-emerald-400 font-mono flex items-center gap-1">
-                        <span>↑</span>
-                        <span>{m.change}</span>
-                      </p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
-        </div>
-      </section>
 
-      {/* 2. Hero Visual Showcase with Window Chrome */}
-      <section className="bg-gradient-to-b from-[#0B132B] to-[#F8FAFC] pb-12 sm:pb-16 pt-0">
-        <div className="site-container">
-          <div className="rounded-3xl border border-white/20 overflow-hidden shadow-2xl bg-white max-w-5xl mx-auto transform -translate-y-6 sm:-translate-y-10">
-            {/* Window Chrome Title Bar */}
-            <div className="bg-[#0A0D18] px-5 py-3.5 flex items-center justify-between border-b border-white/10 text-white">
-              <div className="flex items-center gap-2.5">
-                <span className="w-3 h-3 rounded-full bg-[#EF4444]" />
-                <span className="w-3 h-3 rounded-full bg-[#F59E0B]" />
-                <span className="w-3 h-3 rounded-full bg-[#10B981]" />
-                <span className="ml-3 font-mono text-xs text-white/60 hidden sm:inline">
-                  {project.slugUrl || `system.wolvexis.io/${project.id}`}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            {/* Left Column: Category, Heading, Subtitle, CTA & Trust Subline */}
+            <div className="lg:col-span-6 space-y-6">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-xs font-mono font-bold tracking-widest uppercase text-[#5227FF]">
+                  {project.category}
+                </span>
+                <span className="text-[#CBD5E1]">&bull;</span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-mono font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>{project.liveBadge || "Production Verified"}</span>
                 </span>
               </div>
-              <span className="font-mono text-xs text-[#93C5FD]">
-                Architecture Preview &bull; Production Instance
-              </span>
-            </div>
 
-            <div className="relative aspect-16/9 sm:aspect-21/9 w-full bg-slate-50 overflow-hidden flex items-center justify-center p-2 sm:p-4">
-              <Image
-                src={heroImageSrc}
-                alt={project.title}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 80vw"
-                className="object-contain"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold font-heading tracking-tight text-[#0F172A] leading-[1.12]">
+                {project.title}
+              </h1>
 
-      {/* 3. Verified Technology Stack — Node Style */}
-      <section className="py-12 bg-white border-y border-[#E2E8F0]">
-        <div className="site-container">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div className="space-y-1">
-              <span className="text-xs font-mono uppercase tracking-widest text-[#5227FF] font-semibold">
-                Core Stack
-              </span>
-              <h3 className="text-lg font-bold font-heading text-[#0F172A]">
-                Production Technology Node Matrix
-              </h3>
-            </div>
+              <p className="text-[#475569] text-base sm:text-lg lg:text-xl font-normal leading-relaxed max-w-xl">
+                {project.summary} Engineered for high-throughput counters, live multi-warehouse sync, and automated tax compliance.
+              </p>
 
-            {/* Technology Node Chips */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              {project.technologies.map((t) => (
-                <div
-                  key={t}
-                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] hover:border-[#5227FF]/50 text-xs font-mono text-[#0F172A] transition-all shadow-2xs group"
-                >
-                  <span className="w-2 h-2 rounded-full bg-[#5227FF] group-hover:scale-125 transition-transform" />
-                  <span className="font-semibold">{t}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Architecture & Challenges Section */}
-      <section className="py-20 lg:py-24 bg-white">
-        <div className="site-container">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
-            {/* Left: Challenge and Solution */}
-            <div className="lg:col-span-8 space-y-16">
-              {/* Section 01: The Challenge */}
-              <div className="space-y-4">
-                <span className="text-xs font-mono uppercase tracking-widest text-[#5227FF] font-semibold">
-                  01 / The Operational Challenge
-                </span>
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-bold text-[#0F172A] tracking-tight">
-                  Addressing Critical Inefficiencies &amp; Scale Bottlenecks
-                </h2>
-                <p className="text-base sm:text-lg text-[#475569] leading-relaxed font-light">
-                  {project.challenge}
-                </p>
-              </div>
-
-              {/* Section 02: Architecture & Engineering Blueprint */}
-              <div className="space-y-6">
-                <span className="text-xs font-mono uppercase tracking-widest text-[#5227FF] font-semibold">
-                  02 / The Engineering Solution
-                </span>
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-bold text-[#0F172A] tracking-tight">
-                  Architectural Approach &amp; Implementation
-                </h2>
-                <p className="text-base sm:text-lg text-[#475569] leading-relaxed font-light">
-                  {project.solution}
-                </p>
-
-                {/* Architecture Highlights */}
-                {project.architectureHighlights && project.architectureHighlights.length > 0 && (
-                  <div className="p-6 sm:p-8 rounded-3xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-4">
-                    <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#0F172A] font-bold">
-                      <Layers className="w-4 h-4 text-[#5227FF]" />
-                      <span>Architecture Pillars</span>
-                    </div>
-                    <ul className="space-y-3">
-                      {project.architectureHighlights.map((arch, i) => (
-                        <li key={i} className="flex items-start gap-3 text-sm text-[#334155]">
-                          <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
-                          <span>{arch}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Right Sidebar: Context & Specifications */}
-            <div className="lg:col-span-4 space-y-6">
-              <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-3xl p-6 sm:p-7 space-y-6 sticky top-24 shadow-2xs">
-                <h3 className="text-xs font-mono font-bold tracking-wider uppercase text-[#0F172A]">
-                  Platform Specifications
-                </h3>
-
-                <div className="space-y-4 text-xs">
-                  <div>
-                    <span className="text-[#64748B] block font-mono">DOMAIN &amp; CONTEXT</span>
-                    <span className="text-[#0F172A] font-semibold text-sm mt-0.5 block">
-                      {project.clientContext}
-                    </span>
-                  </div>
-
-                  <div className="pt-3 border-t border-[#E2E8F0]">
-                    <span className="text-[#64748B] block font-mono">SECTOR</span>
-                    <span className="text-[#0F172A] font-semibold text-sm mt-0.5 block">
-                      {project.category}
-                    </span>
-                  </div>
-
-                  <div className="pt-3 border-t border-[#E2E8F0]">
-                    <span className="text-[#64748B] block font-mono">STATUS</span>
-                    <span className="text-emerald-600 font-semibold text-sm mt-0.5 block flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                      <span>Live in Production</span>
-                    </span>
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-[#E2E8F0]">
+              {/* Primary Call to Action Button & Trust Line */}
+              <div className="pt-2 space-y-3">
+                <div className="flex flex-wrap items-center gap-4">
                   <Link
                     href="/contact"
-                    className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#5227FF] hover:bg-[#4318FF] text-white text-xs font-mono uppercase tracking-wider font-semibold rounded-2xl transition-all shadow-md hover:shadow-lg"
+                    className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#5227FF] hover:bg-[#4318FF] text-white text-sm font-bold tracking-wider uppercase rounded-full transition-all shadow-md hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-[#5227FF]"
                   >
                     <span>Discuss Similar System</span>
                     <ArrowUpRight className="w-4 h-4" />
                   </Link>
+
+                  <Link
+                    href="#why-system"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-4 bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#1E293B] border border-[#CBD5E1] text-sm font-semibold tracking-wider rounded-full transition-all"
+                  >
+                    <span>View Architecture</span>
+                  </Link>
+                </div>
+
+                <p className="text-xs text-[#64748B] font-mono">
+                  Production Deployed &bull; 99.99% Reliability SLA &bull; Tailored to Your Stack
+                </p>
+              </div>
+
+              {/* Quick Metrics Bar in Hero */}
+              {project.metrics && project.metrics.length > 0 && (
+                <div className="grid grid-cols-3 gap-3 pt-6 border-t border-[#E2E8F0] max-w-lg">
+                  {project.metrics.map((m) => (
+                    <div key={m.label} className="space-y-0.5">
+                      <p className="text-lg sm:text-xl font-bold font-mono text-[#0F172A]">
+                        {m.value}
+                      </p>
+                      <p className="text-[11px] font-mono text-[#64748B] uppercase">
+                        {m.label}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Right Column: Clean Visual Card (Matching Kitchen.co Hero Card Image 1) */}
+            <div className="lg:col-span-6 flex justify-center items-center relative">
+              <div className="relative w-full aspect-4/3 max-w-[540px] rounded-3xl overflow-hidden shadow-2xl border border-slate-200/90 bg-[#F8FAFC] group flex items-center justify-center p-3 sm:p-5">
+                <Image
+                  src={heroImageSrc}
+                  alt={project.title}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 540px"
+                  className="object-contain p-2 transition-transform duration-700 group-hover:scale-105"
+                />
+
+                {/* Floating Micro Badge: Real-time scan */}
+                <div className="absolute top-4 left-4 z-20 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-slate-200 shadow-md text-xs font-mono font-semibold text-[#0F172A] flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>Sub-80ms Checkout Engine</span>
+                </div>
+
+                {/* Floating Micro Badge: Live Sync */}
+                <div className="absolute bottom-4 right-4 z-20 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-slate-200 shadow-md text-xs font-mono font-semibold text-[#5227FF] flex items-center gap-2">
+                  <RefreshCw className="w-3.5 h-3.5 text-[#5227FF]" />
+                  <span>Multi-Warehouse Mesh</span>
                 </div>
               </div>
             </div>
@@ -334,136 +178,308 @@ export default async function ProjectDetailPage({ params }: Props) {
         </div>
       </section>
 
-      {/* 5. Bento Product Features Grid (Inspired by Reference Image 1 — Osome Style) */}
-      <section className="py-20 lg:py-28 bg-[#FBF9F6] border-y border-[#EBE8E2]">
-        <div className="site-container space-y-16">
-          {/* Header */}
-          <div className="text-center max-w-3xl mx-auto space-y-4">
+      {/* ========================================================
+          2. CORE STACK / PRODUCTION TECHNOLOGY NODE MATRIX (LOGO LOOP)
+      ======================================================== */}
+      <ProjectTechLoop technologies={project.technologies} />
+
+      {/* ========================================================
+          3. WHY SYSTEM / BENEFIT GRID (MATCHING REFERENCE IMAGE 2)
+      ======================================================== */}
+      <section id="why-system" className="py-20 lg:py-28 bg-white border-b border-[#E2E8F0]">
+        <div className="site-container">
+          <div className="max-w-3xl mb-16 space-y-4">
             <span className="text-xs font-mono uppercase tracking-widest text-[#5227FF] font-semibold block">
-              PRODUCT FEATURES
+              Why {project.title.split("™")[0]}™
             </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading text-[#0F172A] tracking-tight leading-tight">
-              Unified platform for enterprise growth
+              Achieve Greater Operational Efficiency &amp; Zero Downtime
             </h2>
-            <p className="text-base sm:text-lg text-[#5A626A] font-light leading-relaxed">
-              Engineered with decoupled microservices, high-velocity cash registers, and automated multi-channel reconciliation.
+            <p className="text-[#5A626A] text-base sm:text-lg font-light leading-relaxed">
+              Streamline multi-lane cashier workflows, eliminate inventory discrepancy, and deliver an exceptional retail experience.
             </p>
           </div>
 
-          {/* Bento Grid (3x2 or responsive cards) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {bentoFeatures.map((item, idx) => (
-              <div
-                key={idx}
-                className="bg-white rounded-3xl p-7 sm:p-8 border border-[#EBE8E2] hover:border-[#5227FF]/40 hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
-              >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            {/* Left: Graphic Card */}
+            <div className="lg:col-span-5">
+              <div className="rounded-3xl bg-[#F8FAFC] border border-[#E2E8F0] p-6 sm:p-8 space-y-6 shadow-sm">
+                <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
+                  <span className="text-xs font-mono font-bold uppercase text-[#0F172A]">
+                    Operational Impact Matrix
+                  </span>
+                  <span className="text-[11px] font-mono text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded font-bold">
+                    VERIFIED
+                  </span>
+                </div>
+
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-[#5227FF] bg-[#F5F3FF] px-2.5 py-1 rounded-full font-bold border border-[#DDD6FE]">
-                      {item.badge}
-                    </span>
-                    <span className="text-xs font-mono text-slate-400">
-                      0{idx + 1}
-                    </span>
-                  </div>
+                  {project.verifiedOutcomes.map((outcome, idx) => (
+                    <div key={idx} className="flex items-start gap-3 text-sm text-[#334155]">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                      <span>{outcome}</span>
+                    </div>
+                  ))}
+                </div>
 
-                  <h3 className="text-xl font-bold font-heading text-[#0F172A] group-hover:text-[#5227FF] transition-colors">
-                    {item.title}
-                  </h3>
-
-                  <p className="text-sm text-[#475569] leading-relaxed">
-                    {item.description}
+                <div className="pt-4 border-t border-[#E2E8F0]">
+                  <p className="text-xs text-[#64748B] font-mono">
+                    Client Context: {project.clientContext}
                   </p>
                 </div>
-
-                {/* Micro-UI Diagram inside Card */}
-                <div className="mt-6 pt-5 border-t border-slate-100 bg-[#F8FAFC] rounded-2xl p-4">
-                  {item.visual === "pos-engine" && (
-                    <div className="space-y-2 text-[11px] font-mono">
-                      <div className="flex justify-between text-slate-500">
-                        <span>Barcode Scan:</span>
-                        <span className="text-emerald-600 font-bold">0.042 ms</span>
-                      </div>
-                      <div className="flex justify-between text-slate-700 font-bold border-t border-slate-200 pt-1">
-                        <span>Register #04:</span>
-                        <span className="text-[#5227FF]">READY &bull; SYNCED</span>
-                      </div>
-                    </div>
-                  )}
-
-                  {item.visual === "inventory" && (
-                    <div className="space-y-1.5 text-[11px] font-mono">
-                      <div className="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
-                        <div className="bg-[#5227FF] h-2 rounded-full w-[78%]" />
-                      </div>
-                      <div className="flex justify-between text-[10px] text-slate-500 pt-0.5">
-                        <span>Warehouse Alpha</span>
-                        <span className="font-bold text-slate-700">78% Capacity</span>
-                      </div>
-                    </div>
-                  )}
-
-                  {item.visual === "invoicing" && (
-                    <div className="flex items-center justify-between text-[11px] font-mono bg-white p-2 rounded-lg border border-slate-200">
-                      <span className="text-slate-600">GST Invoice #8921</span>
-                      <span className="text-emerald-600 font-bold flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3" />
-                        <span>Signed</span>
-                      </span>
-                    </div>
-                  )}
-
-                  {item.visual === "offline" && (
-                    <div className="flex items-center gap-2 text-[11px] font-mono text-slate-600">
-                      <RefreshCw className="w-3.5 h-3.5 text-[#5227FF] animate-spin" />
-                      <span>IndexedDB Offline Queue: Active</span>
-                    </div>
-                  )}
-
-                  {item.visual === "security" && (
-                    <div className="flex items-center justify-between text-[11px] font-mono text-slate-600">
-                      <span className="flex items-center gap-1.5">
-                        <Lock className="w-3 h-3 text-[#5227FF]" />
-                        <span>Manager Pin:</span>
-                      </span>
-                      <span className="font-bold text-slate-800">Auth Verified</span>
-                    </div>
-                  )}
-
-                  {item.visual === "telemetry" && (
-                    <div className="flex items-center gap-1.5 h-6">
-                      {[40, 65, 80, 50, 95, 75, 100].map((val, i) => (
-                        <div
-                          key={i}
-                          className="flex-1 bg-[#5227FF]/70 hover:bg-[#5227FF] rounded-t transition-all"
-                          style={{ height: `${val}%` }}
-                        />
-                      ))}
-                    </div>
-                  )}
-
-                  {item.visual === "default" && (
-                    <div className="flex items-center gap-2 text-[11px] font-mono text-slate-600">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                      <span>Production Verified Architecture</span>
-                    </div>
-                  )}
-                </div>
               </div>
-            ))}
+            </div>
+
+            {/* Right: 2x3 Benefit Points Grid (Matching Kitchen.co Image 2) */}
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-8">
+              <div className="space-y-2">
+                <h3 className="text-lg font-bold font-heading text-[#0F172A]">
+                  Rapid Checkout Velocity
+                </h3>
+                <p className="text-sm text-[#475569] leading-relaxed">
+                  Keyboard-driven cashier interface with sub-millisecond barcode lookup eliminates long counter queues.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <h3 className="text-lg font-bold font-heading text-[#0F172A]">
+                  Zero Stock Discrepancy
+                </h3>
+                <p className="text-sm text-[#475569] leading-relaxed">
+                  Multi-warehouse inventory synchronization updates available quantities in real time on every bill generated.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <h3 className="text-lg font-bold font-heading text-[#0F172A]">
+                  Statutory Tax Invoicing
+                </h3>
+                <p className="text-sm text-[#475569] leading-relaxed">
+                  Automated GST/VAT calculation, split taxes, and compliant thermal receipts generated with zero manual math.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <h3 className="text-lg font-bold font-heading text-[#0F172A]">
+                  Offline Resilience
+                </h3>
+                <p className="text-sm text-[#475569] leading-relaxed">
+                  IndexedDB local cache allows counters to continue billing smoothly during internet disruptions without data loss.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <h3 className="text-lg font-bold font-heading text-[#0F172A]">
+                  Shift Reconciliation
+                </h3>
+                <p className="text-sm text-[#475569] leading-relaxed">
+                  Automated cash drawer balancing, cashier shift logs, and tamper-evident manager authorization PINs.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <h3 className="text-lg font-bold font-heading text-[#0F172A]">
+                  Live Executive Dashboard
+                </h3>
+                <p className="text-sm text-[#475569] leading-relaxed">
+                  Monitor live store revenue, top-selling categories, and profit margins from your phone or central office.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 6. Middle Command-Center CTA Banner (Inspired by Reference Image 2 — Osome Style) */}
-      <section className="py-20 lg:py-28 bg-white">
+      {/* ========================================================
+          4. ALTERNATING FEATURE DEEP DIVES (MATCHING KITCHEN.CO IMAGES 4 & 5)
+      ======================================================== */}
+      <section className="py-20 lg:py-28 bg-[#FAFAFC] border-b border-[#E2E8F0] space-y-24">
+        <div className="site-container space-y-24">
+          {/* Row 1: Left Text with Key Features Checklist, Right UI Mockup */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            <div className="lg:col-span-6 space-y-6">
+              <span className="text-xs font-mono uppercase tracking-widest text-[#5227FF] font-semibold block">
+                Point of Sale Velocity
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-bold font-heading text-[#0F172A] tracking-tight leading-tight">
+                Keep Counter Checkout Lines Flowing Faster
+              </h2>
+              <p className="text-base text-[#475569] leading-relaxed">
+                Designed for high-rush retail environments where every split second at the counter counts. Full keyboard shortcuts, quick-tender cash keys, and instant thermal receipt printing.
+              </p>
+
+              <div className="space-y-3 pt-2">
+                <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-[#0F172A]">
+                  Key Capabilities:
+                </h4>
+                <ul className="space-y-2.5">
+                  <li className="flex items-start gap-3 text-sm text-[#334155]">
+                    <Check className="w-4 h-4 text-[#5227FF] shrink-0 mt-0.5" />
+                    <span><strong>Keyboard-only checkout:</strong> Finalize transactions in under 5 keystrokes without touching a mouse.</span>
+                  </li>
+                  <li className="flex items-start gap-3 text-sm text-[#334155]">
+                    <Check className="w-4 h-4 text-[#5227FF] shrink-0 mt-0.5" />
+                    <span><strong>High-frequency barcode scanning:</strong> Continuous USB/Bluetooth scanner stream with instant product resolution.</span>
+                  </li>
+                  <li className="flex items-start gap-3 text-sm text-[#334155]">
+                    <Check className="w-4 h-4 text-[#5227FF] shrink-0 mt-0.5" />
+                    <span><strong>Direct thermal printing:</strong> Zero-delay ESC/POS printer hardware integration for 2-inch and 3-inch receipts.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            {/* Right: Mockup Card */}
+            <div className="lg:col-span-6">
+              <div className="bg-white rounded-3xl border border-[#CBD5E1] p-6 sm:p-8 shadow-xl space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div className="flex items-center gap-2">
+                    <span className="w-3 h-3 rounded-full bg-red-400" />
+                    <span className="w-3 h-3 rounded-full bg-yellow-400" />
+                    <span className="w-3 h-3 rounded-full bg-green-400" />
+                    <span className="ml-2 font-mono text-xs text-slate-500 font-semibold">Active Checkout #04</span>
+                  </div>
+                  <span className="font-mono text-xs text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded font-bold">ONLINE</span>
+                </div>
+
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center text-sm p-3 bg-slate-50 rounded-xl">
+                    <span className="font-semibold text-slate-800">Organic Arabica Coffee (500g)</span>
+                    <span className="font-mono font-bold text-slate-900">$18.50</span>
+                  </div>
+                  <div className="flex justify-between items-center text-sm p-3 bg-slate-50 rounded-xl">
+                    <span className="font-semibold text-slate-800">Cold Pressed Virgin Olive Oil</span>
+                    <span className="font-mono font-bold text-slate-900">$24.00</span>
+                  </div>
+                  <div className="flex justify-between items-center text-sm p-3 bg-slate-50 rounded-xl">
+                    <span className="font-semibold text-slate-800">Organic Wildflower Honey (1kg)</span>
+                    <span className="font-mono font-bold text-slate-900">$15.20</span>
+                  </div>
+                </div>
+
+                <div className="border-t border-slate-200 pt-3 space-y-1.5 font-mono text-xs">
+                  <div className="flex justify-between text-slate-500">
+                    <span>Subtotal:</span>
+                    <span>$57.70</span>
+                  </div>
+                  <div className="flex justify-between text-slate-500">
+                    <span>Tax (GST 5%):</span>
+                    <span>$2.88</span>
+                  </div>
+                  <div className="flex justify-between text-base font-bold text-slate-900 pt-1 border-t border-slate-100">
+                    <span>Total Due:</span>
+                    <span className="text-[#5227FF]">$60.58</span>
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <div className="w-full py-2.5 bg-emerald-500 text-white text-center font-mono text-xs font-bold rounded-xl tracking-wider uppercase">
+                    Payment Received &bull; Receipt Printed
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Row 2: Left UI Mockup, Right Text with Key Features Checklist */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            {/* Left: Mockup Card */}
+            <div className="lg:col-span-6 lg:order-1 order-2">
+              <div className="bg-white rounded-3xl border border-[#CBD5E1] p-6 sm:p-8 shadow-xl space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <span className="font-mono text-xs font-bold text-slate-700 uppercase">
+                    Central Inventory Mesh Telemetry
+                  </span>
+                  <span className="font-mono text-xs text-[#5227FF] bg-[#F5F3FF] px-2 py-0.5 rounded font-bold">
+                    3 DEPOTS SYNCED
+                  </span>
+                </div>
+
+                <div className="space-y-3 font-mono text-xs">
+                  <div className="p-3 bg-slate-50 rounded-xl space-y-1.5">
+                    <div className="flex justify-between font-bold text-slate-800">
+                      <span>Store Front Register Hub</span>
+                      <span className="text-emerald-600">340 Units &bull; Normal</span>
+                    </div>
+                    <div className="w-full bg-slate-200 rounded-full h-2">
+                      <div className="bg-emerald-500 h-2 rounded-full w-[70%]" />
+                    </div>
+                  </div>
+
+                  <div className="p-3 bg-slate-50 rounded-xl space-y-1.5">
+                    <div className="flex justify-between font-bold text-slate-800">
+                      <span>Central Warehouse Depot Alpha</span>
+                      <span className="text-[#5227FF]">1,420 Units &bull; Optimal</span>
+                    </div>
+                    <div className="w-full bg-slate-200 rounded-full h-2">
+                      <div className="bg-[#5227FF] h-2 rounded-full w-[88%]" />
+                    </div>
+                  </div>
+
+                  <div className="p-3 bg-slate-50 rounded-xl space-y-1.5">
+                    <div className="flex justify-between font-bold text-slate-800">
+                      <span>Regional Distribution Depot Beta</span>
+                      <span className="text-amber-600">45 Units &bull; Reorder Alert</span>
+                    </div>
+                    <div className="w-full bg-slate-200 rounded-full h-2">
+                      <div className="bg-amber-500 h-2 rounded-full w-[20%]" />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-2 flex justify-between items-center text-xs text-slate-500 font-mono">
+                  <span>Auto-PO Triggered</span>
+                  <span className="text-[#5227FF] font-bold">PO #4892 Dispatched</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Text with Key Features */}
+            <div className="lg:col-span-6 lg:order-2 order-1 space-y-6">
+              <span className="text-xs font-mono uppercase tracking-widest text-[#5227FF] font-semibold block">
+                Warehouse &amp; Stock Sync
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-bold font-heading text-[#0F172A] tracking-tight leading-tight">
+                Real-Time Multi-Warehouse Inventory Mesh
+              </h2>
+              <p className="text-base text-[#475569] leading-relaxed">
+                Eliminate out-of-stock surprises and manual inventory counts. Every cashier transaction updates inventory across all retail branches and regional fulfillment centers simultaneously.
+              </p>
+
+              <div className="space-y-3 pt-2">
+                <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-[#0F172A]">
+                  Key Capabilities:
+                </h4>
+                <ul className="space-y-2.5">
+                  <li className="flex items-start gap-3 text-sm text-[#334155]">
+                    <Check className="w-4 h-4 text-[#5227FF] shrink-0 mt-0.5" />
+                    <span><strong>Automated safety-stock alerts:</strong> Low-threshold warnings notify purchasing managers before shelves run empty.</span>
+                  </li>
+                  <li className="flex items-start gap-3 text-sm text-[#334155]">
+                    <Check className="w-4 h-4 text-[#5227FF] shrink-0 mt-0.5" />
+                    <span><strong>Inter-depot stock transfers:</strong> Log and track transfer manifests between stores with barcode receiving scan.</span>
+                  </li>
+                  <li className="flex items-start gap-3 text-sm text-[#334155]">
+                    <Check className="w-4 h-4 text-[#5227FF] shrink-0 mt-0.5" />
+                    <span><strong>Batch &amp; expiry management:</strong> First-In-First-Out (FIFO) batch rules ensure fresher inventory rotation.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================
+          5. MID-PAGE COMMAND CENTER BANNER (MATCHING REFERENCE IMAGE 6)
+      ======================================================== */}
+      <section className="py-20 lg:py-24 bg-white">
         <div className="site-container">
           <div className="relative rounded-3xl bg-[#0B132B] text-white p-8 sm:p-12 lg:p-16 overflow-hidden shadow-2xl">
-            {/* Ambient soft glow */}
+            {/* Subtle glow */}
             <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-96 h-96 bg-[#5227FF]/20 rounded-full blur-3xl pointer-events-none" />
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center relative z-10">
-              {/* Left Column: Heading, Subtitle & Pill Buttons */}
               <div className="lg:col-span-7 space-y-6">
                 <span className="text-xs font-mono uppercase tracking-widest text-[#93C5FD] font-semibold block">
                   MOBILE COMMAND CENTER
@@ -477,11 +493,10 @@ export default async function ProjectDetailPage({ params }: Props) {
                   Run multi-store retail operations anywhere. Monitor live register cash drawers, track gross margins, and authorize floor discounts straight from your mobile executive console.
                 </p>
 
-                {/* Pill Buttons */}
                 <div className="pt-2 flex flex-wrap items-center gap-4">
                   <Link
                     href="/contact"
-                    className="inline-flex items-center gap-2 px-7 py-3.5 bg-white hover:bg-slate-100 text-[#0B132B] text-xs font-bold uppercase tracking-wider rounded-full transition-all shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-white"
+                    className="inline-flex items-center gap-2 px-8 py-4 bg-white hover:bg-slate-100 text-[#0B132B] text-xs font-bold uppercase tracking-wider rounded-full transition-all shadow-md hover:shadow-lg"
                   >
                     <span>Schedule Discovery</span>
                     <ArrowUpRight className="w-4 h-4 text-[#0B132B]" />
@@ -489,14 +504,13 @@ export default async function ProjectDetailPage({ params }: Props) {
 
                   <Link
                     href="/what-we-do"
-                    className="inline-flex items-center gap-2 px-6 py-3.5 bg-transparent hover:bg-white/10 text-white border border-white/25 text-xs font-semibold uppercase tracking-wider rounded-full transition-all"
+                    className="inline-flex items-center gap-2 px-7 py-4 bg-transparent hover:bg-white/10 text-white border border-white/25 text-xs font-semibold uppercase tracking-wider rounded-full transition-all"
                   >
-                    <span>View Architecture</span>
+                    <span>Explore Platform</span>
                   </Link>
                 </div>
               </div>
 
-              {/* Right Column: Mobile 3D Illustration Mockup */}
               <div className="lg:col-span-5 flex items-center justify-center">
                 <div className="relative w-full max-w-[340px] aspect-3/4 rounded-3xl overflow-hidden shadow-2xl border border-white/15 bg-white/5 backdrop-blur-md group">
                   <Image
@@ -513,85 +527,58 @@ export default async function ProjectDetailPage({ params }: Props) {
         </div>
       </section>
 
-      {/* 7. Verified Operational Outcomes */}
-      <section className="py-16 bg-[#F8FAFC] border-t border-[#E2E8F0]">
-        <div className="site-container max-w-4xl space-y-6">
-          <div className="space-y-2 text-center">
+      {/* ========================================================
+          6. CLEAN WHITE CLOSING CTA (MATCHING KITCHEN.CO REFERENCE IMAGE 7)
+      ======================================================== */}
+      <section className="py-20 lg:py-28 bg-white border-t border-[#E2E8F0]">
+        <div className="site-container max-w-3xl mx-auto text-center space-y-6">
+          {/* Exact downloaded Kitchen.co illustration */}
+          <div className="flex justify-center mb-2">
+            <div className="relative w-48 h-36 sm:w-56 sm:h-44">
+              <Image
+                src="/images/illustration-cta.svg"
+                alt="Get Started with Wolvexis Technologies"
+                fill
+                priority
+                className="object-contain"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-3">
             <span className="text-xs font-mono uppercase tracking-widest text-[#5227FF] font-semibold block">
-              04 / Verified Impact
+              Get Started Today
             </span>
-            <h2 className="text-2xl sm:text-3xl font-heading font-bold text-[#0F172A]">
-              Measurable Operational Outcomes
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading text-[#0F172A] tracking-tight leading-tight">
+              Change the way your business operates forever
             </h2>
+            <p className="text-[#475569] text-base sm:text-lg font-light leading-relaxed max-w-xl mx-auto">
+              Partner with Wolvexis Technologies to architect, deploy, and scale custom enterprise software engineered for your organization&apos;s exact requirements.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
-            {project.verifiedOutcomes.map((outcome) => (
-              <div
-                key={outcome}
-                className="bg-white border border-[#E2E8F0] rounded-2xl p-5 flex items-start gap-3.5 shadow-2xs"
+          <div className="pt-2 space-y-3">
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              <Link
+                href="/contact"
+                className="inline-flex items-center justify-center gap-2 px-9 py-4 bg-[#5227FF] hover:bg-[#4318FF] text-white text-sm font-bold tracking-wider uppercase rounded-full transition-all shadow-lg hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-[#5227FF]"
               >
-                <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
-                <span className="text-sm font-medium text-[#1E293B] leading-relaxed">
-                  {outcome}
-                </span>
-              </div>
-            ))}
+                <span>Discuss Your Project — It&apos;s Free</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            <p className="text-xs text-[#64748B] font-mono">
+              No upfront commitment &bull; Technical discovery sprint &bull; Custom architecture blueprint
+            </p>
           </div>
         </div>
       </section>
 
-      {/* 8. Closing CTA Banner (Inspired by Reference Image 3 — Osome Style) */}
-      <section className="py-20 lg:py-28 bg-[#0B132B] text-white relative overflow-hidden">
-        <div className="site-container relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            {/* Left Content */}
-            <div className="lg:col-span-7 space-y-6">
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading tracking-tight leading-tight">
-                Ready to start your project?
-              </h2>
-
-              <p className="text-white/80 text-base sm:text-lg font-light leading-relaxed max-w-xl">
-                Partner with Wolvexis Technologies to architect, deploy, and scale custom enterprise software engineered for your organization&apos;s exact requirements.
-              </p>
-
-              {/* Pill Action Buttons */}
-              <div className="pt-2 flex flex-wrap items-center gap-4">
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-2 px-8 py-4 bg-white hover:bg-slate-100 text-[#0B132B] text-xs font-bold uppercase tracking-wider rounded-full transition-all shadow-lg hover:shadow-xl"
-                >
-                  <span>Get started</span>
-                  <ArrowUpRight className="w-4 h-4 text-[#0B132B]" />
-                </Link>
-
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-2 px-7 py-4 bg-transparent hover:bg-white/10 text-white border border-white/25 text-xs font-semibold uppercase tracking-wider rounded-full transition-all"
-                >
-                  <span>Talk to engineering</span>
-                </Link>
-              </div>
-            </div>
-
-            {/* Right Graphic / 3D Isometric Art */}
-            <div className="lg:col-span-5 flex items-center justify-center">
-              <div className="relative w-full max-w-[380px] aspect-4/3 rounded-3xl overflow-hidden border border-white/15 bg-white/5 backdrop-blur-md p-4">
-                <Image
-                  src={heroImageSrc}
-                  alt="Enterprise Architecture"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 380px"
-                  className="object-contain"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 9. Other Case Studies Navigation */}
-      <section className="py-16 bg-white border-t border-[#E2E8F0]">
+      {/* ========================================================
+          7. OTHER CASE STUDIES NAVIGATION
+      ======================================================== */}
+      <section className="py-16 bg-[#FAFAFC] border-t border-[#E2E8F0]">
         <div className="site-container space-y-8">
           <div className="flex items-center justify-between">
             <h3 className="text-xl font-bold font-heading text-[#0F172A]">
@@ -610,7 +597,7 @@ export default async function ProjectDetailPage({ params }: Props) {
               <Link
                 key={p.id}
                 href={p.href}
-                className="group block p-6 rounded-3xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#5227FF] hover:bg-white hover:shadow-lg transition-all"
+                className="group block p-6 rounded-3xl bg-white border border-[#E2E8F0] hover:border-[#5227FF] hover:shadow-lg transition-all"
               >
                 <span className="text-[11px] font-mono text-[#5227FF] uppercase font-bold">
                   {p.category}
