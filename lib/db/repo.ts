@@ -1,0 +1,307 @@
+import { connectToDatabase } from "./mongodb"
+import Inquiry, { IInquiry } from "./models/inquiry"
+import Job, { IJob } from "./models/job"
+import Application, { IApplication } from "./models/application"
+import { fallbackStore, StoredInquiry, StoredJob, StoredApplication } from "./fallback-store"
+import { INITIAL_JOBS } from "./seed-data"
+
+export async function getInquiries(): Promise<StoredInquiry[]> {
+  const db = await connectToDatabase()
+  if (db.isConnected) {
+    try {
+      const items = await Inquiry.find().sort({ createdAt: -1 }).lean()
+      return items.map((item: any) => ({
+        _id: String(item._id),
+        referenceId: item.referenceId,
+        name: item.name,
+        email: item.email,
+        company: item.company,
+        service: item.service,
+        budget: item.budget,
+        message: item.message,
+        status: item.status,
+        notes: item.notes,
+        createdAt: item.createdAt ? new Date(item.createdAt).toISOString() : new Date().toISOString(),
+        updatedAt: item.updatedAt ? new Date(item.updatedAt).toISOString() : new Date().toISOString(),
+      }))
+    } catch (e) {
+      console.error("[DB Repo] Falling back to memory for inquiries:", e)
+    }
+  }
+  return fallbackStore.inquiries
+}
+
+export async function createInquiry(data: Partial<StoredInquiry>): Promise<StoredInquiry> {
+  const db = await connectToDatabase()
+  if (db.isConnected) {
+    try {
+      const doc = await Inquiry.create(data)
+      return {
+        _id: String(doc._id),
+        referenceId: doc.referenceId,
+        name: doc.name,
+        email: doc.email,
+        company: doc.company,
+        service: doc.service,
+        budget: doc.budget,
+        message: doc.message,
+        status: doc.status,
+        notes: doc.notes,
+        createdAt: doc.createdAt.toISOString(),
+        updatedAt: doc.updatedAt.toISOString(),
+      }
+    } catch (e) {
+      console.error("[DB Repo] Falling back to memory create inquiry:", e)
+    }
+  }
+  const newInq: StoredInquiry = {
+    _id: `inq-${Date.now()}`,
+    referenceId: data.referenceId || `WVX-${Date.now().toString(36).toUpperCase()}`,
+    name: data.name || "Anonymous",
+    email: data.email || "",
+    company: data.company,
+    service: data.service || "General Inquiry",
+    budget: data.budget,
+    message: data.message || "",
+    status: (data.status as any) || "new",
+    notes: data.notes,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  }
+  fallbackStore.inquiries.unshift(newInq)
+  return newInq
+}
+
+export async function updateInquiryStatus(
+  id: string,
+  status: "new" | "in_review" | "contacted" | "archived",
+  notes?: string
+) {
+  const db = await connectToDatabase()
+  if (db.isConnected) {
+    try {
+      const update: any = { status }
+      if (notes !== undefined) update.notes = notes
+      const doc = await Inquiry.findByIdAndUpdate(id, update, { new: true })
+      if (doc) return true
+    } catch (e) {
+      console.error("[DB Repo] Fallback update inquiry status:", e)
+    }
+  }
+  const inq = fallbackStore.inquiries.find((i) => i._id === id || i.referenceId === id)
+  if (inq) {
+    inq.status = status
+    if (notes !== undefined) inq.notes = notes
+    inq.updatedAt = new Date().toISOString()
+    return true
+  }
+  return false
+}
+
+export async function getJobs(onlyActive = false): Promise<StoredJob[]> {
+  const db = await connectToDatabase()
+  if (db.isConnected) {
+    try {
+      const filter: { status?: "active" | "closed" } = onlyActive ? { status: "active" } : {}
+      let items = await Job.find(filter).sort({ featured: -1, createdAt: -1 }).lean()
+      if (items.length === 0) {
+        // Auto-seed if collection is empty
+        await Job.insertMany(INITIAL_JOBS)
+        items = await Job.find(filter).sort({ featured: -1, createdAt: -1 }).lean()
+      }
+      return items.map((item: any) => ({
+        _id: String(item._id),
+        title: item.title,
+        slug: item.slug,
+        type: item.type,
+        track: item.track,
+        department: item.department,
+        location: item.location,
+        stipendOrSalary: item.stipendOrSalary,
+        duration: item.duration,
+        focus: item.focus,
+        description: item.description,
+        responsibilities: item.responsibilities,
+        requirements: item.requirements,
+        status: item.status,
+        featured: item.featured,
+        createdAt: item.createdAt ? new Date(item.createdAt).toISOString() : new Date().toISOString(),
+        updatedAt: item.updatedAt ? new Date(item.updatedAt).toISOString() : new Date().toISOString(),
+      }))
+    } catch (e) {
+      console.error("[DB Repo] Fallback getJobs:", e)
+    }
+  }
+  return onlyActive ? fallbackStore.jobs.filter((j) => j.status === "active") : fallbackStore.jobs
+}
+
+export async function createJob(data: any): Promise<StoredJob> {
+  const db = await connectToDatabase()
+  if (db.isConnected) {
+    try {
+      const doc = await Job.create(data)
+      return {
+        ...data,
+        _id: String(doc._id),
+        createdAt: doc.createdAt.toISOString(),
+        updatedAt: doc.updatedAt.toISOString(),
+      }
+    } catch (e) {
+      console.error("[DB Repo] Fallback createJob:", e)
+    }
+  }
+  const newJob: StoredJob = {
+    ...data,
+    _id: `job-${Date.now()}`,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  }
+  fallbackStore.jobs.unshift(newJob)
+  return newJob
+}
+
+export async function updateJobStatus(id: string, status: "active" | "closed") {
+  const db = await connectToDatabase()
+  if (db.isConnected) {
+    try {
+      const doc = await Job.findByIdAndUpdate(id, { status }, { new: true })
+      if (doc) return true
+    } catch (e) {
+      console.error("[DB Repo] Fallback updateJobStatus:", e)
+    }
+  }
+  const job = fallbackStore.jobs.find((j) => j._id === id || j.slug === id)
+  if (job) {
+    job.status = status
+    job.updatedAt = new Date().toISOString()
+    return true
+  }
+  return false
+}
+
+export async function getApplications(): Promise<StoredApplication[]> {
+  const db = await connectToDatabase()
+  if (db.isConnected) {
+    try {
+      const items = await Application.find().sort({ createdAt: -1 }).lean()
+      return items.map((item: any) => ({
+        _id: String(item._id),
+        referenceId: item.referenceId,
+        jobId: item.jobId,
+        roleTitle: item.roleTitle,
+        type: item.type,
+        name: item.name,
+        email: item.email,
+        phone: item.phone,
+        portfolioUrl: item.portfolioUrl,
+        githubUrl: item.githubUrl,
+        linkedinUrl: item.linkedinUrl,
+        resumeUrl: item.resumeUrl,
+        coverLetter: item.coverLetter,
+        status: item.status,
+        internalNotes: item.internalNotes,
+        mentorAssigned: item.mentorAssigned,
+        createdAt: item.createdAt ? new Date(item.createdAt).toISOString() : new Date().toISOString(),
+        updatedAt: item.updatedAt ? new Date(item.updatedAt).toISOString() : new Date().toISOString(),
+      }))
+    } catch (e) {
+      console.error("[DB Repo] Fallback getApplications:", e)
+    }
+  }
+  return fallbackStore.applications
+}
+
+export async function createApplication(data: Partial<StoredApplication>): Promise<StoredApplication> {
+  const db = await connectToDatabase()
+  if (db.isConnected) {
+    try {
+      const doc = await Application.create(data)
+      return {
+        _id: String(doc._id),
+        referenceId: doc.referenceId,
+        jobId: doc.jobId,
+        roleTitle: doc.roleTitle,
+        type: doc.type,
+        name: doc.name,
+        email: doc.email,
+        phone: doc.phone,
+        portfolioUrl: doc.portfolioUrl,
+        githubUrl: doc.githubUrl,
+        linkedinUrl: doc.linkedinUrl,
+        resumeUrl: doc.resumeUrl,
+        coverLetter: doc.coverLetter,
+        status: doc.status,
+        internalNotes: doc.internalNotes,
+        mentorAssigned: doc.mentorAssigned,
+        createdAt: doc.createdAt.toISOString(),
+        updatedAt: doc.updatedAt.toISOString(),
+      }
+    } catch (e) {
+      console.error("[DB Repo] Fallback createApplication:", e)
+    }
+  }
+  const newApp: StoredApplication = {
+    _id: `app-${Date.now()}`,
+    referenceId: data.referenceId || `APP-${Date.now().toString(36).toUpperCase()}`,
+    jobId: data.jobId,
+    roleTitle: data.roleTitle || "General Application",
+    type: (data.type as any) || "internship",
+    name: data.name || "Anonymous Applicant",
+    email: data.email || "",
+    phone: data.phone,
+    portfolioUrl: data.portfolioUrl,
+    githubUrl: data.githubUrl,
+    linkedinUrl: data.linkedinUrl,
+    resumeUrl: data.resumeUrl || "https://example.com/resume",
+    coverLetter: data.coverLetter,
+    status: (data.status as any) || "submitted",
+    internalNotes: data.internalNotes,
+    mentorAssigned: data.mentorAssigned,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  }
+  fallbackStore.applications.unshift(newApp)
+  return newApp
+}
+
+export async function updateApplicationStatus(
+  id: string,
+  status: "submitted" | "under_review" | "interview" | "accepted" | "rejected",
+  mentorAssigned?: string,
+  internalNotes?: string
+) {
+  const db = await connectToDatabase()
+  if (db.isConnected) {
+    try {
+      const update: any = { status }
+      if (mentorAssigned) update.mentorAssigned = mentorAssigned
+      if (internalNotes) update.internalNotes = internalNotes
+      const doc = await Application.findByIdAndUpdate(id, update, { new: true })
+      if (doc) return true
+    } catch (e) {
+      console.error("[DB Repo] Fallback updateApplicationStatus:", e)
+    }
+  }
+  const app = fallbackStore.applications.find((a) => a._id === id || a.referenceId === id)
+  if (app) {
+    app.status = status
+    if (mentorAssigned) app.mentorAssigned = mentorAssigned
+    if (internalNotes) app.internalNotes = internalNotes
+    app.updatedAt = new Date().toISOString()
+    return true
+  }
+  return false
+}
+
+export async function seedJobsToDatabase() {
+  const db = await connectToDatabase()
+  if (db.isConnected) {
+    const existing = await Job.countDocuments()
+    if (existing === 0) {
+      await Job.insertMany(INITIAL_JOBS)
+      return { success: true, count: INITIAL_JOBS.length, mode: "mongodb" }
+    }
+    return { success: true, message: "Jobs already seeded", count: existing, mode: "mongodb" }
+  }
+  return { success: true, count: fallbackStore.jobs.length, mode: "memory" }
+}

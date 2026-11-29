@@ -340,7 +340,7 @@ export const INDUSTRIES: IndustryItem[] = [
       "Elimination of stock-out discrepancies and billing anomalies",
     ],
     image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80",
-    relatedProjectIds: ["billing-application", "raman-green"],
+    relatedProjectIds: ["omniretail-pos", "agridirect-commerce"],
   },
   {
     id: "education-learning",
@@ -361,7 +361,7 @@ export const INDUSTRIES: IndustryItem[] = [
       "Transparent fee reconciliation with automated digital receipts",
     ],
     image: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=80",
-    relatedProjectIds: ["library-sms"],
+    relatedProjectIds: ["aerolib-facility-suite"],
   },
   {
     id: "agriculture-food",
@@ -382,7 +382,7 @@ export const INDUSTRIES: IndustryItem[] = [
       "Reduced transit delays preserving natural shelf life",
     ],
     image: "https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=1200&q=80",
-    relatedProjectIds: ["raman-green"],
+    relatedProjectIds: ["agridirect-commerce"],
   },
   {
     id: "business-professional-services",
@@ -403,7 +403,7 @@ export const INDUSTRIES: IndustryItem[] = [
       "Consolidated audit records for regulatory and accounting requirements",
     ],
     image: "https://images.unsplash.com/photo-1450133064473-71024230f91b?auto=format&fit=crop&w=1200&q=80",
-    relatedProjectIds: ["billing-application"],
+    relatedProjectIds: ["omniretail-pos"],
   },
   {
     id: "community-public-platforms",
@@ -424,13 +424,13 @@ export const INDUSTRIES: IndustryItem[] = [
       "Broad mobile adoption across both urban and rural community members",
     ],
     image: "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=1200&q=80",
-    relatedProjectIds: ["mharo-nimar"],
+    relatedProjectIds: ["heritageconnect-archive"],
   },
 ]
 
 export const PROJECTS: ProjectItem[] = [
   {
-    id: "billing-application",
+    id: "omniretail-pos",
     title: "OmniRetail™ POS & Inventory Core",
     category: "Enterprise Systems & Point of Sale",
     clientContext: "Multi-counter retail commercial store and wholesale enterprise",
@@ -464,11 +464,11 @@ export const PROJECTS: ProjectItem[] = [
       "Eliminated tax calculation discrepancies with automated compliant invoices",
       "Synchronized inventory updates in real time to prevent unauthorized stock variance",
     ],
-    image: "/images/projects/omnipos-illustration.png",
-    href: "/projects/billing-application",
+    image: "/images/projects/omnipos-monitor.jpg",
+    href: "/projects/omniretail-pos",
   },
   {
-    id: "library-sms",
+    id: "aerolib-facility-suite",
     title: "AeroLib™ Facility Suite",
     category: "Education & Facilities Automation",
     clientContext: "High-capacity educational study center and reading hall facility",
@@ -502,11 +502,11 @@ export const PROJECTS: ProjectItem[] = [
       "Replaced paper registers with real-time digital member profiles",
       "Automated monthly renewal notifications reducing delayed membership payments",
     ],
-    image: "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1200&q=80",
-    href: "/projects/library-sms",
+    image: "/images/projects/aerolib-monitor.jpg",
+    href: "/projects/aerolib-facility-suite",
   },
   {
-    id: "raman-green",
+    id: "agridirect-commerce",
     title: "AgriDirect™ Commerce Platform",
     category: "Organic Agriculture & Direct E-Commerce",
     clientContext: "Sustainable agriculture venture focused on natural produce and farm products",
@@ -540,11 +540,11 @@ export const PROJECTS: ProjectItem[] = [
       "Delivered a lightweight mobile shopping experience with fast page transitions",
       "Provided an intuitive administrative tool for seasonal produce updates without engineering intervention",
     ],
-    image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=80",
-    href: "/projects/raman-green",
+    image: "/images/projects/agridirect-monitor.jpg",
+    href: "/projects/agridirect-commerce",
   },
   {
-    id: "mharo-nimar",
+    id: "heritageconnect-archive",
     title: "HeritageConnect™ Digital Archive",
     category: "Culture & Regional Publishing Platform",
     clientContext: "Regional cultural documentation initiative and community archive",
@@ -578,8 +578,8 @@ export const PROJECTS: ProjectItem[] = [
       "Achieved sub-second page loads across regional mobile networks",
       "Enabled community contributors to submit stories with editorial review safeguards",
     ],
-    image: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1200&q=80",
-    href: "/projects/mharo-nimar",
+    image: "/images/projects/heritage-monitor.jpg",
+    href: "/projects/heritageconnect-archive",
   },
 ]
 

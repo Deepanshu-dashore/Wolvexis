@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { sendContactInquiry } from "@/lib/email/service"
+import { createInquiry } from "@/lib/db/repo"
 
 export async function POST(request: Request) {
   try {
@@ -38,6 +39,18 @@ export async function POST(request: Request) {
       service: service || "General Enterprise Inquiry",
       budget: budget || "Not specified",
       receivedAt: new Date().toISOString(),
+    })
+
+    // Save inquiry to MongoDB database / repository
+    await createInquiry({
+      referenceId,
+      name,
+      email,
+      company: company || "",
+      service: service || "General Enterprise Inquiry",
+      budget: budget || "",
+      message,
+      status: "new",
     })
 
     // Dispatch email notifications via Resend

@@ -106,22 +106,22 @@ export function Footer() {
             </span>
             <ul className="space-y-2.5 text-[13px] text-[#A1A7B5]">
               <li>
-                <Link href="/projects/billing-application" className="hover:text-white transition-colors block">
+                <Link href="/projects/omniretail-pos" className="hover:text-white transition-colors block">
                   OmniRetail™ POS Core
                 </Link>
               </li>
               <li>
-                <Link href="/projects/library-sms" className="hover:text-white transition-colors block">
+                <Link href="/projects/aerolib-facility-suite" className="hover:text-white transition-colors block">
                   AeroLib™ Facility Suite
                 </Link>
               </li>
               <li>
-                <Link href="/projects/raman-green" className="hover:text-white transition-colors block">
+                <Link href="/projects/agridirect-commerce" className="hover:text-white transition-colors block">
                   AgriDirect™ Commerce
                 </Link>
               </li>
               <li>
-                <Link href="/projects/mharo-nimar" className="hover:text-white transition-colors block">
+                <Link href="/projects/heritageconnect-archive" className="hover:text-white transition-colors block">
                   HeritageConnect™ Archive
                 </Link>
               </li>
@@ -279,6 +279,9 @@ export function Footer() {
             </Link>
             <Link href="/grievance" className="hover:text-white transition-colors">
               DPDP COMPLIANCE (INDIA)
+            </Link>
+            <Link href="/admin" className="hover:text-white transition-colors opacity-60 hover:opacity-100">
+              OPERATIONS CONSOLE
             </Link>
           </div>
 

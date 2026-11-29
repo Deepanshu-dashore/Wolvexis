@@ -88,7 +88,7 @@ export default function HomePage() {
                     className="absolute inset-0 bg-[#FF9FFC]/35 border border-[#5227FF]/25 rounded-md -rotate-0.5 pointer-events-none"
                     aria-hidden="true"
                   />
-                  <span className="relative z-10 text-[#1a2338] font-extrabold inline-block align-baseline  text-center capitalize">
+                  <span className="relative z-10 text-[#1a2338] font-extrabold inline-block align-baseline">
                     <TypewriterText
                       words={[
                         "your business.",
@@ -112,7 +112,7 @@ export default function HomePage() {
             </FadeReveal>
 
             <FadeReveal delay={0.4}>
-              <p className="text-base sm:text-lg text-[#d5c2ee] font-normal leading-relaxed max-w-2xl mx-auto">
+              <p className="text-base sm:text-lg text-[#d3beeb] font-normal leading-relaxed max-w-2xl mx-auto">
                 We are an independent technology company delivering innovative software solutions, scalable systems,
                 and professional development programs for forward-thinking organizations.
               </p>
@@ -298,6 +298,7 @@ export default function HomePage() {
           {/* Header */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="max-w-3xl space-y-4">
+
               <SectionBadge icon="code" label="Selected Work" tag="Case Studies" variant="violet" size="sm" />
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading text-[#17191B] leading-tight">
                 Engineering ideas into useful digital experiences.

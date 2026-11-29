@@ -13,10 +13,10 @@ export default function ProjectsPage() {
   const filteredProjects = selectedCategory === "All"
     ? PROJECTS
     : PROJECTS.filter((p) => {
-        if (selectedCategory === "Education & Facilities") return p.id === "library-sms"
-        if (selectedCategory === "Organic Agriculture") return p.id === "raman-green"
-        if (selectedCategory === "Culture & Regional") return p.id === "mharo-nimar"
-        if (selectedCategory === "Enterprise Systems") return p.id === "billing-application"
+        if (selectedCategory === "Education & Facilities") return p.id === "aerolib-facility-suite"
+        if (selectedCategory === "Organic Agriculture") return p.id === "agridirect-commerce"
+        if (selectedCategory === "Culture & Regional") return p.id === "heritageconnect-archive"
+        if (selectedCategory === "Enterprise Systems") return p.id === "omniretail-pos"
         return true
       })
 

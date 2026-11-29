@@ -1,8 +1,15 @@
 import { resend, EMAIL_CONFIG } from "@/lib/email/client"
 import {
   ContactEmailPayload,
+  CandidateApplicationEmailPayload,
+  OnboardingEmailPayload,
+  CertificateEmailPayload,
   renderInternalInquiryEmail,
   renderClientAcknowledgmentEmail,
+  renderApplicationReceivedEmail,
+  renderInternalApplicationAlertEmail,
+  renderOnboardingEmail,
+  renderCertificateCompletionEmail,
 } from "@/lib/email/templates"
 
 export interface SendInquiryResult {
@@ -108,4 +115,142 @@ export async function sendTestEmail(recipientEmail: string = "delivered@resend.d
 
   console.info("[Resend Test Success]", data)
   return { success: true, data }
+}
+
+/**
+ * Dispatches candidate application confirmation (No-Reply) to the applicant
+ * and internal notification alert to the recruitment team.
+ */
+export async function sendCandidateApplicationEmails(
+  payload: CandidateApplicationEmailPayload
+) {
+  const result = {
+    internalAlertSent: false,
+    confirmationSent: false,
+    internalError: "",
+    confirmationError: "",
+  }
+
+  const apiKey = process.env.RESEND_API_KEY
+  if (!apiKey) {
+    console.warn("[Resend] RESEND_API_KEY not configured. Skipping application email dispatch.")
+    return result
+  }
+
+  // 1. Dispatch Internal Recruiter Alert to the team
+  try {
+    const internal = renderInternalApplicationAlertEmail(payload)
+    const { data, error } = await resend.emails.send({
+      from: EMAIL_CONFIG.from,
+      to: [EMAIL_CONFIG.internalRecipient],
+      replyTo: payload.email,
+      subject: internal.subject,
+      html: internal.html,
+    })
+
+    if (error) {
+      console.error("[Resend] Internal application alert failed:", error)
+      result.internalError = error.message
+    } else {
+      console.info("[Resend] Internal application alert sent:", data?.id)
+      result.internalAlertSent = true
+    }
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Unknown error"
+    console.error("[Resend] Error sending internal application alert:", err)
+    result.internalError = message
+  }
+
+  // 2. Dispatch No-Reply Confirmation to applicant
+  try {
+    const confirmation = renderApplicationReceivedEmail(payload)
+    const { data, error } = await resend.emails.send({
+      from: EMAIL_CONFIG.noReply || EMAIL_CONFIG.from,
+      to: [payload.email],
+      subject: confirmation.subject,
+      html: confirmation.html,
+    })
+
+    if (error) {
+      console.warn("[Resend] Candidate confirmation could not be sent (sandbox restriction may apply):", error)
+      result.confirmationError = error.message
+    } else {
+      console.info("[Resend] Candidate confirmation sent:", data?.id)
+      result.confirmationSent = true
+    }
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Unknown error"
+    console.warn("[Resend] Error sending candidate confirmation:", err)
+    result.confirmationError = message
+  }
+
+  return result
+}
+
+/**
+ * Dispatches formal Onboarding Welcome email to an accepted intern or engineer.
+ */
+export async function sendCandidateOnboardingEmail(payload: OnboardingEmailPayload) {
+  const apiKey = process.env.RESEND_API_KEY
+  if (!apiKey) {
+    console.warn("[Resend] RESEND_API_KEY not set. Skipping onboarding email.")
+    return { success: false, error: "API key not configured" }
+  }
+
+  try {
+    const onboarding = renderOnboardingEmail(payload)
+    const { data, error } = await resend.emails.send({
+      from: EMAIL_CONFIG.from,
+      to: [payload.candidateEmail],
+      replyTo: payload.mentorEmail || "careers@wolvexis.com",
+      subject: onboarding.subject,
+      html: onboarding.html,
+    })
+
+    if (error) {
+      console.error("[Resend] Onboarding email dispatch failed:", error)
+      return { success: false, error: error.message }
+    }
+
+    console.info("[Resend] Onboarding email sent successfully:", data?.id)
+    return { success: true, data }
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Unknown error"
+    console.error("[Resend] Exception sending onboarding email:", err)
+    return { success: false, error: message }
+  }
+}
+
+/**
+ * Dispatches formal Certificate of Completion email with official verification link
+ */
+export async function sendCertificateEmail(payload: CertificateEmailPayload) {
+  const apiKey = process.env.RESEND_API_KEY
+  if (!apiKey) {
+    console.warn("[Resend] RESEND_API_KEY not set. Skipping certificate email.")
+    return { success: false, error: "API key not configured" }
+  }
+
+  try {
+    const certificateEmail = renderCertificateCompletionEmail(payload)
+    const { data, error } = await resend.emails.send({
+      from: EMAIL_CONFIG.from,
+      to: [payload.candidateEmail],
+      replyTo: "verify@wolvexis.com",
+      subject: certificateEmail.subject,
+      html: certificateEmail.html,
+    })
+
+    if (error) {
+      console.error("[Resend] Certificate email dispatch failed:", error)
+      return { success: false, error: error.message }
+    }
+
+    console.info("[Resend] Certificate email sent successfully:", data?.id)
+    return { success: true, data }
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Unknown error"
+    console.error("[Resend] Exception sending certificate email:", err)
+    return { success: false, error: message }
+  }
 }

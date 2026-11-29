@@ -61,14 +61,14 @@ export default async function ProjectDetailPage({ params }: Props) {
   }
 
   const otherProjects = PROJECTS.filter((p) => p.id !== project.id).slice(0, 3)
-  const isOmniPOS = project.id === "billing-application"
-  const heroImageSrc = isOmniPOS ? "/images/projects/omnipos-illustration.png" : project.image
+  const isOmniPOS = project.id === "omniretail-pos"
+  const heroImageSrc = project.image
   const mobileImageSrc = isOmniPOS ? "/images/projects/omnipos-mobile.png" : project.image
 
   return (
     <div className="flex flex-col bg-white text-[#17191B]">
       {/* ========================================================
-          1. CLEAN WHITE HERO (MATCHING KITCHEN.CO REFERENCE IMAGE 1)
+          1. CLEAN WHITE HERO (MATCHING KITCHEN.CO REFERENCE)
       ======================================================== */}
       <section className="bg-white pt-24 pb-16 lg:pt-32 lg:pb-24 border-b border-[#F0F2F5] relative overflow-hidden">
         {/* Subtle decorative background tint */}
@@ -86,17 +86,16 @@ export default async function ProjectDetailPage({ params }: Props) {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            {/* Left Column: Category, Heading, Subtitle, CTA & Trust Subline */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            {/* Left Column: Clean Title, Category, Summary, Single CTA */}
             <div className="lg:col-span-6 space-y-6">
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-2">
                 <span className="text-xs font-mono font-bold tracking-widest uppercase text-[#5227FF]">
                   {project.category}
                 </span>
                 <span className="text-[#CBD5E1]">&bull;</span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-mono font-semibold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>{project.liveBadge || "Production Verified"}</span>
+                <span className="text-xs font-mono text-emerald-600 font-semibold">
+                  {project.liveBadge || "Production Verified"}
                 </span>
               </div>
 
@@ -105,73 +104,36 @@ export default async function ProjectDetailPage({ params }: Props) {
               </h1>
 
               <p className="text-[#475569] text-base sm:text-lg lg:text-xl font-normal leading-relaxed max-w-xl">
-                {project.summary} Engineered for high-throughput counters, live multi-warehouse sync, and automated tax compliance.
+                {project.summary}
               </p>
 
-              {/* Primary Call to Action Button & Trust Line */}
-              <div className="pt-2 space-y-3">
-                <div className="flex flex-wrap items-center gap-4">
-                  <Link
-                    href="/contact"
-                    className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#5227FF] hover:bg-[#4318FF] text-white text-sm font-bold tracking-wider uppercase rounded-full transition-all shadow-md hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-[#5227FF]"
-                  >
-                    <span>Discuss Similar System</span>
-                    <ArrowUpRight className="w-4 h-4" />
-                  </Link>
-
-                  <Link
-                    href="#why-system"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-4 bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#1E293B] border border-[#CBD5E1] text-sm font-semibold tracking-wider rounded-full transition-all"
-                  >
-                    <span>View Architecture</span>
-                  </Link>
-                </div>
+              {/* Clean Call to Action */}
+              <div className="pt-2 space-y-2">
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#5227FF] hover:bg-[#4318FF] text-white text-sm font-bold tracking-wider uppercase rounded-full transition-all shadow-md hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-[#5227FF]"
+                >
+                  <span>Discuss Similar Solution</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </Link>
 
                 <p className="text-xs text-[#64748B] font-mono">
-                  Production Deployed &bull; 99.99% Reliability SLA &bull; Tailored to Your Stack
+                  Production Deployed &bull; Tailored Architecture
                 </p>
               </div>
-
-              {/* Quick Metrics Bar in Hero */}
-              {project.metrics && project.metrics.length > 0 && (
-                <div className="grid grid-cols-3 gap-3 pt-6 border-t border-[#E2E8F0] max-w-lg">
-                  {project.metrics.map((m) => (
-                    <div key={m.label} className="space-y-0.5">
-                      <p className="text-lg sm:text-xl font-bold font-mono text-[#0F172A]">
-                        {m.value}
-                      </p>
-                      <p className="text-[11px] font-mono text-[#64748B] uppercase">
-                        {m.label}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
 
-            {/* Right Column: Clean Visual Card (Matching Kitchen.co Hero Card Image 1) */}
-            <div className="lg:col-span-6 flex justify-center items-center relative">
-              <div className="relative w-full aspect-4/3 max-w-[540px] rounded-3xl overflow-hidden shadow-2xl border border-slate-200/90 bg-[#F8FAFC] group flex items-center justify-center p-3 sm:p-5">
+            {/* Right Column: Clean Monitor Mockup Card */}
+            <div className="lg:col-span-6 flex justify-center items-center">
+              <div className="relative w-full aspect-16/10 max-w-[560px] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl border border-slate-200/90 bg-[#F8FAFC] group flex items-center justify-center p-2">
                 <Image
                   src={heroImageSrc}
                   alt={project.title}
                   fill
                   priority
-                  sizes="(max-width: 1024px) 100vw, 540px"
-                  className="object-contain p-2 transition-transform duration-700 group-hover:scale-105"
+                  sizes="(max-width: 1024px) 100vw, 560px"
+                  className="object-contain transition-transform duration-700 group-hover:scale-[1.02]"
                 />
-
-                {/* Floating Micro Badge: Real-time scan */}
-                <div className="absolute top-4 left-4 z-20 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-slate-200 shadow-md text-xs font-mono font-semibold text-[#0F172A] flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>Sub-80ms Checkout Engine</span>
-                </div>
-
-                {/* Floating Micro Badge: Live Sync */}
-                <div className="absolute bottom-4 right-4 z-20 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-slate-200 shadow-md text-xs font-mono font-semibold text-[#5227FF] flex items-center gap-2">
-                  <RefreshCw className="w-3.5 h-3.5 text-[#5227FF]" />
-                  <span>Multi-Warehouse Mesh</span>
-                </div>
               </div>
             </div>
           </div>
