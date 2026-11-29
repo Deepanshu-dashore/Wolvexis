@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react"
 import { ParticleText } from "@/components/ui/particle-text"
 import { ArrowRight, Sparkles } from "lucide-react"
+import { SectionBadge } from "@/components/ui/section-badge"
 
 const STORAGE_KEY = "wolvexis_intro_seen"
 
@@ -54,7 +55,7 @@ export function IntroOverlay() {
 
   return (
     <div
-      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#070A11] select-none transition-opacity duration-700 px-4 ${fadingOut ? "opacity-0 pointer-events-none" : "opacity-100"
+      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#070A11] select-none py-20 transition-opacity duration-700 px-4 ${fadingOut ? "opacity-0 pointer-events-none" : "opacity-100"
         }`}
       role="dialog"
       aria-modal="true"
@@ -67,11 +68,15 @@ export function IntroOverlay() {
       </div>
 
       {/* Brand Badge */}
-      <div className="relative mb-4 sm:mb-6 animate-fade-in text-center">
-        <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] font-mono tracking-widest uppercase text-white shadow-lg">
-          <Sparkles className="w-3 h-3 text-[#FF9FFC] animate-pulse" />
-          <span>Independent Technology Brand</span>
-        </span>
+      <div className="relative animate-fade-in text-center">
+        <SectionBadge
+          label="Independent Technology Brand"
+          icon="sparkles"
+          variant="tech-glow"
+          pill
+          uppercase={false}
+          className="shadow-xl"
+        />
       </div>
 
       {/* Main Particle Text Display - Responsive font size for phones & desktop */}
@@ -96,7 +101,7 @@ export function IntroOverlay() {
           trigger="mount"
           fontSize={isMobile ? "clamp(2.5rem, 11vw, 3.8rem)" : "clamp(2.6rem, 6.2vw, 5.2rem)"}
           fontWeight={800}
-          fontFamily="var(--font-heading), 'Plus Jakarta Sans', sans-serif"
+          // fontFamily="var(--font-heading), 'Plus Jakarta Sans', sans-serif"
           glow={true}
           className="w-full h-full drop-shadow-[0_4px_24px_rgba(255,255,255,0.45)]"
         />
@@ -112,7 +117,7 @@ export function IntroOverlay() {
       )}
 
       {/* Tagline entrance with crisp white text & shadow */}
-      <div className="relative mt-2 sm:mt-4 text-center animate-fade-in px-4">
+      <div className="relative text-center animate-fade-in px-4">
         <p className="text-xs sm:text-base font-semibold tracking-[0.2em] sm:tracking-[0.25em] uppercase text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
           Engineering Tomorrow. Together.
         </p>
