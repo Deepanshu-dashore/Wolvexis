@@ -464,7 +464,7 @@ export const PROJECTS: ProjectItem[] = [
       "Eliminated tax calculation discrepancies with automated compliant invoices",
       "Synchronized inventory updates in real time to prevent unauthorized stock variance",
     ],
-    image: "https://images.unsplash.com/photo-1556742049-0a67e557224f?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/projects/omnipos-illustration.png",
     href: "/projects/billing-application",
   },
   {

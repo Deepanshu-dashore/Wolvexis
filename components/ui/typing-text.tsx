@@ -71,14 +71,25 @@ export function TypewriterText({
     }
   }, [displayedText, isDeleting, isPaused, wordIndex, words, typingSpeed, deletingSpeed, pauseDuration])
 
+  const longestWord = React.useMemo(() => {
+    return words.reduce((a, b) => (a.length > b.length ? a : b), words[0] || "")
+  }, [words])
+
   return (
-    <span className={`inline-flex items-center align-baseline ${className}`}>
-      <span className="whitespace-pre">{displayedText}</span>
-      <span
-        className="inline-block w-[3px] h-[0.9em] ml-1 align-middle rounded-full animate-pulse"
-        style={{ backgroundColor: cursorColor }}
-        aria-hidden="true"
-      />
+    <span className={`relative inline-flex items-center align-baseline ${className}`}>
+      {/* Invisible anchor locks the bounding width and height — guarantees zero layout shift */}
+      <span className="invisible select-none opacity-0 pointer-events-none whitespace-pre" aria-hidden="true">
+        {longestWord}&nbsp;
+      </span>
+      {/* Live typing text */}
+      <span className="absolute inset-0 flex items-center justify-start whitespace-pre">
+        <span>{displayedText}</span>
+        <span
+          className="inline-block w-[2.5px] sm:w-[3px] h-[0.85em] ml-0.5 align-middle rounded-full animate-pulse"
+          style={{ backgroundColor: cursorColor }}
+          aria-hidden="true"
+        />
+      </span>
     </span>
   )
 }

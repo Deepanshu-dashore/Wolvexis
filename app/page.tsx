@@ -28,7 +28,7 @@ import CardSwap from "@/components/ui/card-swap"
 import { SectionBadge } from "@/components/ui/section-badge"
 import { AccordionGallery } from "@/components/ui/accordion-gallery"
 import { StrokeText } from "@/components/ui/stroke-text"
-import TypewriterText from "@/components/ui/typing-text"
+import { TypewriterText } from "@/components/ui/typing-text"
 
 export default function HomePage() {
   const principleIcons = [
@@ -81,14 +81,14 @@ export default function HomePage() {
             </FadeReveal>
 
             <FadeReveal delay={0.2}>
-              <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold font-heading tracking-tight text-[#0A0D14] leading-[1.16]">
-                Technology built around{" "}<br></br>
-                <span className="relative inline-block px-3 sm:px-4 py-0.5 mx-1 align-baseline whitespace-nowrap">
+              <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold font-heading tracking-tight text-[#0A0D14] leading-[1.18]">
+                Technology built around{" "}
+                <span className="relative inline-block px-3 sm:px-5 py-1 mx-1 align-baseline whitespace-nowrap">
                   <span
                     className="absolute inset-0 bg-[#FF9FFC]/35 border border-[#5227FF]/25 rounded-md -rotate-0.5 pointer-events-none"
                     aria-hidden="true"
                   />
-                  <span className="relative z-10 text-[#1a2338] font-extrabold">
+                  <span className="relative z-10 text-[#1a2338] font-extrabold inline-block align-baseline  text-center capitalize">
                     <TypewriterText
                       words={[
                         "your business.",
@@ -106,13 +106,13 @@ export default function HomePage() {
             </FadeReveal>
 
             <FadeReveal delay={0.3}>
-              <p className="text-lg sm:text-xl lg:text-2xl font-semibold text-white leading-snug max-w-2xl mx-auto">
+              <p className="text-lg sm:text-xl lg:text-2xl font-semibold text-white/80 leading-snug max-w-2xl mx-auto">
                 Engineering solutions that create lasting operational impact.
               </p>
             </FadeReveal>
 
             <FadeReveal delay={0.4}>
-              <p className="text-base sm:text-lg text-[#d5cbee] font-normal leading-relaxed max-w-2xl mx-auto">
+              <p className="text-base sm:text-lg text-[#d5c2ee] font-normal leading-relaxed max-w-2xl mx-auto">
                 We are an independent technology company delivering innovative software solutions, scalable systems,
                 and professional development programs for forward-thinking organizations.
               </p>
@@ -298,19 +298,13 @@ export default function HomePage() {
           {/* Header */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="max-w-3xl space-y-4">
-              <SectionBadge icon="code" label="Selected Work" tag="Portfolio" variant="pink" size="md" />
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading text-[#0A0D14] leading-[1.15] tracking-tight">
-                Engineering ideas into{" "}
-                <span className="relative inline-block px-2.5 sm:px-3 py-0.5 mx-0.5 align-baseline">
-                  <span
-                    className="absolute inset-0 bg-[#FF9FFC]/30 border border-[#5227FF]/20 rounded-md -rotate-0.5 pointer-events-none"
-                    aria-hidden="true"
-                  />
-                  <span className="relative z-10 text-[#0A0D14] font-extrabold">
-                    useful digital experiences.
-                  </span>
-                </span>
+              <SectionBadge icon="code" label="Selected Work" tag="Case Studies" variant="violet" size="sm" />
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading text-[#17191B] leading-tight">
+                Engineering ideas into useful digital experiences.
               </h2>
+              <p className="text-[#5A626A] text-base sm:text-lg font-light leading-relaxed">
+                Explore production systems engineered for operational dependability, scale, and lasting impact.
+              </p>
             </div>
 
             <Link
