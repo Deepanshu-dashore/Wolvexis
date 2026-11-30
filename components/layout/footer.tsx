@@ -11,29 +11,7 @@ export function Footer() {
 
       <div className="site-container pt-16 pb-12 lg:pt-20 lg:pb-16">
         {/* Brand Identity & Company Overview Header */}
-        {/* <div className="pb-12 mb-12 border-b border-white/10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
-          <div className="space-y-3 max-w-2xl">
-            <div className="flex items-center gap-3">
-              <Logo variant="white" height={36} />
-            </div>
-            <p className="text-sm text-[#A1A7B5] leading-relaxed font-light">
-              Wolvexis Technologies is an independent corporate software engineering company delivering high-velocity point-of-sale systems, scalable cloud platforms, automated enterprise workflows, and disciplined software project mentorship.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 text-xs font-mono text-[#8C94A6]">
-            <div className="flex items-center gap-2 bg-white/5 border border-white/10 px-3.5 py-1.5 rounded-full text-white">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Production Systems Operational</span>
-            </div>
-            <a
-              href="mailto:hello@wolvexistechnologies.cloud"
-              className="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-[#93C5FD] hover:text-white hover:border-white/30 transition-colors"
-            >
-              hello@wolvexistechnologies.cloud
-            </a>
-          </div>
-        </div> */}
+        {/*            
 
         {/* Multi-Column Grid matching Dovetail clean hierarchy */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 lg:gap-6 xl:gap-8">

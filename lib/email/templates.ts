@@ -199,7 +199,7 @@ export function renderApplicationReceivedEmail(data: CandidateApplicationEmailPa
               <table width="100%" border="0" cellspacing="0" cellpadding="0">
                 <tr>
                   <td>
-                    <img src="https://wolvexistechnologies.cloud/Comapny%20logo/02_primary_horizontal_light_background.PNG" alt="Wolvexis Technologies" width="220" style="display: block; max-width: 220px; height: auto;" />
+                    <img src="https://wolvexistechnologies.cloud/company-logo.png" alt="Wolvexis Technologies" width="220" style="display: block; max-width: 220px; height: auto;" />
                   </td>
                   <td align="right">
                     <span style="display: inline-block; padding: 4px 10px; background-color: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 6px; color: #0F172A; font-size: 11px; font-family: monospace; font-weight: 700;">
@@ -432,7 +432,7 @@ export function renderOnboardingEmail(data: OnboardingEmailPayload): {
               <table width="100%" border="0" cellspacing="0" cellpadding="0">
                 <tr>
                   <td>
-                    <img src="https://wolvexistechnologies.cloud/Comapny%20logo/02_primary_horizontal_light_background.PNG" alt="Wolvexis Technologies" width="220" style="display: block; max-width: 220px; height: auto;" />
+                    <img src="https://wolvexistechnologies.cloud/company-logo.png" alt="Wolvexis Technologies" width="220" style="display: block; max-width: 220px; height: auto;" />
                   </td>
                   <td align="right">
                     <span style="display: inline-block; padding: 4px 10px; background-color: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 6px; color: #065F46; font-size: 11px; font-family: monospace; font-weight: 700;">

@@ -11,6 +11,7 @@ import {
   renderOnboardingEmail,
   renderCertificateCompletionEmail,
 } from "@/lib/email/templates"
+import { generateOfferLetterPdf } from "@/lib/pdf/offer-letter"
 
 export interface SendInquiryResult {
   internalSent: boolean
@@ -218,14 +219,36 @@ export async function sendCandidateOnboardingEmail(payload: OnboardingEmailPaylo
       html: onboarding.html,
     }
 
-    // Attach Joining Letter document if provided by admin
+    // Attach Joining Letter document: either admin-provided URL or dynamically generated PDF
     if (payload.joiningLetterUrl) {
       emailParams.attachments = [
         {
-          filename: "Wolvexis_Internship_Joining_Letter_Agreement.pdf",
+          filename: `Wolvexis_Internship_Joining_Letter_${(payload.internshipId || "2026").replace(/[^a-zA-Z0-9]/g, "_")}.pdf`,
           path: payload.joiningLetterUrl,
         },
       ]
+    } else {
+      try {
+        const pdfBytes = await generateOfferLetterPdf({
+          referenceId: payload.internshipId || "WOL-INT-2026-001",
+          candidateName: payload.candidateName,
+          candidateEmail: payload.candidateEmail,
+          roleTitle: payload.roleTitle,
+          startDate: payload.startDate,
+          endDate: payload.endDate,
+          duration: payload.duration,
+          workMode: payload.workMode,
+          submissionDeadline: payload.submissionDeadline,
+        })
+        emailParams.attachments = [
+          {
+            filename: `Wolvexis_Internship_Joining_Letter_${(payload.internshipId || "2026").replace(/[^a-zA-Z0-9]/g, "_")}.pdf`,
+            content: Buffer.from(pdfBytes),
+          },
+        ]
+      } catch (pdfErr) {
+        console.warn("[PDF] Could not attach dynamically generated offer letter:", pdfErr)
+      }
     }
 
     const { data, error } = await resend.emails.send(emailParams)
