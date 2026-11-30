@@ -31,7 +31,7 @@ const fontMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://wolvexistechnologies.com"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://wolvexistechnologies.cloud"),
   title: {
     template: "%s | Wolvexis Technologies",
     default: "Wolvexis Technologies — Engineering Tomorrow. Together.",
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     "MERN Stack Developer Internship",
     "Next.js Developer Internship",
   ],
-  authors: [{ name: "Wolvexis Technologies", url: "https://wolvexistechnologies.com" }],
+  authors: [{ name: "Wolvexis Technologies", url: "https://wolvexistechnologies.cloud" }],
   creator: "Wolvexis Technologies",
   publisher: "Wolvexis Technologies",
   formatDetection: {
@@ -68,7 +68,7 @@ export const metadata: Metadata = {
     telephone: false,
   },
   alternates: {
-    canonical: "https://wolvexistechnologies.com",
+    canonical: "https://wolvexistechnologies.cloud",
   },
   robots: {
     index: true,
@@ -87,7 +87,7 @@ export const metadata: Metadata = {
     title: "Wolvexis Technologies — Engineering Tomorrow. Together.",
     description:
       "Independent software engineering company delivering enterprise point-of-sale systems, scalable cloud platforms, and practical engineering mentorship.",
-    url: "https://wolvexistechnologies.com",
+    url: "https://wolvexistechnologies.cloud",
     siteName: "Wolvexis Technologies",
     locale: "en_US",
     type: "website",

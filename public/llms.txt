@@ -1,0 +1,47 @@
+# Wolvexis Technologies
+
+> Wolvexis Technologies is an independent corporate software engineering and digital technology company based in Indore, India. The company specializes in building enterprise point-of-sale systems (OmniRetail™), digital facility management suites (AeroLib™), direct-to-consumer agri-supply chain platforms (AgriDirect™), cultural preservation archives (HeritageConnect™), and structured student software engineering internships.
+
+## Official Online Presence
+- **Website**: https://wolvexistechnologies.cloud
+- **Slogan**: Engineering Tomorrow. Together.
+- **Corporate Headquarters**: Indore, Madhya Pradesh, India (PIN 452001)
+- **Central Business Desk**: hello@wolvexistechnologies.cloud
+- **Careers & Internships Desk**: internships@wolvexistechnologies.cloud
+- **Technical Support**: support@wolvexistechnologies.cloud
+- **Verification Desk**: https://wolvexistechnologies.cloud/verify-certificate
+
+## Core Production Systems & Flagship Projects
+- [OmniRetail™ POS & Inventory Core](https://wolvexistechnologies.cloud/projects/omniretail-pos): High-velocity multi-counter billing, automated real-time inventory synchronization, sub-150ms checkout latency, and offline SQLite-to-PostgreSQL resilience.
+- [AeroLib™ Facility Suite](https://wolvexistechnologies.cloud/projects/aerolib-facility-suite): High-capacity facility management, interactive canvas seat layout, multi-shift capacity analytics, and automated kiosk check-ins.
+- [AgriDirect™ Commerce Platform](https://wolvexistechnologies.cloud/projects/agridirect-commerce): Organic agriculture supply chain, geo-fenced transit dispatch, dynamic inventory dashboard, and direct-to-consumer e-commerce.
+- [HeritageConnect™ Digital Archive](https://wolvexistechnologies.cloud/projects/heritageconnect-archive): Regional cultural documentation initiative, oral history media preservation, high-resolution manuscript digitization, and community contribution pipelines.
+
+## Engineering Disciplines & Capabilities
+- [Enterprise Software Engineering](https://wolvexistechnologies.cloud/what-we-do): Resilient transactional software, domain-driven architectures, automated testing pipelines, and distributed event streaming.
+- [Digital Product Engineering](https://wolvexistechnologies.cloud/what-we-do): Full-lifecycle web and mobile application engineering with Next.js 16, React 19, TypeScript, and Tailwind CSS.
+- [Cloud & Backend Infrastructure](https://wolvexistechnologies.cloud/what-we-do): Docker containerization, Kubernetes clusters, MongoDB, PostgreSQL, Redis caching, and resilient microservices.
+- [Business Process Automation](https://wolvexistechnologies.cloud/what-we-do): Automated invoice pipelines, webhook routers, background job queues, and telemetry monitoring.
+
+## Student Internships & Career Tracks
+Wolvexis Technologies offers structured, unpaid practical software engineering learning and mentorship tracks. The company is strictly not an educational institution or degree-granting college, and charges zero training fees. Interns work alongside senior engineers on real GitHub pull requests, receive architecture code reviews, and earn an official company-issued completion certificate with verifiable online credential hashes.
+
+Open tracks include:
+- [UI/UX Designer Intern](https://wolvexistechnologies.cloud/careers/ui-ux-designer-intern): Figma design tokens, component libraries, responsive user flows, and WCAG accessibility.
+- [Frontend Developer Intern](https://wolvexistechnologies.cloud/careers/frontend-developer-intern): React, Redux Toolkit, TanStack Query, HTML5, CSS3, JavaScript (ES6+), and strict TypeScript.
+- [Next.js Developer Intern](https://wolvexistechnologies.cloud/careers/nextjs-developer-intern): Next.js App Router, Server Actions, React Server Components (RSC), SSR caching, and Turbopack.
+- [MERN Stack Developer Intern](https://wolvexistechnologies.cloud/careers/mern-stack-developer-intern): MongoDB schemas, Express.js middleware, React 19, Node.js REST APIs, and JWT authentication.
+- [Full-Stack Developer Intern](https://wolvexistechnologies.cloud/careers/full-stack-developer-intern): End-to-end database modeling, relational SQL, Next.js full-stack features, Docker local sandboxes, and CI/CD pipelines.
+
+## Application & Certificate Verification
+- [Apply for Internships & Full-Time Roles](https://wolvexistechnologies.cloud/careers/apply): Online application portal with resume submission and role preferences.
+- [Track Application Status](https://wolvexistechnologies.cloud/careers/status): Real-time application tracker with milestone stepper.
+- [Verify Completion Certificates](https://wolvexistechnologies.cloud/verify-certificate): Public cryptographic verification desk for credentials issued by Wolvexis Technologies.
+
+## Governance & Compliance
+- [Privacy Policy (DPDP India)](https://wolvexistechnologies.cloud/privacy)
+- [Terms & Conditions](https://wolvexistechnologies.cloud/terms)
+- [Company Disclaimer](https://wolvexistechnologies.cloud/disclaimer)
+- [Internship Policy](https://wolvexistechnologies.cloud/internship-policy)
+- [Certificate Policy](https://wolvexistechnologies.cloud/certificate-policy)
+- [Grievance Redressal Officer](https://wolvexistechnologies.cloud/grievance)

@@ -232,7 +232,7 @@ export function renderApplicationReceivedEmail(data: CandidateApplicationEmailPa
               <div style="background-color: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 6px; padding: 16px; margin-bottom: 24px;">
                 <p style="font-size: 13px; line-height: 1.6; color: #1E3A8A; margin: 0;">
                   You can track your application status live anytime at:<br>
-                  <a href="http://localhost:3000/careers/status?id=${data.referenceId}" style="color: #2563EB; font-weight: 700; word-break: break-all;">Check Live Application Status &rarr;</a>
+                  <a href="https://wolvexistechnologies.cloud/careers/status?id=${data.referenceId}" style="color: #2563EB; font-weight: 700; word-break: break-all;">Check Live Application Status &rarr;</a>
                 </p>
               </div>
             </td>
@@ -372,7 +372,7 @@ export function renderOnboardingEmail(data: OnboardingEmailPayload): {
                 </tr>
                 <tr>
                   <td style="padding: 10px 14px; color: #64748B;">Designated Mentor</td>
-                  <td style="padding: 10px 14px; color: #0B1F44; font-weight: 600;">${data.mentorName || "Engineering Lead"} (${data.mentorEmail || "team@wolvexis.com"})</td>
+                  <td style="padding: 10px 14px; color: #0B1F44; font-weight: 600;">${data.mentorName || "Engineering Lead"} (${data.mentorEmail || "internships@wolvexistechnologies.cloud"})</td>
                 </tr>
               </table>
               <div style="font-size: 12px; font-weight: 700; color: #0B1F44; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;">
@@ -416,7 +416,7 @@ export function renderCertificateCompletionEmail(data: CertificateEmailPayload):
   html: string
 } {
   const dateStr = data.issueDate || new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
-  const verificationLink = data.certificateUrl || `http://localhost:3000/verify-certificate?id=${data.certificateId}`
+  const verificationLink = data.certificateUrl || `https://wolvexistechnologies.cloud/verify-certificate?id=${data.certificateId}`
   const subject = `Official Certificate of Completion: ${data.trackTitle} [ID: ${data.certificateId}] — Wolvexis Technologies`
 
   const html = `
@@ -524,7 +524,7 @@ export function renderCertificateCompletionEmail(data: CertificateEmailPayload):
             <td style="background-color: #0B1F44; padding: 20px 36px; border-top: 1px solid rgba(255, 255, 255, 0.1); color: #FFFFFF;">
               <div style="font-size: 11px; color: rgba(255, 255, 255, 0.65); line-height: 1.5;">
                 Wolvexis Technologies &bull; Independent Software &amp; Digital Engineering Company<br>
-                Verification Desk: verify@wolvexis.com &bull; Indore, India
+                Verification Desk: internships@wolvexistechnologies.cloud &bull; Indore, India
               </div>
             </td>
           </tr>

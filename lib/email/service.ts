@@ -161,12 +161,17 @@ export async function sendCandidateApplicationEmails(
     result.internalError = message
   }
 
-  // 2. Dispatch No-Reply Confirmation to applicant
+  // 2. Dispatch Confirmation to applicant
   try {
+    const isIntern = payload.type === "internship"
+    const senderEmail = isIntern ? EMAIL_CONFIG.internships : EMAIL_CONFIG.careers
+    const replyToAddress = isIntern ? "internships@wolvexistechnologies.cloud" : "careers@wolvexistechnologies.cloud"
+
     const confirmation = renderApplicationReceivedEmail(payload)
     const { data, error } = await resend.emails.send({
-      from: EMAIL_CONFIG.noReply || EMAIL_CONFIG.from,
+      from: senderEmail,
       to: [payload.email],
+      replyTo: replyToAddress,
       subject: confirmation.subject,
       html: confirmation.html,
     })
@@ -198,11 +203,17 @@ export async function sendCandidateOnboardingEmail(payload: OnboardingEmailPaylo
   }
 
   try {
+    const isIntern = payload.type === "internship"
+    const senderEmail = isIntern ? EMAIL_CONFIG.internships : EMAIL_CONFIG.careers
+    const replyToAddress =
+      payload.mentorEmail ||
+      (isIntern ? "internships@wolvexistechnologies.cloud" : "careers@wolvexistechnologies.cloud")
+
     const onboarding = renderOnboardingEmail(payload)
     const { data, error } = await resend.emails.send({
-      from: EMAIL_CONFIG.from,
+      from: senderEmail,
       to: [payload.candidateEmail],
-      replyTo: payload.mentorEmail || "careers@wolvexis.com",
+      replyTo: replyToAddress,
       subject: onboarding.subject,
       html: onboarding.html,
     })
@@ -234,9 +245,9 @@ export async function sendCertificateEmail(payload: CertificateEmailPayload) {
   try {
     const certificateEmail = renderCertificateCompletionEmail(payload)
     const { data, error } = await resend.emails.send({
-      from: EMAIL_CONFIG.from,
+      from: EMAIL_CONFIG.internships,
       to: [payload.candidateEmail],
-      replyTo: "verify@wolvexis.com",
+      replyTo: "internships@wolvexistechnologies.cloud",
       subject: certificateEmail.subject,
       html: certificateEmail.html,
     })

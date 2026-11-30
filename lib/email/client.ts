@@ -5,7 +5,20 @@ const apiKey = process.env.RESEND_API_KEY || ""
 export const resend = new Resend(apiKey)
 
 export const EMAIL_CONFIG = {
-  from: process.env.RESEND_FROM_EMAIL || "Wolvexis Technologies <onboarding@resend.dev>",
-  noReply: process.env.RESEND_NOREPLY_EMAIL || "Wolvexis No-Reply <onboarding@resend.dev>",
-  internalRecipient: process.env.RESEND_NOTIFICATION_EMAIL || "delivered@resend.dev",
+  // General enquiries and business communication (central shared inbox)
+  from: process.env.RESEND_FROM_EMAIL || "Wolvexis Technologies <hello@wolvexistechnologies.cloud>",
+  // Automated emails; no replies expected (OTP, verification)
+  noReply: process.env.RESEND_NOREPLY_EMAIL || "Wolvexis Technologies <noreply@wolvexistechnologies.cloud>",
+  // Internship applications, candidate communication, offer letters, status updates
+  internships: process.env.RESEND_INTERNSHIPS_EMAIL || "Wolvexis Internship Team <internships@wolvexistechnologies.cloud>",
+  // Job applications and recruitment
+  careers: process.env.RESEND_CAREERS_EMAIL || "Wolvexis Careers Team <careers@wolvexistechnologies.cloud>",
+  // Technical and customer support
+  support: process.env.RESEND_SUPPORT_EMAIL || "Wolvexis Support Team <support@wolvexistechnologies.cloud>",
+  // Invoices and payment-related queries
+  billing: process.env.RESEND_BILLING_EMAIL || "Wolvexis Billing Team <billing@wolvexistechnologies.cloud>",
+  // Privacy and data-related requests
+  privacy: process.env.RESEND_PRIVACY_EMAIL || "privacy@wolvexistechnologies.cloud",
+  // Monitored incoming notifications / central inbox
+  internalRecipient: process.env.RESEND_NOTIFICATION_EMAIL || "hello@wolvexistechnologies.cloud",
 }

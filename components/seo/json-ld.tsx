@@ -6,7 +6,7 @@ export function JsonLd() {
     "@graph": [
       {
         "@type": "Organization",
-        "@id": "https://wolvexistechnologies.com/#organization",
+        "@id": "https://wolvexistechnologies.cloud/#organization",
         "name": "Wolvexis Technologies",
         "legalName": "Wolvexis Technologies",
         "alternateName": [
@@ -15,18 +15,18 @@ export function JsonLd() {
           "Wolvexis Technologies Indore",
           "Wolvexis Technologies India",
         ],
-        "url": "https://wolvexistechnologies.com",
+        "url": "https://wolvexistechnologies.cloud",
         "logo": {
           "@type": "ImageObject",
-          "@id": "https://wolvexistechnologies.com/#logo",
-          "url": "https://wolvexistechnologies.com/Comapny%20logo/02_primary_horizontal_light_background.png",
-          "contentUrl": "https://wolvexistechnologies.com/Comapny%20logo/02_primary_horizontal_light_background.png",
+          "@id": "https://wolvexistechnologies.cloud/#logo",
+          "url": "https://wolvexistechnologies.cloud/Comapny%20logo/02_primary_horizontal_light_background.png",
+          "contentUrl": "https://wolvexistechnologies.cloud/Comapny%20logo/02_primary_horizontal_light_background.png",
           "caption": "Wolvexis Technologies Logo",
           "width": 1024,
           "height": 317,
         },
         "image": {
-          "@id": "https://wolvexistechnologies.com/#logo",
+          "@id": "https://wolvexistechnologies.cloud/#logo",
         },
         "slogan": "Engineering Tomorrow. Together.",
         "description":
@@ -41,16 +41,23 @@ export function JsonLd() {
         "contactPoint": [
           {
             "@type": "ContactPoint",
-            "contactType": "technical inquiry and customer support",
-            "email": "contact@wolvexis.com",
-            "url": "https://wolvexistechnologies.com/contact",
+            "contactType": "general business inquiries and client relations",
+            "email": "hello@wolvexistechnologies.cloud",
+            "url": "https://wolvexistechnologies.cloud/contact",
             "availableLanguage": ["English", "Hindi"],
           },
           {
             "@type": "ContactPoint",
             "contactType": "careers and internship recruitment desk",
-            "email": "careers@wolvexis.com",
-            "url": "https://wolvexistechnologies.com/careers",
+            "email": "internships@wolvexistechnologies.cloud",
+            "url": "https://wolvexistechnologies.cloud/careers",
+            "availableLanguage": ["English", "Hindi"],
+          },
+          {
+            "@type": "ContactPoint",
+            "contactType": "technical support and customer desk",
+            "email": "support@wolvexistechnologies.cloud",
+            "url": "https://wolvexistechnologies.cloud/contact",
             "availableLanguage": ["English", "Hindi"],
           },
         ],
@@ -72,13 +79,13 @@ export function JsonLd() {
       },
       {
         "@type": "WebSite",
-        "@id": "https://wolvexistechnologies.com/#website",
-        "url": "https://wolvexistechnologies.com",
+        "@id": "https://wolvexistechnologies.cloud/#website",
+        "url": "https://wolvexistechnologies.cloud",
         "name": "Wolvexis Technologies",
         "description":
           "Official website and engineering portal of Wolvexis Technologies — Independent Software Engineering Company.",
         "publisher": {
-          "@id": "https://wolvexistechnologies.com/#organization",
+          "@id": "https://wolvexistechnologies.cloud/#organization",
         },
         "inLanguage": "en-US",
       },
@@ -92,4 +99,5 @@ export function JsonLd() {
     />
   )
 }
+
 export default JsonLd
