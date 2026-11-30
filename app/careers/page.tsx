@@ -145,10 +145,14 @@ export default function CareersPage() {
               <InternshipCard
                 key={intern.slug}
                 intern={{
-                  ...intern,
-                  icon: roleIconMap[intern.slug] || Code2,
-                  highlights: intern.highlights || [],
+                  title: intern.title,
+                  slug: intern.slug,
+                  type: intern.type,
                   stipendNote: intern.stipendNote || "",
+                  iconName: intern.iconName,
+                  focus: intern.focus,
+                  description: intern.description,
+                  highlights: intern.highlights || [],
                 }}
               />
             ))}
