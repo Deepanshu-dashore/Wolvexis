@@ -10,7 +10,7 @@ export function Footer() {
 
       <div className="site-container pt-16 pb-12 lg:pt-20 lg:pb-16">
         {/* Multi-Column Grid matching Dovetail clean hierarchy */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8 lg:gap-6 xl:gap-8">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 lg:gap-6 xl:gap-8">
           {/* Column 1: PLATFORM & CAPABILITIES */}
           <div className="space-y-4">
             <span className="text-[11px] font-mono tracking-widest uppercase text-[#717886] font-semibold block">

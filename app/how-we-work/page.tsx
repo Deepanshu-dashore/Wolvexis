@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { CheckCircle2, ArrowRight, ShieldCheck, Clock, Terminal } from "lucide-react"
 import { METHODOLOGY_STAGES } from "@/lib/data/site-content"
 import { CtaBanner } from "@/components/sections/cta-banner"
+import { GhostFibers } from "@/components/ui/ghost-fibers"
 
 export const metadata: Metadata = {
   title: "How We Work — Engineering Delivery Methodology",
@@ -12,17 +13,40 @@ export const metadata: Metadata = {
 export default function HowWeWorkPage() {
   return (
     <div className="flex flex-col">
-      {/* Editorial Hero */}
-      <section className="bg-[#0B1F44] text-white py-20 lg:py-28 relative overflow-hidden">
+      {/* Editorial Hero with Interactive GhostFibers Canvas Background */}
+      <section className="bg-[#070e1c] text-white py-24 lg:py-32 relative overflow-hidden min-h-[460px] flex items-center">
+        {/* GhostFibers WebGL background */}
+        <div className="absolute inset-0 z-0 opacity-45 pointer-events-auto">
+          <GhostFibers
+            glowColor="#5227FF"
+            lineColor="#D4AF6A"
+            secondaryColor="#EF476F"
+            layers={3}
+            twist={1.2}
+            threads={72}
+            fiberStyle="dots"
+            depthOfField={0.85}
+            hoverEffect="focus"
+            intro={true}
+            mouseInteraction={true}
+          />
+        </div>
+
+        {/* Ambient radial vignette for crystal-clear readability */}
+        <div
+          className="absolute inset-0 z-[1] pointer-events-none bg-[radial-gradient(ellipse_at_left_center,rgba(7,14,28,0.92)_0%,rgba(7,14,28,0.75)_60%,rgba(7,14,28,0.95)_100%)]"
+          aria-hidden="true"
+        />
+
         <div className="site-container relative z-10">
           <div className="max-w-3xl space-y-6">
             <span className="text-xs uppercase font-mono tracking-widest text-[#D4AF6A]">
               Engineering Discipline
             </span>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold font-heading tracking-tight leading-tight">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold font-heading tracking-tight leading-tight drop-shadow-md">
               A delivery methodology built on transparency and rigor.
             </h1>
-            <p className="text-white/85 text-lg sm:text-xl font-light leading-relaxed">
+            <p className="text-white/85 text-lg sm:text-xl font-light leading-relaxed drop-shadow-sm">
               We replace chaotic development cycles with an orderly 8-stage engineering process designed
               to mitigate risk, ensure software quality, and provide complete visibility.
             </p>

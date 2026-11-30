@@ -2,7 +2,6 @@ import Link from "next/link"
 import Image from "next/image"
 import {
   ArrowUpRight,
-  ArrowDown,
   ShieldCheck,
   Cpu,
   Code2,
@@ -29,6 +28,8 @@ import { SectionBadge } from "@/components/ui/section-badge"
 import { AccordionGallery } from "@/components/ui/accordion-gallery"
 import { StrokeText } from "@/components/ui/stroke-text"
 import { TypewriterText } from "@/components/ui/typing-text"
+import { ScrollVelocity } from "@/components/ui/scroll-velocity"
+import { StarBorder } from "@/components/ui/star-border"
 
 export default function HomePage() {
   const principleIcons = [
@@ -120,13 +121,24 @@ export default function HomePage() {
 
             <FadeReveal delay={0.5}>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 pt-4 w-full sm:w-auto">
-                <Link
+                <StarBorder
                   href="/what-we-do"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 bg-[#5227FF] hover:bg-[#4318FF] text-white text-xs font-bold tracking-wider uppercase transition-all shadow-md hover:shadow-lg rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5227FF]"
+                  color="#5227FF"
+                  trailColor="#EF476F"
+                  duration={3.5}
+                  stars={2}
+                  thickness={1.5}
+                  radius={9999}
+                  glow={0.7}
+                  sparkle
+                  backgroundColor="#5227FF"
+                  textColor="#ffffff"
+                  borderColor="rgba(255, 255, 255, 0.25)"
+                  className="w-full sm:w-auto text-xs font-bold tracking-wider uppercase shadow-md hover:shadow-lg rounded-full"
                 >
                   <span>Explore Our Capabilities</span>
                   <ArrowUpRight className="w-4 h-4 text-white" />
-                </Link>
+                </StarBorder>
                 <Link
                   href="/contact"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 bg-white/90 hover:bg-white text-[#17191B] border border-[#D1D5DB] text-xs font-bold tracking-wider uppercase transition-all shadow-xs rounded-full hover:border-[#17191B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#17191B]"
@@ -141,17 +153,43 @@ export default function HomePage() {
         {/* Functional Click-to-Scroll Indicator */}
         <a
           href="#tech-ecosystem"
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5 text-[#4B5563] hover:text-[#17191B] transition-colors group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5227FF]"
+          className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5 text-[#150f35] hover:text-[#17191B] transition-colors group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5227FF]"
           aria-label="Scroll down to engineering ecosystem"
         >
-          <span className="text-[11px] font-mono tracking-widest uppercase">Scroll</span>
-          <ArrowDown className="w-4 h-4 animate-bounce text-[#5227FF] group-hover:translate-y-1 transition-transform" />
+          <span className="text-[11px] font-semibold tracking-widest uppercase">Scroll</span>
+          {/* Iconify coolicons:caret-down-fill */}
+          <svg
+            className="w-4 h-4 animate-bounce text-[#5227FF] group-hover:translate-y-1 transition-transform"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M16 9a1.002 1.002 0 0 1 .707 1.707l-4 4a1 1 0 0 1-1.414 0l-4-4A1 1 0 0 1 8 9Z" />
+          </svg>
         </a>
       </section>
 
       {/* Hero Logo Loop: Enterprise Tech Stack & Standards */}
       <div id="tech-ecosystem">
         <HeroLogoLoop />
+      </div>
+
+      {/* Dynamic Velocity Marquee Ribbon */}
+      <div className="py-6 sm:py-8 bg-[#09152C] border-y border-white/10 overflow-hidden text-white select-none">
+        <ScrollVelocity
+          texts={[
+            'SYSTEM ARCHITECTURE • DISTRIBUTED SYSTEMS • SECURE CLOUD • NEXT-GEN AI •',
+            'ENTERPRISE SOFTWARE • HIGH PERFORMANCE • MISSION CRITICAL • MODERN DESIGN •',
+          ]}
+          velocity={50}
+          skewWithVelocity={6}
+          scaleWithVelocity={0.05}
+          pauseOnHover
+          fadeEdges
+          fontSize="clamp(1.75rem, 3.5vw, 2.75rem)"
+          fontWeight={800}
+          className="font-heading tracking-wider uppercase text-white/90 hover:text-white transition-colors"
+        />
       </div>
 
       {/* ========================================================
@@ -255,14 +293,14 @@ export default function HomePage() {
               <div className="pt-2 flex flex-col sm:flex-row items-center gap-3 sm:gap-4 w-full sm:w-auto">
                 <Link
                   href="/what-we-do"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-[#EF476F] hover:bg-[#E3355F] text-white text-xs font-bold tracking-wider uppercase transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#EF476F] hover:bg-[#E3355F] text-white text-xs font-bold tracking-wider uppercase rounded-full shadow-sm hover:shadow-md transition-all duration-200"
                 >
                   <span>Explore Architecture Blueprints</span>
                   <ArrowUpRight className="w-4 h-4 text-white" />
                 </Link>
                 <Link
                   href="/contact"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-white/10 hover:bg-white/20 text-white border border-white/25 text-xs font-bold tracking-wider uppercase transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 bg-white/10 hover:bg-white/20 text-white border border-white/25 text-xs font-bold tracking-wider uppercase rounded-full transition-all duration-200"
                 >
                   <span>Discuss Your System</span>
                 </Link>
@@ -440,7 +478,7 @@ export default function HomePage() {
               <div className="pt-2">
                 <Link
                   href="/careers"
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 bg-[#0B1F44] hover:bg-[#132D5E] text-white text-xs font-bold tracking-wider uppercase transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-3 bg-[#0B1F44] hover:bg-[#132D5E] text-white text-xs font-bold tracking-wider uppercase rounded-full shadow-sm hover:shadow-md transition-all duration-200"
                 >
                   <span>Explore Opportunities</span>
                   <ArrowUpRight className="w-4 h-4 text-[#D4AF6A]" />

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import Link from 'next/link';
 import './star-border.css';
 
 const THEMES: Record<string, { surface: string; text: string; track: string; light: string }> = {
@@ -169,6 +170,7 @@ export interface StarBorderProps extends React.HTMLAttributes<HTMLElement> {
   borderColor?: string;
   type?: 'button' | 'submit' | 'reset';
   onClick?: React.MouseEventHandler<any>;
+  [key: string]: any;
 }
 
 export const StarBorder: React.FC<StarBorderProps> = ({
@@ -619,8 +621,11 @@ export const StarBorder: React.FC<StarBorderProps> = ({
     wakeRef.current?.();
   });
 
+  const isLink = Boolean(rest.href);
+  const Tag: any = Component !== 'button' ? Component : (isLink ? Link : 'button');
+
   return (
-    <Component
+    <Tag
       ref={rootRef}
       className={`star-border${className ? ` ${className}` : ''}`}
       style={{
@@ -631,12 +636,12 @@ export const StarBorder: React.FC<StarBorderProps> = ({
         ['--star-border-track' as any]: borderColor ?? palette.track,
         ...style
       }}
-      {...(Component === 'button' && rest.type === undefined ? { type: 'button' } : null)}
+      {...(Tag === 'button' && rest.type === undefined ? { type: 'button' } : null)}
       {...rest}
     >
       <canvas ref={canvasRef} className="star-border__light" aria-hidden="true" />
       {children}
-    </Component>
+    </Tag>
   );
 };
 

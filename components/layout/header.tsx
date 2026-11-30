@@ -20,24 +20,75 @@ import {
   Zap,
   ShoppingBag,
   GraduationCap,
-  Sparkles
+  Sparkles,
+  ChevronRight,
 } from "lucide-react"
 import { Logo } from "@/components/ui/logo"
+
+interface MobileSubItem {
+  label: string
+  href: string
+  description?: string
+  icon?: any
+}
 
 interface NavItem {
   label: string
   href: string
   hasDropdown?: boolean
   type?: "capabilities" | "solutions" | "company"
+  subItems?: MobileSubItem[]
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: "Capabilities", href: "/what-we-do", hasDropdown: true, type: "capabilities" },
+  {
+    label: "Capabilities",
+    href: "/what-we-do",
+    hasDropdown: true,
+    type: "capabilities",
+    subItems: [
+      { label: "Overview & All Disciplines", href: "/what-we-do", icon: Layers, description: "End-to-end engineering matrix" },
+      { label: "Enterprise Software", href: "/what-we-do#enterprise-software", icon: Cpu, description: "High-concurrency ERP & POS" },
+      { label: "Cloud & Backend Engineering", href: "/what-we-do#cloud-backend-engineering", icon: Cloud, description: "Resilient microservices & cloud" },
+      { label: "Digital Product Engineering", href: "/what-we-do#digital-product-engineering", icon: Sparkles, description: "Modern SaaS & mobile apps" },
+      { label: "Process Automation", href: "/what-we-do#business-process-automation", icon: Workflow, description: "Streamlined operational workflows" },
+      { label: "Architecture Advisory", href: "/what-we-do#technology-consulting", icon: Shield, description: "Audits, blueprints & scaling" },
+    ],
+  },
   { label: "How We Work", href: "/how-we-work" },
-  { label: "Projects", href: "/projects" },
+  {
+    label: "Projects",
+    href: "/projects",
+    subItems: [
+      { label: "View All Projects", href: "/projects", icon: Layers, description: "Verified production case studies" },
+      { label: "OmniRetail™ POS & Inventory", href: "/projects/omniretail-pos", icon: Cpu, description: "Multi-counter retail billing engine" },
+      { label: "AeroLib™ Facility Suite", href: "/projects/aerolib-facility-suite", icon: Building2, description: "Campus resource scheduling system" },
+      { label: "AgriDirect™ Commerce", href: "/projects/agridirect-commerce", icon: Truck, description: "Direct farm-to-table logistics" },
+      { label: "HeritageConnect™ Archive", href: "/projects/heritageconnect-archive", icon: Sparkles, description: "High-density digital culture vault" },
+    ],
+  },
   { label: "Insights", href: "/insights" },
-  { label: "Careers", href: "/careers" },
-  { label: "Company", href: "/about", hasDropdown: true, type: "company" },
+  {
+    label: "Careers",
+    href: "/careers",
+    subItems: [
+      { label: "Careers & Internships Hub", href: "/careers", icon: GraduationCap, description: "Explore mentorship tracks & open roles" },
+      { label: "Apply for Track / Role", href: "/careers/apply", icon: Code2, description: "Submit resume & portfolio" },
+      { label: "Track Application Status", href: "/careers/status", icon: Sparkles, description: "Check real-time application stage" },
+    ],
+  },
+  {
+    label: "Company",
+    href: "/about",
+    hasDropdown: true,
+    type: "company",
+    subItems: [
+      { label: "About Wolvexis Technologies", href: "/about", icon: Building2, description: "Mission, vision & values" },
+      { label: "Our Engineering Philosophy", href: "/how-we-work", icon: Code2, description: "Disciplined software craftsmanship" },
+      { label: "Certificate Verification", href: "/verify-certificate", icon: Shield, description: "Official credential registry" },
+      { label: "Contact & Bilateral NDA", href: "/contact", icon: ArrowUpRight, description: "Direct project consultation" },
+    ],
+  },
 ]
 
 export function Header() {
@@ -80,6 +131,18 @@ export function Header() {
       document.body.style.overflow = ""
     }
   }, [mobileMenuOpen])
+
+  // Close drawer on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileMenuOpen(false)
+        setActiveDropdown(null)
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [])
 
   const handleMouseEnter = (type: string) => {
     if (dropdownTimeoutRef.current) clearTimeout(dropdownTimeoutRef.current)
@@ -361,103 +424,185 @@ export function Header() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 focus:outline-none transition-colors text-[#17191B] hover:text-[#5227FF]"
+            className="p-2 focus:outline-none transition-colors text-[#17191B] hover:text-[#5227FF] rounded-lg hover:bg-black/5"
             aria-expanded={mobileMenuOpen}
-            aria-label="Toggle navigation menu"
+            aria-label="Toggle navigation drawer"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            <Menu className="w-6 h-6" />
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-x-0 top-[57px] sm:top-[61px] bottom-0 bg-white z-50 border-t border-[#E2E6EB] overflow-y-auto px-5 sm:px-6 py-6 flex flex-col justify-between shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200">
-          <div className="space-y-4">
-            <p className="text-[11px] font-mono tracking-widest uppercase text-[#5A626A] font-semibold">
-              Navigation
-            </p>
-            <nav className="flex flex-col space-y-1.5" aria-label="Mobile navigation">
-              {NAV_ITEMS.map((item) => {
-                const isExpanded = !!mobileExpanded[item.label]
+      {/* Mobile Drawer Backdrop Overlay */}
+      <div
+        className={`fixed inset-0 bg-[#06080F]/60 backdrop-blur-xs z-[60] transition-opacity duration-300 lg:hidden ${
+          mobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        }`}
+        onClick={() => setMobileMenuOpen(false)}
+        aria-hidden="true"
+      />
 
-                if (item.hasDropdown) {
-                  return (
-                    <div key={item.label} className="border-b border-[#F0F2F5] pb-2">
-                      <button
-                        type="button"
-                        onClick={() => toggleMobileSubmenu(item.label)}
-                        className="w-full flex items-center justify-between py-2 text-base font-medium text-[#17191B]"
-                      >
-                        <span>{item.label}</span>
-                        <ChevronDown
-                          className={`w-4 h-4 transition-transform duration-200 ${
-                            isExpanded ? "rotate-180 text-[#2563EB]" : "text-[#5A626A]"
-                          }`}
-                        />
-                      </button>
+      {/* Mobile Side Drawer Menu */}
+      <aside
+        className={`fixed top-0 right-0 bottom-0 w-[88vw] max-w-[380px] bg-white z-[70] shadow-2xl flex flex-col justify-between transition-transform duration-300 ease-in-out lg:hidden border-l border-[#E2E6EB] ${
+          mobileMenuOpen ? "translate-x-0" : "translate-x-full"
+        }`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mobile Navigation Drawer"
+      >
+        {/* Drawer Header */}
+        <div className="flex items-center justify-between px-6 py-4.5 border-b border-[#F0F2F5] bg-white">
+          <Logo variant="dark" height={28} />
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(false)}
+            className="w-9 h-9 flex items-center justify-center rounded-full bg-[#F5F7FA] hover:bg-[#E2E6EB] text-[#17191B] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5227FF]"
+            aria-label="Close navigation drawer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
 
-                      {isExpanded && (
-                        <div className="pl-4 pt-1 pb-2 space-y-2 text-sm text-[#5A626A]">
-                          <Link
-                            href={item.href}
-                            className="block py-1 hover:text-[#2563EB] font-medium text-[#17191B]"
-                          >
-                            Overview &rarr;
-                          </Link>
-                          {item.type === "capabilities" && (
-                            <>
-                              <Link href="/what-we-do#enterprise-software" className="block py-1 hover:text-[#2563EB]">
-                                Enterprise Software
-                              </Link>
-                              <Link href="/what-we-do#cloud-backend-engineering" className="block py-1 hover:text-[#2563EB]">
-                                Cloud &amp; Microservices
-                              </Link>
-                              <Link href="/what-we-do#digital-product-engineering" className="block py-1 hover:text-[#2563EB]">
-                                Digital Products
-                              </Link>
-                            </>
-                          )}
-                          {item.type === "company" && (
-                            <>
-                              <Link href="/about" className="block py-1 hover:text-[#2563EB]">
-                                About Wolvexis
-                              </Link>
-                              <Link href="/careers" className="block py-1 hover:text-[#2563EB]">
-                                Careers &amp; Mentorship
-                              </Link>
-                            </>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  )
-                }
-
-                return (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    className="py-2 text-base font-medium text-[#17191B] hover:text-[#2563EB] border-b border-[#F0F2F5]"
-                  >
-                    {item.label}
-                  </Link>
-                )
-              })}
-            </nav>
+        {/* Drawer Navigation List */}
+        <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4">
+          <div className="flex items-center justify-between px-1">
+            <span className="text-[10.5px] font-mono tracking-widest uppercase text-[#5A626A] font-bold">
+              Menu Navigation
+            </span>
+            <span className="text-[10px] font-mono text-emerald-600 font-semibold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+              ● Active
+            </span>
           </div>
 
-          <div className="pt-6 border-t border-[#E2E6EB] space-y-3">
+          <nav className="flex flex-col space-y-1.5" aria-label="Mobile navigation">
+            {NAV_ITEMS.map((item) => {
+              const hasSubmenu = Boolean(item.subItems && item.subItems.length > 0)
+              const isExpanded = Boolean(mobileExpanded[item.label])
+              const isActive = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href))
+
+              if (hasSubmenu) {
+                return (
+                  <div key={item.label} className="border-b border-[#F0F2F5] pb-2 last:border-b-0">
+                    <button
+                      type="button"
+                      onClick={() => toggleMobileSubmenu(item.label)}
+                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[15px] font-semibold transition-all ${
+                        isActive
+                          ? "bg-[#5227FF]/10 text-[#5227FF]"
+                          : "text-[#17191B] hover:bg-[#F5F7FA] hover:text-[#5227FF]"
+                      }`}
+                      aria-expanded={isExpanded}
+                    >
+                      <span>{item.label}</span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[10px] font-mono font-medium text-[#64748B] bg-[#F1F5F9] px-2 py-0.5 rounded-full">
+                          {item.subItems?.length}
+                        </span>
+                        <ChevronDown
+                          className={`w-4 h-4 transition-transform duration-200 ${
+                            isExpanded ? "rotate-180 text-[#5227FF]" : "text-[#94A3B8]"
+                          }`}
+                        />
+                      </div>
+                    </button>
+
+                    {/* Smooth Dropdown Subtabs Container */}
+                    {isExpanded && (
+                      <div className="mt-1.5 ml-1 mr-1 p-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl space-y-1 animate-in fade-in slide-in-from-top-1 duration-150">
+                        {item.subItems?.map((sub) => {
+                          const SubIcon = sub.icon || Sparkles
+                          const isSubActive = pathname === sub.href
+                          return (
+                            <Link
+                              key={sub.label}
+                              href={sub.href}
+                              onClick={() => setMobileMenuOpen(false)}
+                              className={`flex items-start gap-2.5 p-2 rounded-xl transition-all ${
+                                isSubActive
+                                  ? "bg-white text-[#5227FF] shadow-xs border border-[#5227FF]/20"
+                                  : "hover:bg-white text-[#334155] hover:text-[#5227FF]"
+                              }`}
+                            >
+                              <div className="w-7 h-7 rounded-lg bg-white border border-[#E2E8F0] flex items-center justify-center text-[#5227FF] shrink-0 mt-0.5 shadow-2xs">
+                                <SubIcon className="w-3.5 h-3.5" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <span className="text-xs font-semibold block truncate leading-tight">
+                                  {sub.label}
+                                </span>
+                                {sub.description && (
+                                  <span className="text-[10.5px] text-[#64748B] block truncate mt-0.5">
+                                    {sub.description}
+                                  </span>
+                                )}
+                              </div>
+                            </Link>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )
+              }
+
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-[15px] font-semibold border-b border-[#F0F2F5] last:border-b-0 transition-colors ${
+                    isActive
+                      ? "bg-[#5227FF]/10 text-[#5227FF]"
+                      : "text-[#17191B] hover:bg-[#F5F7FA] hover:text-[#5227FF]"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <ChevronRight className="w-4 h-4 text-[#94A3B8]" />
+                </Link>
+              )
+            })}
+          </nav>
+
+          {/* Quick Help / Verification Section */}
+          <div className="pt-2">
             <Link
-              href="/contact"
-              className="w-full flex items-center justify-center gap-2 py-3 bg-[#2563EB] text-white text-xs font-bold tracking-wider uppercase rounded-full"
+              href="/verify-certificate"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2.5 p-3 rounded-2xl bg-[#0B1F44] text-white hover:bg-[#132D5E] transition-colors shadow-xs"
             >
-              <span>Book Consultation</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              <div className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-[#D4AF6A] shrink-0">
+                <Shield className="w-3.5 h-3.5" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <span className="text-xs font-bold block leading-tight">
+                  Verify Credentials
+                </span>
+                <span className="text-[10px] text-white/70 block truncate">
+                  Digital Certificate Registry &rarr;
+                </span>
+              </div>
             </Link>
           </div>
         </div>
-      )}
+
+        {/* Drawer Footer Actions */}
+        <div className="p-5 border-t border-[#E2E6EB] bg-[#FAFAFC] space-y-3">
+          <Link
+            href="/contact"
+            onClick={() => setMobileMenuOpen(false)}
+            className="w-full flex items-center justify-center gap-2 py-3.5 bg-[#5227FF] hover:bg-[#4318FF] text-white text-xs font-bold tracking-wider uppercase rounded-full shadow-md transition-all active:scale-[0.98]"
+          >
+            <span>Book Consultation</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </Link>
+
+          <div className="flex items-center justify-between text-[10.5px] font-mono text-[#64748B] pt-1 px-1">
+            <span>WOLVEXIS ENTERPRISE</span>
+            <span className="text-[#5227FF] font-medium">NDAs &bull; ISO ALIGNED</span>
+          </div>
+        </div>
+      </aside>
     </header>
   )
 }
