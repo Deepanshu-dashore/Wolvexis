@@ -2,14 +2,35 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, ArrowUpRight, CheckCircle2, type LucideIcon } from 'lucide-react';
+import {
+  ChevronDown,
+  ArrowUpRight,
+  CheckCircle2,
+  Palette,
+  Code2,
+  Globe,
+  Database,
+  Layers,
+  Terminal,
+  Cpu,
+} from 'lucide-react';
+
+const ICON_MAP: Record<string, any> = {
+  Palette,
+  Code2,
+  Globe,
+  Database,
+  Layers,
+  Terminal,
+  Cpu,
+};
 
 export interface InternshipTrack {
   title: string;
   slug: string;
   type: string;
   stipendNote: string;
-  icon: LucideIcon;
+  iconName?: string;
   focus: string;
   description: string;
   highlights: string[];
@@ -17,7 +38,7 @@ export interface InternshipTrack {
 
 export function InternshipCard({ intern }: { intern: InternshipTrack }) {
   const [isOpen, setIsOpen] = useState(false);
-  const Icon = intern.icon;
+  const Icon = (intern.iconName && ICON_MAP[intern.iconName]) || Code2;
 
   return (
     <div className="bg-white border border-[#E2E6EB] hover:border-[#5227FF]/40 rounded-2xl p-6 sm:p-7 transition-all duration-200 hover:shadow-md">
