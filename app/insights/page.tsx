@@ -5,6 +5,7 @@ import { ArrowUpRight } from "lucide-react"
 import { INSIGHTS } from "@/lib/data/site-content"
 import { InsightCard } from "@/components/cards/insight-card"
 import { CtaBanner } from "@/components/sections/cta-banner"
+import { PageHero } from "@/components/layout/page-hero"
 
 export const metadata: Metadata = {
   title: "Insights & Perspectives — Software Engineering Strategy",
@@ -17,23 +18,11 @@ export default function InsightsPage() {
 
   return (
     <div className="flex flex-col">
-      {/* Editorial Hero */}
-      <section className="bg-[#0B1F44] text-white py-20 lg:py-28 relative overflow-hidden">
-        <div className="site-container relative z-10">
-          <div className="max-w-3xl space-y-6">
-            <span className="text-xs uppercase font-mono tracking-widest text-[#D4AF6A]">
-              Engineering Perspectives
-            </span>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold font-heading tracking-tight leading-tight">
-              Perspectives on technology and engineering.
-            </h1>
-            <p className="text-white/85 text-lg sm:text-xl font-light leading-relaxed">
-              Thoughtful, experience-driven analyses on building dependable systems, making architectural
-              trade-offs, and modernizing critical business operations.
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        badge="Engineering Perspectives"
+        title="Perspectives on technology and engineering."
+        description="Thoughtful, experience-driven analyses on building dependable systems, making architectural trade-offs, and modernizing critical business operations."
+      />
 
       {/* Featured Insight Article */}
       <section className="py-16 lg:py-24 bg-white border-b border-[#E2E6EB]">

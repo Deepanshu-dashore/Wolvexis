@@ -159,7 +159,7 @@ export default function HomePage() {
           <span className="text-[11px] font-semibold tracking-widest uppercase">Scroll</span>
           {/* Iconify coolicons:caret-down-fill */}
           <svg
-            className="w-4 h-4 animate-bounce text-[#5227FF] group-hover:translate-y-1 transition-transform"
+            className="w-8 h-8 animate-bounce text-[#5227FF] group-hover:translate-y-1 transition-transform"
             viewBox="0 0 24 24"
             fill="currentColor"
             aria-hidden="true"
@@ -175,7 +175,7 @@ export default function HomePage() {
       </div>
 
       {/* Dynamic Velocity Marquee Ribbon */}
-      <div className="py-6 sm:py-8 bg-[#09152C] border-y border-white/10 overflow-hidden text-white select-none">
+      {/* <div className="py-6 sm:py-8 bg-[#09152C] border-y border-white/10 overflow-hidden text-white select-none">
         <ScrollVelocity
           texts={[
             'SYSTEM ARCHITECTURE • DISTRIBUTED SYSTEMS • SECURE CLOUD • NEXT-GEN AI •',
@@ -190,7 +190,7 @@ export default function HomePage() {
           fontWeight={800}
           className="font-heading tracking-wider uppercase text-white/90 hover:text-white transition-colors"
         />
-      </div>
+      </div> */}
 
       {/* ========================================================
           SECTION 2 — COMPANY INTRODUCTION

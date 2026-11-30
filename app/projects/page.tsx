@@ -4,6 +4,7 @@ import { useState } from "react"
 import { PROJECTS } from "@/lib/data/site-content"
 import { ProjectCard } from "@/components/cards/project-card"
 import { CtaBanner } from "@/components/sections/cta-banner"
+import { PageHero } from "@/components/layout/page-hero"
 
 export default function ProjectsPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("All")
@@ -22,23 +23,11 @@ export default function ProjectsPage() {
 
   return (
     <div className="flex flex-col">
-      {/* Editorial Hero */}
-      <section className="bg-[#0B1F44] text-white py-20 lg:py-28 relative overflow-hidden">
-        <div className="site-container relative z-10">
-          <div className="max-w-3xl space-y-6">
-            <span className="text-xs uppercase font-mono tracking-widest text-[#D4AF6A]">
-              Portfolio of Work
-            </span>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold font-heading tracking-tight leading-tight">
-              Engineering ideas into useful digital experiences.
-            </h1>
-            <p className="text-white/85 text-lg sm:text-xl font-light leading-relaxed">
-              Explore authentic software platforms built to solve real operational, agricultural, educational,
-              and community challenges with high scalability.
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        badge="Portfolio of Work"
+        title="Engineering ideas into useful digital experiences."
+        description="Explore authentic software platforms built to solve real operational, agricultural, educational, and community challenges with high scalability."
+      />
 
       {/* Filtering Bar */}
       <section className="bg-[#F5F7FA] border-b border-[#E2E6EB] py-6 sticky top-[60px] z-30">

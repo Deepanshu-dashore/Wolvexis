@@ -4,6 +4,7 @@ import Link from "next/link"
 import { ArrowUpRight, CheckCircle2, Layers, Cpu, Code2, Cloud, Workflow, Sparkles } from "lucide-react"
 import { SERVICES, PROJECTS } from "@/lib/data/site-content"
 import { CtaBanner } from "@/components/sections/cta-banner"
+import { PageHero } from "@/components/layout/page-hero"
 
 export const metadata: Metadata = {
   title: "What We Do — Enterprise Engineering Capabilities",
@@ -16,23 +17,11 @@ export default function WhatWeDoPage() {
 
   return (
     <div className="flex flex-col">
-      {/* Editorial Hero */}
-      <section className="bg-[#0B1F44] text-white py-20 lg:py-28 relative overflow-hidden">
-        <div className="site-container relative z-10">
-          <div className="max-w-3xl space-y-6">
-            <span className="text-xs uppercase font-mono tracking-widest text-[#D4AF6A]">
-              Capabilities &amp; Services
-            </span>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold font-heading tracking-tight leading-tight">
-              Technology capabilities designed for real-world challenges.
-            </h1>
-            <p className="text-white/85 text-lg sm:text-xl font-light leading-relaxed">
-              We design, build, and modernize software systems that power operations, streamline workflows,
-              and adapt to organizational scale.
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        badge="Capabilities & Services"
+        title="Technology capabilities designed for real-world challenges."
+        description="We design, build, and modernize software systems that power operations, streamline workflows, and adapt to organizational scale."
+      />
 
       {/* Capability Quick Navigation Strip */}
       <section className="bg-[#F5F7FA] border-b border-[#E2E6EB] py-6 sticky top-[60px] z-30 hidden md:block">

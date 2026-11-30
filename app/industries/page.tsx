@@ -4,6 +4,7 @@ import Link from "next/link"
 import { ArrowUpRight, CheckCircle2, AlertCircle } from "lucide-react"
 import { INDUSTRIES, PROJECTS } from "@/lib/data/site-content"
 import { CtaBanner } from "@/components/sections/cta-banner"
+import { PageHero } from "@/components/layout/page-hero"
 
 export const metadata: Metadata = {
   title: "Industries Served — Pragmatic Sector Solutions",
@@ -14,24 +15,11 @@ export const metadata: Metadata = {
 export default function IndustriesPage() {
   return (
     <div className="flex flex-col">
-      {/* Editorial Hero */}
-      <section className="bg-[#0B1F44] text-white py-20 lg:py-28 relative overflow-hidden">
-        <div className="site-container relative z-10">
-          <div className="max-w-3xl space-y-6">
-            <span className="text-xs uppercase font-mono tracking-widest text-[#D4AF6A]">
-              Industry Focus
-            </span>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold font-heading tracking-tight leading-tight">
-              Sector challenges addressed with pragmatic engineering.
-            </h1>
-            <p className="text-white/85 text-lg sm:text-xl font-light leading-relaxed">
-              We apply proven software engineering disciplines to solve concrete domain bottlenecks.
-              Our experience spans commercial retail, educational facilities, sustainable agriculture,
-              and community archives.
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        badge="Industry Focus"
+        title="Sector challenges addressed with pragmatic engineering."
+        description="We apply proven software engineering disciplines to solve concrete domain bottlenecks. Our experience spans commercial retail, educational facilities, sustainable agriculture, and community archives."
+      />
 
       {/* Industries List */}
       <section className="py-20 lg:py-32 bg-white">

@@ -17,30 +17,30 @@ export function CtaBanner({
   href = "/contact",
 }: CtaBannerProps) {
   return (
-    <section className="relative overflow-hidden bg-[#070e1c] text-white py-24 lg:py-36 min-h-[540px] flex items-center">
-      {/* Drift Wall 3D Background */}
-      <div className="absolute inset-0 z-0 pointer-events-auto opacity-45 hover:opacity-75 transition-opacity duration-700">
+    <section className="relative overflow-hidden bg-[#050b17] text-white py-24 lg:py-36 min-h-[580px] flex items-center">
+      {/* Drift Wall 3D Background - clearly visible and interactive */}
+      <div className="absolute inset-0 z-0 pointer-events-auto opacity-75 hover:opacity-95 transition-opacity duration-700">
         <DriftWall
           columns={6}
-          tileWidth={220}
-          tileHeight={140}
+          tileWidth={230}
+          tileHeight={145}
           gap={20}
-          tilt={18}
-          turn={-12}
+          tilt={16}
+          turn={-10}
           roll={-2}
-          speed={36}
-          depth={140}
-          perspective={1100}
-          fade={0.7}
-          dim={0.4}
+          speed={40}
+          depth={100}
+          perspective={1200}
+          fade={0.3}
+          dim={0.8}
           grayscale={false}
-          overlayColor="#070e1c"
+          overlayColor="#050b17"
         />
       </div>
 
-      {/* Radial Gradient Vignette for Readability */}
+      {/* Subtle directional vignette for text legibility without burying the tiles */}
       <div
-        className="absolute inset-0 z-[1] pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(7,14,28,0.78)_0%,rgba(7,14,28,0.92)_60%,#070e1c_100%)]"
+        className="absolute inset-0 z-[1] pointer-events-none bg-gradient-to-r from-[#050b17]/95 via-[#050b17]/70 to-transparent sm:w-3/4"
         aria-hidden="true"
       />
 

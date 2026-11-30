@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Mail, MapPin, Globe, CheckCircle2, AlertCircle, Loader2, Sparkles, Shield } from "lucide-react"
 import Lanyard from "@/components/ui/lanyard"
 import { BorderGlow } from "@/components/ui/border-glow"
+import { PageHero } from "@/components/layout/page-hero"
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -54,22 +55,11 @@ export default function ContactPage() {
 
   return (
     <div className="flex flex-col">
-      {/* Editorial Hero */}
-      <section className="bg-[#0B1F44] text-white py-20 lg:py-28 relative overflow-hidden">
-        <div className="site-container relative z-10">
-          <div className="max-w-3xl space-y-6">
-            <span className="text-xs uppercase font-mono tracking-widest text-[#D4AF6A]">
-              Start a Conversation
-            </span>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold font-heading tracking-tight leading-tight">
-              Have a challenge worth solving?
-            </h1>
-            <p className="text-white/85 text-lg sm:text-xl font-light leading-relaxed">
-              Let&apos;s discuss how thoughtful engineering, scalable systems, and practical technology can move your business forward.
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        badge="Start a Conversation"
+        title="Have a challenge worth solving?"
+        description="Let's discuss how thoughtful engineering, scalable systems, and practical technology can move your business forward."
+      />
 
       {/* Main Contact Section */}
       <section className="py-20 lg:py-32 bg-white">

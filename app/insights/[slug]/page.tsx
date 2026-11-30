@@ -5,6 +5,7 @@ import { notFound } from "next/navigation"
 import { ArrowLeft, Clock, Calendar, User, ArrowUpRight } from "lucide-react"
 import { INSIGHTS } from "@/lib/data/site-content"
 import { CtaBanner } from "@/components/sections/cta-banner"
+import { PageHero } from "@/components/layout/page-hero"
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -45,42 +46,40 @@ export default async function InsightDetailPage({ params }: Props) {
   return (
     <article className="flex flex-col">
       {/* Editorial Article Header */}
-      <section className="bg-[#0B1F44] text-white py-20 lg:py-28 relative overflow-hidden">
-        <div className="site-container relative z-10">
-          <div className="max-w-3xl space-y-6">
+      <PageHero
+        badge={
+          <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/insights"
-              className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#D4AF6A] hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-[#D4AF6A] hover:text-white transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Insights</span>
             </Link>
-
-            <div className="inline-block bg-white/10 text-xs uppercase tracking-wider font-semibold px-3 py-1 text-white">
+            <span className="text-white/40">•</span>
+            <span className="bg-white/10 text-[11px] uppercase tracking-wider font-semibold px-2.5 py-0.5 rounded-full text-white">
               {insight.category}
-            </div>
-
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading tracking-tight leading-tight">
-              {insight.title}
-            </h1>
-
-            <div className="flex flex-wrap items-center gap-6 text-xs text-white/80 pt-2 border-t border-white/20">
-              <div className="flex items-center gap-2">
-                <Calendar className="w-3.5 h-3.5 text-[#D4AF6A]" />
-                <span>{insight.publishedDate}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Clock className="w-3.5 h-3.5 text-[#D4AF6A]" />
-                <span>{insight.readTime}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <User className="w-3.5 h-3.5 text-[#D4AF6A]" />
-                <span>{insight.author.name}</span>
-              </div>
-            </div>
+            </span>
+          </div>
+        }
+        title={insight.title}
+        description=""
+      >
+        <div className="flex flex-wrap items-center gap-6 text-xs text-white/80 pt-2 border-t border-white/20">
+          <div className="flex items-center gap-2">
+            <Calendar className="w-3.5 h-3.5 text-[#D4AF6A]" />
+            <span>{insight.publishedDate}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Clock className="w-3.5 h-3.5 text-[#D4AF6A]" />
+            <span>{insight.readTime}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <User className="w-3.5 h-3.5 text-[#D4AF6A]" />
+            <span>{insight.author.name}</span>
           </div>
         </div>
-      </section>
+      </PageHero>
 
       {/* Article Body */}
       <section className="py-20 lg:py-28 bg-white">

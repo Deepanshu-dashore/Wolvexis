@@ -3,6 +3,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowUpRight, Compass, ShieldCheck, HeartHandshake, Code2 } from "lucide-react"
 import { CtaBanner } from "@/components/sections/cta-banner"
+import { PageHero } from "@/components/layout/page-hero"
 
 export const metadata: Metadata = {
   title: "About Us — Engineering Tomorrow. Together.",
@@ -13,23 +14,11 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <div className="flex flex-col">
-      {/* Editorial Hero */}
-      <section className="bg-[#0B1F44] text-white py-20 lg:py-28 relative overflow-hidden">
-        <div className="site-container relative z-10">
-          <div className="max-w-3xl space-y-6">
-            <span className="text-xs uppercase font-mono tracking-widest text-[#D4AF6A]">
-              About Wolvexis Technologies
-            </span>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold font-heading tracking-tight leading-tight">
-              Engineering tomorrow. Together.
-            </h1>
-            <p className="text-white/85 text-lg sm:text-xl font-light leading-relaxed">
-              We are an independent technology company delivering innovative software solutions,
-              scalable systems, and professional development programs.
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        badge="About Wolvexis Technologies"
+        title="Engineering tomorrow. Together."
+        description="We are an independent technology company delivering innovative software solutions, scalable systems, and professional development programs."
+      />
 
       {/* Founding Philosophy */}
       <section className="py-20 lg:py-32 bg-white border-b border-[#E2E6EB]">
