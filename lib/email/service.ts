@@ -210,13 +210,25 @@ export async function sendCandidateOnboardingEmail(payload: OnboardingEmailPaylo
       (isIntern ? "internships@wolvexistechnologies.cloud" : "careers@wolvexistechnologies.cloud")
 
     const onboarding = renderOnboardingEmail(payload)
-    const { data, error } = await resend.emails.send({
+    const emailParams: any = {
       from: senderEmail,
       to: [payload.candidateEmail],
       replyTo: replyToAddress,
       subject: onboarding.subject,
       html: onboarding.html,
-    })
+    }
+
+    // Attach Joining Letter document if provided by admin
+    if (payload.joiningLetterUrl) {
+      emailParams.attachments = [
+        {
+          filename: "Wolvexis_Internship_Joining_Letter_Agreement.pdf",
+          path: payload.joiningLetterUrl,
+        },
+      ]
+    }
+
+    const { data, error } = await resend.emails.send(emailParams)
 
     if (error) {
       console.error("[Resend] Onboarding email dispatch failed:", error)

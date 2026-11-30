@@ -11,7 +11,7 @@ export function Footer() {
 
       <div className="site-container pt-16 pb-12 lg:pt-20 lg:pb-16">
         {/* Brand Identity & Company Overview Header */}
-        <div className="pb-12 mb-12 border-b border-white/10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+        {/* <div className="pb-12 mb-12 border-b border-white/10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
           <div className="space-y-3 max-w-2xl">
             <div className="flex items-center gap-3">
               <Logo variant="white" height={36} />
@@ -33,7 +33,7 @@ export function Footer() {
               hello@wolvexistechnologies.cloud
             </a>
           </div>
-        </div>
+        </div> */}
 
         {/* Multi-Column Grid matching Dovetail clean hierarchy */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 lg:gap-6 xl:gap-8">

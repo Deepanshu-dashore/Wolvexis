@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useRef, useState, useEffect } from "react"
-import { ChevronLeft, ChevronRight, Quote, Sparkles, CheckCircle2 } from "lucide-react"
+import { ChevronLeft, ChevronRight, Quote, Sparkles, CheckCircle2, User } from "lucide-react"
 
 interface TeamCardData {
   id: string
@@ -12,7 +12,6 @@ interface TeamCardData {
   role: string
   team: string
   avatarInitials: string
-  avatarBg: string
 }
 
 const TEAM_STORIES: TeamCardData[] = [
@@ -26,7 +25,6 @@ const TEAM_STORIES: TeamCardData[] = [
     role: "Full-Stack Engineer",
     team: "Core Platform",
     avatarInitials: "AS",
-    avatarBg: "from-[#0B1F44] to-[#1E3A8A]",
   },
   {
     id: "quote-2",
@@ -38,7 +36,6 @@ const TEAM_STORIES: TeamCardData[] = [
     role: "Product Designer & UI Engineer",
     team: "Design Systems",
     avatarInitials: "PV",
-    avatarBg: "from-[#5227FF] to-[#7C3AED]",
   },
   {
     id: "quote-3",
@@ -50,7 +47,6 @@ const TEAM_STORIES: TeamCardData[] = [
     role: "Backend Platform Engineer",
     team: "Infrastructure",
     avatarInitials: "RM",
-    avatarBg: "from-[#065F46] to-[#047857]",
   },
   {
     id: "quote-4",
@@ -62,7 +58,6 @@ const TEAM_STORIES: TeamCardData[] = [
     role: "Frontend Developer (Ex-Intern)",
     team: "Web Engineering",
     avatarInitials: "SK",
-    avatarBg: "from-[#9D174D] to-[#BE185D]",
   },
   {
     id: "quote-5",
@@ -74,7 +69,6 @@ const TEAM_STORIES: TeamCardData[] = [
     role: "Next.js Developer Intern",
     team: "Applications Track",
     avatarInitials: "DP",
-    avatarBg: "from-[#1E3A8A] to-[#2563EB]",
   },
   {
     id: "quote-6",
@@ -86,7 +80,6 @@ const TEAM_STORIES: TeamCardData[] = [
     role: "MERN Stack Intern",
     team: "Cloud Solutions",
     avatarInitials: "NJ",
-    avatarBg: "from-[#4338CA] to-[#6366F1]",
   },
 ]
 
@@ -149,11 +142,10 @@ export function TeamQuotesSection() {
               type="button"
               onClick={() => handleScroll("left")}
               disabled={!canScrollLeft}
-              className={`w-10 h-10 rounded-full border border-[#E2E6EB] bg-white flex items-center justify-center text-[#0B1F44] transition-all shadow-2xs ${
-                canScrollLeft
-                  ? "hover:bg-[#5227FF] hover:text-white hover:border-[#5227FF] cursor-pointer"
-                  : "opacity-40 cursor-not-allowed"
-              }`}
+              className={`w-10 h-10 rounded-full border border-[#E2E6EB] bg-white flex items-center justify-center text-[#0B1F44] transition-all shadow-2xs ${canScrollLeft
+                ? "hover:bg-[#5227FF] hover:text-white hover:border-[#5227FF] cursor-pointer"
+                : "opacity-40 cursor-not-allowed"
+                }`}
               aria-label="Scroll team stories left"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -162,11 +154,10 @@ export function TeamQuotesSection() {
               type="button"
               onClick={() => handleScroll("right")}
               disabled={!canScrollRight}
-              className={`w-10 h-10 rounded-full border border-[#E2E6EB] bg-white flex items-center justify-center text-[#0B1F44] transition-all shadow-2xs ${
-                canScrollRight
-                  ? "hover:bg-[#5227FF] hover:text-white hover:border-[#5227FF] cursor-pointer"
-                  : "opacity-40 cursor-not-allowed"
-              }`}
+              className={`w-10 h-10 rounded-full border border-[#E2E6EB] bg-white flex items-center justify-center text-[#0B1F44] transition-all shadow-2xs ${canScrollRight
+                ? "hover:bg-[#5227FF] hover:text-white hover:border-[#5227FF] cursor-pointer"
+                : "opacity-40 cursor-not-allowed"
+                }`}
               aria-label="Scroll team stories right"
             >
               <ChevronRight className="w-4 h-4" />
@@ -206,12 +197,10 @@ export function TeamQuotesSection() {
                 </p>
               </div>
 
-              {/* Author Footer */}
+              {/* Author Footer — Uniform Minimal Gray Shade Avatar */}
               <div className="pt-5 mt-5 border-t border-[#F1F5F9] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div
-                    className={`w-9 h-9 rounded-full bg-gradient-to-tr ${item.avatarBg} text-white flex items-center justify-center font-bold text-xs tracking-wider shrink-0 shadow-2xs`}
-                  >
+                  <div className="w-9 h-9 rounded-full bg-[#F1F5F9] border border-[#E2E8F0] text-[#475569] flex items-center justify-center font-mono font-bold text-xs tracking-wider shrink-0 shadow-2xs group-hover:bg-[#E2E8F0] transition-colors">
                     {item.avatarInitials}
                   </div>
                   <div className="min-w-0">

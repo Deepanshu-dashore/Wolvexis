@@ -270,11 +270,10 @@ export function CareersPositionsTable() {
                     {/* Column 3: Job Type */}
                     <div className="md:col-span-3 flex items-center gap-2">
                       <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium ${
-                          isIntern
-                            ? "bg-amber-50 text-amber-800 border border-amber-200"
-                            : "bg-blue-50 text-blue-800 border border-blue-200"
-                        }`}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium ${isIntern
+                          ? "bg-amber-50 text-amber-800 border border-amber-200"
+                          : "bg-blue-50 text-blue-800 border border-blue-200"
+                          }`}
                       >
                         {isIntern ? (
                           <GraduationCap className="w-3.5 h-3.5 text-amber-600" />
@@ -294,18 +293,18 @@ export function CareersPositionsTable() {
                       </span>
                     </div>
 
-                    {/* Column 5: Action / Detail & Apply Buttons */}
+                    {/* Column 5: Action / Detail & Apply Buttons (Ellipse Rounded-Full matching website) */}
                     <div className="w-full md:col-span-2 flex items-center justify-start md:justify-end gap-2 pt-2 md:pt-0">
                       <Link
                         href={`/careers/${pos.slug}`}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#E2E6EB] hover:border-[#CBD5E1] bg-white text-xs font-semibold text-[#17191B] hover:text-[#5227FF] transition-colors shadow-2xs"
+                        className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#E2E6EB] hover:border-[#5227FF]/40 bg-white hover:bg-[#F8FAFC] text-xs font-semibold text-[#17191B] hover:text-[#5227FF] transition-all shadow-2xs"
                       >
                         <span>Details</span>
-                        <ArrowRight className="w-3 h-3 text-[#8C94A6]" />
+                        <ArrowRight className="w-3 h-3 text-[#8C94A6] group-hover:translate-x-0.5 transition-transform" />
                       </Link>
                       <Link
                         href={`/careers/apply?role=${encodeURIComponent(pos.title)}`}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0B1F44] hover:bg-[#1A365D] text-white text-xs font-bold uppercase tracking-wider transition-colors shadow-xs"
+                        className="inline-flex items-center gap-1.5 px-4.5 py-1.5 rounded-full bg-[#0B1F44] hover:bg-[#132D5E] text-white text-xs font-bold uppercase tracking-wider transition-all shadow-xs hover:shadow-md"
                       >
                         <span>Apply</span>
                         <ArrowUpRight className="w-3 h-3 text-[#D4AF6A]" />

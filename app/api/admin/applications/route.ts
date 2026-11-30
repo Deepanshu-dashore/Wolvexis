@@ -84,9 +84,18 @@ export async function POST(request: Request) {
       candidateEmail,
       roleTitle,
       type = "internship",
+      internshipId,
+      department,
+      startDate,
+      endDate,
+      duration,
+      workMode,
+      workSchedule,
+      reportingManager,
       mentorName,
       mentorEmail,
-      startDate,
+      submissionDeadline,
+      joiningLetterUrl,
     } = body
 
     if (!candidateName || !candidateEmail || !roleTitle) {
@@ -101,9 +110,18 @@ export async function POST(request: Request) {
       candidateEmail,
       roleTitle,
       type,
+      internshipId,
+      department,
+      startDate,
+      endDate,
+      duration,
+      workMode,
+      workSchedule,
+      reportingManager,
       mentorName,
       mentorEmail,
-      startDate,
+      submissionDeadline,
+      joiningLetterUrl,
     })
 
     return NextResponse.json({

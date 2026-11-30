@@ -172,14 +172,13 @@ export interface CandidateApplicationEmailPayload {
 }
 
 /**
- * Automated No-Reply confirmation email dispatched to candidates upon applying
+ * Automated acknowledgement email dispatched to candidates upon applying
  */
 export function renderApplicationReceivedEmail(data: CandidateApplicationEmailPayload): {
   subject: string
   html: string
 } {
-  const isInternship = data.type === "internship"
-  const programType = isInternship ? "Internship Application" : "Engineering Role Application"
+  const appliedDate = data.appliedAt || new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
   const subject = `Application Received: ${data.roleTitle} [Ref: ${data.referenceId}] — Wolvexis Technologies`
 
   const html = `
@@ -193,48 +192,119 @@ export function renderApplicationReceivedEmail(data: CandidateApplicationEmailPa
   <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="padding: 36px 12px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; background-color: #FFFFFF; border: 1px solid #E2E6EB; border-radius: 8px; overflow: hidden;">
+        <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; background-color: #FFFFFF; border: 1px solid #E2E6EB; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 14px rgba(11, 31, 68, 0.05);">
+          <!-- Header with White Background & Company Logo -->
           <tr>
-            <td style="background-color: #0B1F44; padding: 28px 32px; border-bottom: 3px solid #2563EB;">
-              <div style="font-size: 20px; font-weight: 700; color: #FFFFFF; text-transform: uppercase;">
-                Wolvexis<span style="color: #60A5FA;"> Technologies</span>
+            <td style="background-color: #FFFFFF; padding: 24px 32px; border-bottom: 2px solid #E2E8F0;">
+              <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td>
+                    <img src="https://wolvexistechnologies.cloud/Comapny%20logo/02_primary_horizontal_light_background.PNG" alt="Wolvexis Technologies" width="220" style="display: block; max-width: 220px; height: auto;" />
+                  </td>
+                  <td align="right">
+                    <span style="display: inline-block; padding: 4px 10px; background-color: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 6px; color: #0F172A; font-size: 11px; font-family: monospace; font-weight: 700;">
+                      ${data.referenceId}
+                    </span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Main Content -->
+          <tr>
+            <td style="padding: 32px 36px;">
+              <p style="font-size: 15px; line-height: 1.6; color: #0F172A; margin: 0 0 16px 0;">
+                Dear <strong>${data.name}</strong>,
+              </p>
+
+              <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0 0 16px 0;">
+                Thank you for your interest in <strong>Wolvexis Technologies</strong>.
+              </p>
+
+              <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0 0 24px 0;">
+                We are pleased to inform you that your application for the <strong>${data.roleTitle}</strong> position has been successfully received.
+              </p>
+
+              <p style="font-size: 13px; line-height: 1.6; color: #334155; margin: 0 0 14px 0;">
+                Your application has been registered in our system with the following details:
+              </p>
+
+              <!-- Application Details Card -->
+              <div style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 18px 20px; margin-bottom: 24px;">
+                <div style="font-size: 11px; font-family: monospace; font-weight: 700; color: #0B1F44; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;">
+                  Application Details
+                </div>
+                <table width="100%" border="0" cellspacing="0" cellpadding="0" style="font-size: 13px;">
+                  <tr>
+                    <td style="padding: 6px 0; color: #64748B; width: 40%;">Application ID:</td>
+                    <td style="padding: 6px 0; color: #0F172A; font-family: monospace; font-weight: 700;">${data.referenceId}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 6px 0; color: #64748B;">Candidate Name:</td>
+                    <td style="padding: 6px 0; color: #0F172A; font-weight: 600;">${data.name}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 6px 0; color: #64748B;">Applied Position:</td>
+                    <td style="padding: 6px 0; color: #2563EB; font-weight: 600;">${data.roleTitle}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 6px 0; color: #64748B;">Application Date:</td>
+                    <td style="padding: 6px 0; color: #0F172A;">${appliedDate}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 6px 0; color: #64748B;">Application Status:</td>
+                    <td style="padding: 6px 0; color: #059669; font-weight: 700;">Received</td>
+                  </tr>
+                </table>
               </div>
-              <div style="font-size: 11px; color: rgba(255, 255, 255, 0.7); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4px; font-family: monospace;">
-                Engineering Candidate Desk
+
+              <!-- What Happens Next -->
+              <div style="margin-bottom: 24px;">
+                <h2 style="font-size: 14px; font-weight: 700; color: #0B1F44; margin: 0 0 10px 0;">
+                  What Happens Next?
+                </h2>
+                <p style="font-size: 13px; line-height: 1.6; color: #334155; margin: 0 0 10px 0;">
+                  Our recruitment team will review your application and evaluate your profile based on the requirements of the position.
+                </p>
+                <p style="font-size: 13px; line-height: 1.6; color: #334155; margin: 0 0 10px 0;">
+                  If your profile is shortlisted, our team will contact you through your registered email address regarding the next stage of the selection process.
+                </p>
+                <p style="font-size: 13px; line-height: 1.6; color: #334155; margin: 0 0 16px 0;">
+                  Please keep your email address active and check your inbox regularly for further updates.
+                </p>
+              </div>
+
+              <!-- Live Status Link Button -->
+              <div style="text-align: center; margin-bottom: 24px;">
+                <a href="https://wolvexistechnologies.cloud/careers/status?id=${data.referenceId}" style="display: inline-block; padding: 11px 26px; background-color: #0B1F44; color: #FFFFFF; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; border-radius: 6px; text-decoration: none;">
+                  Track Live Status Online &rarr;
+                </a>
+              </div>
+
+              <p style="font-size: 13px; line-height: 1.6; color: #334155; margin: 0 0 20px 0;">
+                Thank you for considering Wolvexis Technologies as part of your professional journey.
+              </p>
+
+              <!-- Sign-off -->
+              <div style="border-top: 1px solid #E2E8F0; pt: 16px; font-size: 13px; line-height: 1.6; color: #334155;">
+                <p style="margin: 16px 0 4px 0; font-weight: 600; color: #0F172A;">Best Regards,</p>
+                <p style="margin: 0; font-weight: 700; color: #0B1F44;">Recruitment &amp; Internship Coordination Team</p>
+                <p style="margin: 0; color: #475569;">Wolvexis Technologies</p>
+                <p style="margin: 4px 0 0 0;">
+                  <a href="mailto:hello@wolvexistechnologies.cloud" style="color: #2563EB;">hello@wolvexistechnologies.cloud</a> &bull; 
+                  <a href="https://wolvexistechnologies.cloud" style="color: #2563EB;">https://wolvexistechnologies.cloud</a>
+                </p>
               </div>
             </td>
           </tr>
+
+          <!-- Footer Disclaimer -->
           <tr>
-            <td style="padding: 36px;">
-              <h1 style="font-size: 19px; font-weight: 700; color: #0B1F44; margin: 0 0 14px 0;">
-                Application Received Successfully
-              </h1>
-              <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0 0 16px 0;">
-                Dear ${data.name},
+            <td style="background-color: #F8FAFC; padding: 16px 36px; border-top: 1px solid #E2E8F0; text-align: center;">
+              <p style="font-size: 11px; line-height: 1.5; color: #64748B; margin: 0;">
+                This is an automated acknowledgement of your application submission. Please do not reply to this email. For queries, contact us at the email address above.
               </p>
-              <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0 0 24px 0;">
-                Thank you for applying for <strong>${data.roleTitle}</strong> at Wolvexis Technologies. Your application has been logged under reference ID <strong>${data.referenceId}</strong>.
-              </p>
-              <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; margin-bottom: 24px; font-size: 13px;">
-                <tr>
-                  <td style="padding: 10px 14px; border-bottom: 1px solid #E2E8F0; color: #64748B; width: 40%;">Role Applied</td>
-                  <td style="padding: 10px 14px; border-bottom: 1px solid #E2E8F0; color: #0B1F44; font-weight: 600;">${data.roleTitle}</td>
-                </tr>
-                <tr>
-                  <td style="padding: 10px 14px; border-bottom: 1px solid #E2E8F0; color: #64748B;">Category</td>
-                  <td style="padding: 10px 14px; border-bottom: 1px solid #E2E8F0; color: #2563EB; font-weight: 600;">${programType}</td>
-                </tr>
-                <tr>
-                  <td style="padding: 10px 14px; color: #64748B;">Evaluation SLA</td>
-                  <td style="padding: 10px 14px; color: #059669; font-weight: 600;">3 to 5 Business Days</td>
-                </tr>
-              </table>
-              <div style="background-color: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 6px; padding: 16px; margin-bottom: 24px;">
-                <p style="font-size: 13px; line-height: 1.6; color: #1E3A8A; margin: 0;">
-                  You can track your application status live anytime at:<br>
-                  <a href="https://wolvexistechnologies.cloud/careers/status?id=${data.referenceId}" style="color: #2563EB; font-weight: 700; word-break: break-all;">Check Live Application Status &rarr;</a>
-                </p>
-              </div>
             </td>
           </tr>
         </table>
@@ -311,22 +381,38 @@ export interface OnboardingEmailPayload {
   candidateName: string
   candidateEmail: string
   roleTitle: string
-  type: "internship" | "full-time"
+  type: "internship" | "full-time" | "job"
+  internshipId?: string
+  department?: string
+  startDate?: string
+  endDate?: string
+  duration?: string
+  workMode?: string
+  workSchedule?: string
+  reportingManager?: string
   mentorName?: string
   mentorEmail?: string
-  startDate?: string
+  submissionDeadline?: string
+  joiningLetterUrl?: string
 }
 
 /**
- * Onboarding Welcome Email sent to accepted interns or engineers
+ * Onboarding Welcome Email sent to accepted candidates and interns
  */
 export function renderOnboardingEmail(data: OnboardingEmailPayload): {
   subject: string
   html: string
 } {
   const isInternship = data.type === "internship"
-  const programLabel = isInternship ? "Engineering Internship Program" : "Engineering Team"
-  const subject = `Welcome to Wolvexis Technologies — Onboarding & First Steps (${data.roleTitle})`
+  const internshipId = data.internshipId || `WOL-INT-2026-${Math.random().toString(36).substring(2, 6).toUpperCase()}`
+  const department = data.department || (isInternship ? "Software Engineering & Product Development" : "Core Systems Engineering")
+  const duration = data.duration || (data.startDate && data.endDate ? `${data.startDate} to ${data.endDate}` : "3 Months (Coordinated with Lead)")
+  const workMode = data.workMode || "Remote [India]"
+  const workSchedule = data.workSchedule || "Monday – Friday, 10:00 AM – 6:00 PM IST (Flexible)"
+  const reportingManager = data.reportingManager || data.mentorName || "Siddharth Roy (Senior Engineering Lead)"
+  const deadline = data.submissionDeadline || "within 3 business days of receiving this email"
+
+  const subject = `Congratulations & Welcome to Wolvexis Technologies — ${data.roleTitle} [ID: ${internshipId}]`
 
   const html = `
 <!DOCTYPE html>
@@ -339,52 +425,151 @@ export function renderOnboardingEmail(data: OnboardingEmailPayload): {
   <table width="100%" border="0" cellspacing="0" cellpadding="0" style="padding: 36px 12px;">
     <tr>
       <td align="center">
-        <table width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; background-color: #FFFFFF; border: 1px solid #E2E6EB; border-radius: 8px; overflow: hidden;">
+        <table width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 620px; background-color: #FFFFFF; border: 1px solid #E2E6EB; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 14px rgba(11, 31, 68, 0.05);">
+          <!-- Header with White Background & Company Logo -->
           <tr>
-            <td style="background-color: #0B1F44; padding: 28px 32px; border-bottom: 3px solid #10B981;">
-              <div style="font-size: 20px; font-weight: 700; color: #FFFFFF; text-transform: uppercase;">
-                Wolvexis<span style="color: #34D399;"> Technologies</span>
+            <td style="background-color: #FFFFFF; padding: 24px 32px; border-bottom: 2px solid #E2E8F0;">
+              <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td>
+                    <img src="https://wolvexistechnologies.cloud/Comapny%20logo/02_primary_horizontal_light_background.PNG" alt="Wolvexis Technologies" width="220" style="display: block; max-width: 220px; height: auto;" />
+                  </td>
+                  <td align="right">
+                    <span style="display: inline-block; padding: 4px 10px; background-color: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 6px; color: #065F46; font-size: 11px; font-family: monospace; font-weight: 700;">
+                      ${internshipId}
+                    </span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Main Content -->
+          <tr>
+            <td style="padding: 32px 36px;">
+              <p style="font-size: 15px; line-height: 1.6; color: #0F172A; margin: 0 0 16px 0;">
+                Dear <strong>${data.candidateName}</strong>,
+              </p>
+
+              <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0 0 14px 0;">
+                Greetings from <strong>Wolvexis Technologies</strong>!
+              </p>
+
+              <p style="font-size: 14px; line-height: 1.6; color: #059669; font-weight: 600; margin: 0 0 16px 0;">
+                Congratulations on your selection for the ${data.roleTitle} position.
+              </p>
+
+              <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0 0 24px 0;">
+                We are pleased to welcome you to Wolvexis Technologies. We look forward to having you join our team and hope this internship provides you with valuable practical experience, professional exposure, and opportunities to develop your skills.
+              </p>
+
+              <!-- Your Internship Details Card -->
+              <div style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 20px 22px; margin-bottom: 24px;">
+                <div style="font-size: 11px; font-family: monospace; font-weight: 700; color: #0B1F44; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; border-bottom: 1px solid #E2E8F0; padding-bottom: 8px;">
+                  Your Internship Details
+                </div>
+                <table width="100%" border="0" cellspacing="0" cellpadding="0" style="font-size: 13px;">
+                  <tr>
+                    <td style="padding: 6px 0; color: #64748B; width: 38%;">Internship ID:</td>
+                    <td style="padding: 6px 0; color: #0F172A; font-family: monospace; font-weight: 700;">${internshipId}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 6px 0; color: #64748B;">Position:</td>
+                    <td style="padding: 6px 0; color: #2563EB; font-weight: 600;">${data.roleTitle}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 6px 0; color: #64748B;">Department:</td>
+                    <td style="padding: 6px 0; color: #0F172A;">${department}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 6px 0; color: #64748B;">Internship Duration:</td>
+                    <td style="padding: 6px 0; color: #0F172A; font-weight: 500;">${duration}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 6px 0; color: #64748B;">Working Mode:</td>
+                    <td style="padding: 6px 0; color: #0F172A;">${workMode}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 6px 0; color: #64748B;">Working Schedule:</td>
+                    <td style="padding: 6px 0; color: #0F172A;">${workSchedule}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 6px 0; color: #64748B;">Reporting Manager:</td>
+                    <td style="padding: 6px 0; color: #0F172A; font-weight: 600;">${reportingManager}</td>
+                  </tr>
+                </table>
               </div>
-              <div style="font-size: 11px; color: rgba(255, 255, 255, 0.7); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4px; font-family: monospace;">
-                ${programLabel} &bull; Welcome Aboard
+
+              <!-- Important Onboarding Documents -->
+              <div style="background-color: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; padding: 20px 22px; margin-bottom: 24px;">
+                <div style="font-size: 12px; font-weight: 700; color: #1E40AF; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">
+                  Important Onboarding Documents
+                </div>
+                <p style="font-size: 13px; line-height: 1.6; color: #1E3A8A; margin: 0 0 10px 0;">
+                  Please find the following documents attached to this email / linked for your review:
+                </p>
+                <ol style="margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.8; color: #1E3A8A;">
+                  <li><strong>Internship Joining Letter &amp; Agreement</strong></li>
+                  <li><strong>Internship Terms and Conditions</strong></li>
+                  <li><strong>Internship Guidelines</strong></li>
+                </ol>
+
+                ${data.joiningLetterUrl ? `
+                <div style="margin-top: 16px; pt: 12px; border-top: 1px dashed #BFDBFE;">
+                  <a href="${data.joiningLetterUrl}" target="_blank" style="display: inline-block; padding: 10px 20px; background-color: #2563EB; color: #FFFFFF; font-size: 12px; font-weight: 700; border-radius: 6px; text-decoration: none;">
+                    Download Attached Joining Letter &amp; Agreement &rarr;
+                  </a>
+                </div>
+                ` : ""}
+
+                <p style="font-size: 12px; line-height: 1.6; color: #1E3A8A; margin: 12px 0 0 0;">
+                  Please review the documents carefully, complete the required candidate details, sign the agreement, and return the signed copy by <strong>${deadline}</strong>.
+                </p>
+              </div>
+
+              <!-- Before Your Joining Date Checklist -->
+              <div style="margin-bottom: 24px;">
+                <h2 style="font-size: 14px; font-weight: 700; color: #0B1F44; margin: 0 0 10px 0;">
+                  Before Your Joining Date
+                </h2>
+                <p style="font-size: 13px; line-height: 1.6; color: #334155; margin: 0 0 8px 0;">
+                  Please ensure that you:
+                </p>
+                <ul style="margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.8; color: #334155;">
+                  <li>Submit the signed internship agreement.</li>
+                  <li>Confirm your acceptance by replying to this email.</li>
+                  <li>Keep your registered email address active for official communication.</li>
+                  <li>Review the internship guidelines and reporting instructions.</li>
+                </ul>
+              </div>
+
+              <p style="font-size: 13px; line-height: 1.6; color: #334155; margin: 0 0 16px 0;">
+                Further details regarding your assigned tasks, reporting process, communication channels, and initial orientation will be shared separately.
+              </p>
+
+              <p style="font-size: 13px; line-height: 1.6; color: #334155; margin: 0 0 24px 0;">
+                Once again, congratulations on becoming part of Wolvexis Technologies. We wish you a productive and rewarding learning experience.
+              </p>
+
+              <!-- Sign-off matching requested format -->
+              <div style="border-top: 1px solid #E2E8F0; padding-top: 18px; font-size: 13px; line-height: 1.6; color: #334155;">
+                <p style="margin: 0 0 4px 0; font-weight: 600; color: #0F172A;">Best Regards,</p>
+                <p style="margin: 0; font-weight: 700; color: #0B1F44;">Human Resources &amp; Internship Coordination Team</p>
+                <p style="margin: 0; color: #475569;">Wolvexis Technologies</p>
+                <p style="margin: 4px 0 0 0;">
+                  <a href="mailto:hello@wolvexistechnologies.cloud" style="color: #2563EB;">hello@wolvexistechnologies.cloud</a> &bull; 
+                  <a href="https://www.wolvexistechnologies.cloud" style="color: #2563EB;">www.wolvexistechnologies.cloud</a>
+                </p>
               </div>
             </td>
           </tr>
+
+          <!-- Footer Note -->
           <tr>
-            <td style="padding: 36px;">
-              <h1 style="font-size: 20px; font-weight: 700; color: #0B1F44; margin: 0 0 16px 0;">
-                Welcome to the Wolvexis Engineering Family!
-              </h1>
-              <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0 0 16px 0;">
-                Dear ${data.candidateName},
+            <td style="background-color: #F8FAFC; padding: 16px 36px; border-top: 1px solid #E2E8F0; text-align: center;">
+              <p style="font-size: 11px; line-height: 1.5; color: #64748B; margin: 0;">
+                Wolvexis Technologies &bull; Independent Software &amp; Digital Engineering Company &bull; Indore, India
               </p>
-              <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0 0 24px 0;">
-                Congratulations! We are thrilled to welcome you as a <strong>${data.roleTitle}</strong> at Wolvexis Technologies. We were impressed by your technical clarity, curiosity, and alignment with our engineering ethos.
-              </p>
-              <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; margin-bottom: 24px; font-size: 13px;">
-                <tr>
-                  <td style="padding: 10px 14px; border-bottom: 1px solid #E2E8F0; color: #64748B; width: 40%;">Role Designation</td>
-                  <td style="padding: 10px 14px; border-bottom: 1px solid #E2E8F0; color: #0B1F44; font-weight: 700;">${data.roleTitle}</td>
-                </tr>
-                <tr>
-                  <td style="padding: 10px 14px; border-bottom: 1px solid #E2E8F0; color: #64748B;">Track Category</td>
-                  <td style="padding: 10px 14px; border-bottom: 1px solid #E2E8F0; color: #10B981; font-weight: 600;">${data.type.toUpperCase()}</td>
-                </tr>
-                <tr>
-                  <td style="padding: 10px 14px; color: #64748B;">Designated Mentor</td>
-                  <td style="padding: 10px 14px; color: #0B1F44; font-weight: 600;">${data.mentorName || "Engineering Lead"} (${data.mentorEmail || "internships@wolvexistechnologies.cloud"})</td>
-                </tr>
-              </table>
-              <div style="font-size: 12px; font-weight: 700; color: #0B1F44; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;">
-                Your Immediate Onboarding Steps
-              </div>
-              <div style="background-color: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 6px; padding: 18px; margin-bottom: 24px;">
-                <ol style="margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.8; color: #065F46;">
-                  <li><strong>Repository Access:</strong> Check your GitHub notification to accept repository read/write access.</li>
-                  <li><strong>Local Environment Setup:</strong> Clone our starter modules and verify local Node.js / Docker setup.</li>
-                  <li><strong>Introductory Standup:</strong> Meet your assigned mentor for technical sprint alignment.</li>
-                </ol>
-              </div>
             </td>
           </tr>
         </table>
