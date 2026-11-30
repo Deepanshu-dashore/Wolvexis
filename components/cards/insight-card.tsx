@@ -25,9 +25,9 @@ export function InsightCard({ insight }: InsightCardProps) {
 
       <div className="p-6 flex-1 flex flex-col justify-between">
         <div className="space-y-3">
-          <div className="flex items-center justify-between text-xs text-[#5A626A]">
+          <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-[#5A626A]">
             <span>{insight.publishedDate}</span>
-            <span>•</span>
+            <span className="hidden sm:inline">•</span>
             <span>{insight.readTime}</span>
           </div>
 

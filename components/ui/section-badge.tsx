@@ -163,7 +163,7 @@ export function SectionBadge({
 
   return (
     <div
-      className={`inline-flex items-center font-sans tracking-wide border backdrop-blur-md transition-all duration-300 select-none ${
+      className={`inline-flex items-center max-w-full flex-wrap justify-center font-sans tracking-wide border backdrop-blur-md transition-all duration-300 select-none ${
         isUppercase ? "font-mono uppercase tracking-wider" : "font-medium"
       } ${sizeClasses} ${styles.container} ${className}`}
     >

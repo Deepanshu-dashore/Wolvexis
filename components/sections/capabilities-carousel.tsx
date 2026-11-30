@@ -46,14 +46,14 @@ export function CapabilitiesCarousel() {
       {/* Horizontal Scroll Track */}
       <div
         ref={scrollContainerRef}
-        className="flex gap-6 overflow-x-auto no-scrollbar pb-6 pt-2 snap-x snap-mandatory scroll-smooth"
+        className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar pb-6 pt-2 snap-x snap-mandatory scroll-smooth -mx-4 px-4 sm:mx-0 sm:px-0"
         tabIndex={0}
         aria-label="Capabilities carousel"
       >
         {SERVICES.map((service) => (
           <div
             key={service.id}
-            className="w-[300px] sm:w-[360px] lg:w-[390px] shrink-0 snap-start"
+            className="w-[82vw] max-w-[320px] sm:w-[360px] lg:w-[390px] shrink-0 snap-start"
           >
             <CapabilityCard service={service} />
           </div>
@@ -61,13 +61,13 @@ export function CapabilitiesCarousel() {
       </div>
 
       {/* Bottom link to full capabilities */}
-      <div className="mt-8 pt-6 border-t border-[#E2E6EB] flex justify-between items-center text-sm">
+      <div className="mt-8 pt-6 border-t border-[#E2E6EB] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
         <span className="text-[#5A626A] text-xs">
           Explore all enterprise services and architectural engagement models
         </span>
         <Link
           href="/what-we-do"
-          className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider font-bold text-[#0B1F44] hover:text-[#2563EB] transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider font-bold text-[#0B1F44] hover:text-[#2563EB] transition-colors shrink-0"
         >
           <span>All Capabilities Details</span>
           <ArrowUpRight className="w-3.5 h-3.5 text-[#D4AF6A]" />

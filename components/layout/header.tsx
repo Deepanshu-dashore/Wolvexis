@@ -69,6 +69,18 @@ export function Header() {
     setActiveDropdown(null)
   }, [pathname])
 
+  // Prevent background scroll when mobile menu is open
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = "hidden"
+    } else {
+      document.body.style.overflow = ""
+    }
+    return () => {
+      document.body.style.overflow = ""
+    }
+  }, [mobileMenuOpen])
+
   const handleMouseEnter = (type: string) => {
     if (dropdownTimeoutRef.current) clearTimeout(dropdownTimeoutRef.current)
     setActiveDropdown(type)
@@ -114,7 +126,7 @@ export function Header() {
               >
                 <Link
                   href={item.href}
-                  className={`inline-flex items-center gap-1 px-3.5 py-1.5 text-[13.5px] font-medium tracking-tight rounded-full transition-all duration-150 cursor-pointer ${
+                  className={`inline-flex items-center gap-1 px-2.5 xl:px-3.5 py-1.5 text-[13px] xl:text-[13.5px] font-medium tracking-tight rounded-full transition-all duration-150 cursor-pointer ${
                     isDropdownOpen || isActive
                       ? "bg-black/[0.06] text-[#0A0D14] font-semibold"
                       : "text-[#111827]/75 hover:text-[#0A0D14] hover:bg-black/[0.04]"
@@ -282,7 +294,7 @@ export function Header() {
                   <div
                     onMouseEnter={() => handleMouseEnter("company")}
                     onMouseLeave={handleMouseLeave}
-                    className="absolute top-full -left-12 mt-2 w-64 bg-white text-[#17191B] rounded-2xl shadow-2xl border border-[#E2E6EB] p-4 z-50 animate-in fade-in slide-in-from-top-2 duration-200"
+                    className="absolute top-full right-0 lg:right-auto lg:left-0 xl:-left-12 mt-2 w-64 bg-white text-[#17191B] rounded-2xl shadow-2xl border border-[#E2E6EB] p-4 z-50 animate-in fade-in slide-in-from-top-2 duration-200"
                     style={{
                       boxShadow: "0 20px 45px -10px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.04)",
                     }}
@@ -321,17 +333,17 @@ export function Header() {
         </nav>
 
         {/* Right CTA Actions — matching reference image style */}
-        <div className="hidden lg:flex items-center gap-2.5">
+        <div className="hidden lg:flex items-center gap-2 xl:gap-2.5">
           <Link
             href="/contact"
-            className="px-3.5 py-1.5 text-[13px] font-medium text-[#111827]/75 hover:text-[#0A0D14] hover:bg-black/[0.04] transition-colors rounded-full"
+            className="px-3 xl:px-3.5 py-1.5 text-xs xl:text-[13px] font-medium text-[#111827]/75 hover:text-[#0A0D14] hover:bg-black/[0.04] transition-colors rounded-full"
           >
             Advisory
           </Link>
 
           <Link
             href="/contact"
-            className="inline-flex items-center justify-center gap-1.5 px-4.5 py-2 text-[13px] font-medium transition-all rounded-full shadow-xs bg-[#5227FF] hover:bg-[#4318FF] text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5227FF]"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 xl:px-4.5 py-2 text-xs xl:text-[13px] font-medium transition-all rounded-full shadow-xs bg-[#5227FF] hover:bg-[#4318FF] text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5227FF]"
           >
             <span>Book Consultation</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -360,7 +372,7 @@ export function Header() {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-x-0 top-[65px] bottom-0 bg-white z-50 border-t border-[#E2E6EB] overflow-y-auto px-6 py-6 flex flex-col justify-between">
+        <div className="lg:hidden fixed inset-x-0 top-[57px] sm:top-[61px] bottom-0 bg-white z-50 border-t border-[#E2E6EB] overflow-y-auto px-5 sm:px-6 py-6 flex flex-col justify-between shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="space-y-4">
             <p className="text-[11px] font-mono tracking-widest uppercase text-[#5A626A] font-semibold">
               Navigation

@@ -125,7 +125,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         </div>
 
         {/* Action Bar */}
-        <div className="pt-5 border-t border-[#E5E7EB] flex items-center justify-between">
+        <div className="pt-5 border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-2">
           <Link
             href={project.href}
             className="inline-flex items-center gap-2 text-xs uppercase tracking-wider font-bold text-[#0B1F44] group-hover:text-[#5227FF] transition-colors"

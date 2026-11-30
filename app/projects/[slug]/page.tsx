@@ -554,7 +554,7 @@ export default async function ProjectDetailPage({ params }: Props) {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {otherProjects.map((p) => (
               <Link
                 key={p.id}

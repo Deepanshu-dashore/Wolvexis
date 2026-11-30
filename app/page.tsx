@@ -81,9 +81,9 @@ export default function HomePage() {
             </FadeReveal>
 
             <FadeReveal delay={0.2}>
-              <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold font-heading tracking-tight text-[#0A0D14] leading-[1.18]">
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold font-heading tracking-tight text-[#0A0D14] leading-[1.18] max-w-4xl mx-auto">
                 Technology built around{" "}
-                <span className="relative inline-block px-3 sm:px-5 py-1 mx-1 align-baseline whitespace-nowrap">
+                <span className="relative inline-block px-2.5 sm:px-5 py-1 mx-0.5 sm:mx-1 align-baseline whitespace-normal sm:whitespace-nowrap max-w-full break-words">
                   <span
                     className="absolute inset-0 bg-[#FF9FFC]/35 border border-[#5227FF]/25 rounded-md -rotate-0.5 pointer-events-none"
                     aria-hidden="true"
@@ -106,30 +106,30 @@ export default function HomePage() {
             </FadeReveal>
 
             <FadeReveal delay={0.3}>
-              <p className="text-lg sm:text-xl lg:text-2xl font-semibold text-white/80 leading-snug max-w-2xl mx-auto">
+              <p className="text-base sm:text-xl lg:text-2xl font-semibold text-white/90 leading-snug max-w-2xl mx-auto px-2">
                 Engineering solutions that create lasting operational impact.
               </p>
             </FadeReveal>
 
             <FadeReveal delay={0.4}>
-              <p className="text-base sm:text-lg text-[#d3beeb] font-normal leading-relaxed max-w-2xl mx-auto">
+              <p className="text-sm sm:text-base lg:text-lg text-[#d3beeb] font-normal leading-relaxed max-w-2xl mx-auto px-2">
                 We are an independent technology company delivering innovative software solutions, scalable systems,
                 and professional development programs for forward-thinking organizations.
               </p>
             </FadeReveal>
 
             <FadeReveal delay={0.5}>
-              <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 pt-4 w-full sm:w-auto">
                 <Link
                   href="/what-we-do"
-                  className="inline-flex items-center gap-2.5 px-8 py-4 bg-[#5227FF] hover:bg-[#4318FF] text-white text-xs font-bold tracking-wider uppercase transition-all shadow-md hover:shadow-lg rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5227FF]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 bg-[#5227FF] hover:bg-[#4318FF] text-white text-xs font-bold tracking-wider uppercase transition-all shadow-md hover:shadow-lg rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5227FF]"
                 >
                   <span>Explore Our Capabilities</span>
                   <ArrowUpRight className="w-4 h-4 text-white" />
                 </Link>
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2.5 px-8 py-4 bg-white/90 hover:bg-white text-[#17191B] border border-[#D1D5DB] text-xs font-bold tracking-wider uppercase transition-all shadow-xs rounded-full hover:border-[#17191B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#17191B]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 bg-white/90 hover:bg-white text-[#17191B] border border-[#D1D5DB] text-xs font-bold tracking-wider uppercase transition-all shadow-xs rounded-full hover:border-[#17191B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#17191B]"
                 >
                   <span>Talk to Our Team</span>
                 </Link>
@@ -252,34 +252,36 @@ export default function HomePage() {
                 </p>
               </div>
 
-              <div className="pt-2 flex items-center gap-4">
+              <div className="pt-2 flex flex-col sm:flex-row items-center gap-3 sm:gap-4 w-full sm:w-auto">
                 <Link
                   href="/what-we-do"
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 bg-[#EF476F] hover:bg-[#E3355F] text-white text-xs font-bold tracking-wider uppercase transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-[#EF476F] hover:bg-[#E3355F] text-white text-xs font-bold tracking-wider uppercase transition-colors"
                 >
                   <span>Explore Architecture Blueprints</span>
                   <ArrowUpRight className="w-4 h-4 text-white" />
                 </Link>
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 bg-white/10 hover:bg-white/20 text-white border border-white/25 text-xs font-bold tracking-wider uppercase transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-white/10 hover:bg-white/20 text-white border border-white/25 text-xs font-bold tracking-wider uppercase transition-colors"
                 >
                   <span>Discuss Your System</span>
                 </Link>
               </div>
             </div>
 
-            <div className="lg:col-span-6 flex justify-center items-center py-6 min-h-[460px]">
-              <CardSwap
-                width={420}
-                height={300}
-                cardDistance={50}
-                verticalDistance={60}
-                depth={80}
-                delay={4200}
-                autoplay={true}
-                theme="dark"
-              />
+            <div className="lg:col-span-6 flex justify-center items-center py-4 sm:py-6 w-full overflow-hidden min-h-[360px] sm:min-h-[460px]">
+              <div className="w-full max-w-[460px] flex items-center justify-center">
+                <CardSwap
+                  width={400}
+                  height={290}
+                  cardDistance={45}
+                  verticalDistance={55}
+                  depth={75}
+                  delay={4200}
+                  autoplay={true}
+                  theme="dark"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -358,13 +360,13 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
             {CORE_PRINCIPLES.map((principle, index) => {
               const Icon = principleIcons[index] || ShieldCheck
               return (
                 <div
                   key={principle.title}
-                  className="bg-white border border-[#E2E6EB] p-8 space-y-4 transition-all duration-200 hover:shadow-xs"
+                  className="bg-white border border-[#E2E6EB] p-6 sm:p-8 space-y-4 transition-all duration-200 hover:shadow-xs"
                 >
                   <div className="w-10 h-10 bg-[#F5F7FA] border border-[#E2E6EB] flex items-center justify-center text-[#0B1F44]">
                     <Icon className="w-5 h-5 text-[#0B1F44]" />
@@ -406,7 +408,7 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
             {INSIGHTS.map((insight) => (
               <InsightCard key={insight.id} insight={insight} />
             ))}

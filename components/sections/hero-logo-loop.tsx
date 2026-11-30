@@ -133,7 +133,7 @@ export function HeroLogoLoop() {
           ariaLabel="Technology ecosystem powering Wolvexis Technologies"
           className="text-[#5A626A]"
           renderItem={(item) => (
-            <div className="flex items-center justify-center px-10 py-7 min-w-[210px] h-[92px] border-r border-dashed border-[#D1D5DB] transition-all duration-200 group hover:bg-[#FAF9F6] cursor-default">
+            <div className="flex items-center justify-center px-6 sm:px-10 py-5 sm:py-7 min-w-[170px] sm:min-w-[210px] h-[76px] sm:h-[92px] border-r border-dashed border-[#D1D5DB] transition-all duration-200 group hover:bg-[#FAF9F6] cursor-default">
               <div className="text-[#4B5563] group-hover:text-[#17191B] opacity-75 group-hover:opacity-100 group-hover:scale-105 transition-all duration-200">
                 {'node' in item ? item.node : <span>{item.title}</span>}
               </div>

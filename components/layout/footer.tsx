@@ -10,7 +10,7 @@ export function Footer() {
 
       <div className="site-container pt-16 pb-12 lg:pt-20 lg:pb-16">
         {/* Multi-Column Grid matching Dovetail clean hierarchy */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 lg:gap-10 xl:gap-12">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8 lg:gap-6 xl:gap-8">
           {/* Column 1: PLATFORM & CAPABILITIES */}
           <div className="space-y-4">
             <span className="text-[11px] font-mono tracking-widest uppercase text-[#717886] font-semibold block">
@@ -262,12 +262,12 @@ export function Footer() {
         </div>
 
         {/* Bottom Minimalist Bar matching Dovetail — STRICTLY NO SOCIAL LINKS */}
-        <div className="mt-8 pt-6 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] font-mono text-[#636B7C]">
+        <div className="mt-8 pt-6 border-t border-white/5 flex flex-col lg:flex-row items-center justify-between gap-4 text-[11px] font-mono text-[#636B7C] text-center lg:text-left">
           <p>
             &copy; {currentYear} WOLVEXIS TECHNOLOGIES. ALL RIGHTS RESERVED.
           </p>
 
-          <div className="flex flex-wrap items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-6">
             <Link href="/cookie-policy" className="hover:text-white transition-colors">
               COOKIE PREFERENCES
             </Link>

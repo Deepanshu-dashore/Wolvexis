@@ -66,22 +66,22 @@ export function AccordionGallery({ items, className = "" }: AccordionGalleryProp
 
               {/* Active State: Clean Project Info Directly on Scrim (No Nested Containers) */}
               <div
-                className={`absolute inset-x-0 bottom-0 p-6 sm:p-8 lg:p-10 z-20 text-white transition-all duration-400 ${
+                className={`absolute inset-x-0 bottom-0 p-5 md:p-6 lg:p-10 z-20 text-white transition-all duration-400 ${
                   isActive
                     ? "opacity-100 visible translate-y-0"
                     : "opacity-0 invisible pointer-events-none translate-y-3"
                 }`}
               >
-                <div className="space-y-2 max-w-xl">
-                  <p className="text-[11px] font-mono uppercase tracking-wider text-[#D4AF6A] font-semibold">
+                <div className="space-y-1.5 sm:space-y-2 max-w-xl">
+                  <p className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-[#D4AF6A] font-semibold line-clamp-1">
                     {item.category} • {item.clientContext}
                   </p>
 
-                  <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-heading text-white tracking-tight">
+                  <h3 className="text-xl sm:text-2xl lg:text-4xl font-bold font-heading text-white tracking-tight leading-snug">
                     {item.title}
                   </h3>
 
-                  <div className="pt-2">
+                  <div className="pt-1.5 sm:pt-2">
                     <Link
                       href={item.href}
                       className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider font-bold text-white hover:text-[#FF9FFC] transition-colors"
@@ -109,8 +109,8 @@ export function AccordionGallery({ items, className = "" }: AccordionGalleryProp
               onClick={() => setActiveIndex(index)}
               className={`relative rounded-2xl overflow-hidden cursor-pointer transition-all duration-400 ease-out border ${
                 isActive
-                  ? "h-[320px] shadow-lg border-[#5227FF]/40"
-                  : "h-[70px] shadow-xs border-[#E2E8F0]"
+                  ? "h-[290px] sm:h-[320px] shadow-lg border-[#5227FF]/40"
+                  : "h-[64px] sm:h-[70px] shadow-xs border-[#E2E8F0]"
               }`}
             >
               {/* Background Image */}

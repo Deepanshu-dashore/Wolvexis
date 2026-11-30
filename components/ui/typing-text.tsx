@@ -76,16 +76,16 @@ export function TypewriterText({
   }, [words])
 
   return (
-    <span className={`relative inline-flex items-center align-baseline ${className}`}>
+    <span className={`relative inline-flex items-center align-baseline max-w-full ${className}`}>
       {/* Invisible anchor locks the bounding width and height — guarantees zero layout shift */}
-      <span className="invisible select-none opacity-0 pointer-events-none whitespace-pre" aria-hidden="true">
+      <span className="invisible select-none opacity-0 pointer-events-none whitespace-normal sm:whitespace-pre break-words" aria-hidden="true">
         {longestWord}&nbsp;
       </span>
       {/* Live typing text */}
-      <span className="absolute inset-0 flex items-center justify-start whitespace-pre">
-        <span>{displayedText}</span>
+      <span className="absolute inset-0 flex items-center justify-start whitespace-normal sm:whitespace-pre break-words">
+        <span className="break-words">{displayedText}</span>
         <span
-          className="inline-block w-[2.5px] sm:w-[3px] h-[0.85em] ml-0.5 align-middle rounded-full animate-pulse"
+          className="inline-block w-[2.5px] sm:w-[3px] h-[0.85em] ml-0.5 align-middle rounded-full animate-pulse shrink-0"
           style={{ backgroundColor: cursorColor }}
           aria-hidden="true"
         />
