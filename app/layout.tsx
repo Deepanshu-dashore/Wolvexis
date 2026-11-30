@@ -93,9 +93,18 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/Comapny logo/02_primary_horizontal_light_background.png",
+        url: "https://wolvexistechnologies.cloud/og-image.png",
+        secureUrl: "https://wolvexistechnologies.cloud/og-image.png",
         width: 1200,
-        height: 371,
+        height: 630,
+        type: "image/png",
+        alt: "Wolvexis Technologies — Engineering Tomorrow. Together.",
+      },
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        type: "image/png",
         alt: "Wolvexis Technologies — Engineering Tomorrow. Together.",
       },
     ],
@@ -105,12 +114,20 @@ export const metadata: Metadata = {
     title: "Wolvexis Technologies — Engineering Tomorrow. Together.",
     description:
       "Independent software engineering company delivering enterprise point-of-sale systems, scalable cloud platforms, and practical engineering mentorship.",
-    images: ["/Comapny logo/02_primary_horizontal_light_background.png"],
+    site: "@WolvexisTech",
+    creator: "@WolvexisTech",
+    images: ["https://wolvexistechnologies.cloud/og-image.png"],
   },
   icons: {
-    icon: "/Comapny logo/10_symbol_transparent.png",
-    shortcut: "/Comapny logo/10_symbol_transparent.png",
-    apple: "/Comapny logo/10_symbol_transparent.png",
+    icon: "/company-logo.png",
+    shortcut: "/company-logo.png",
+    apple: "/company-logo.png",
+  },
+  other: {
+    "whatsapp:title": "Wolvexis Technologies — Engineering Tomorrow. Together.",
+    "whatsapp:description":
+      "Independent software engineering company delivering enterprise point-of-sale systems, scalable cloud architectures, and practical engineering mentorship.",
+    "whatsapp:image": "https://wolvexistechnologies.cloud/og-image.png",
   },
   category: "technology",
 }

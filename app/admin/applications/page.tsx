@@ -657,15 +657,21 @@ export default function AdminApplicationsPage() {
                             <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
                               Attach Joining Letter &amp; Agreement (PDF / DOC)
                             </label>
-                            {joiningLetterUrl && (
-                              <span className="text-[10px] text-emerald-600 font-bold uppercase">Attached</span>
-                            )}
+                            <a
+                              href={`/api/admin/offer-letter?name=${encodeURIComponent(onboardingCandidate.name)}&role=${encodeURIComponent(onboardingCandidate.roleTitle)}&referenceId=${encodeURIComponent(internshipId)}&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}&duration=${encodeURIComponent(startDate + " to " + endDate)}&workMode=${encodeURIComponent(workMode)}&deadline=${encodeURIComponent(submissionDeadline)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-[11px] text-[#2563EB] hover:underline font-semibold"
+                            >
+                              <span>Preview Dynamic Letter</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
                           </div>
 
                           <div className="flex items-center gap-2">
                             <input
                               type="url"
-                              placeholder="Direct URL or upload file via button ->"
+                              placeholder="Direct URL or upload file (leave blank to use auto-generated PDF) ->"
                               value={joiningLetterUrl}
                               onChange={(e) => setJoiningLetterUrl(e.target.value)}
                               className="flex-1 px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] font-mono focus:outline-none focus:ring-2 focus:ring-[#2563EB]"

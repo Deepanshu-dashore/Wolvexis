@@ -9,6 +9,30 @@ export const metadata: Metadata = {
   title: "Careers & Internships — Wolvexis Technologies",
   description:
     "Explore engineering opportunities, student internships (UI/UX, Frontend, Next.js, MERN, Full-Stack), and project-based professional development at Wolvexis Technologies.",
+  openGraph: {
+    title: "Engineering Careers & Internships — Wolvexis Technologies",
+    description:
+      "Join our engineering team in building distributed transaction pipelines, Next.js 16 core platforms, and enterprise cloud solutions. Apply for full-time engineering and practical mentorship internships.",
+    url: "https://wolvexistechnologies.cloud/careers",
+    siteName: "Wolvexis Technologies",
+    locale: "en_US",
+    type: "website",
+    images: [
+      {
+        url: "https://wolvexistechnologies.cloud/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Careers at Wolvexis Technologies",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Careers & Internships — Wolvexis Technologies",
+    description:
+      "Join our engineering team. Explore full-time roles and practical student mentorship internships in Indore, India.",
+    images: ["https://wolvexistechnologies.cloud/og-image.png"],
+  },
 }
 
 export default function CareersPage() {
