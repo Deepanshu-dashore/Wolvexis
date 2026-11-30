@@ -125,6 +125,7 @@ export default function AdminApplicationsPage() {
 
       const json = await res.json()
       if (res.ok && json.success) {
+        // Also update candidate status to "accepted"
         await handleUpdateStatus(onboardingCandidate._id, "accepted")
         setOnboardingSuccessMessage(
           `Onboarding welcome email successfully dispatched to ${onboardingCandidate.email}!`
@@ -219,6 +220,7 @@ export default function AdminApplicationsPage() {
             Candidate &amp; Intern Applications
           </h1>
           <p className="text-xs text-[#64748B]">
+            Review code repositories, update application milestones, and send onboarding emails.
             Review code repositories, update milestones, and dispatch onboarding or completion certificates.
           </p>
         </div>
@@ -241,11 +243,10 @@ export default function AdminApplicationsPage() {
               <button
                 key={t}
                 onClick={() => setTypeFilter(t)}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold capitalize transition-colors ${
-                  typeFilter === t
+                className={`px-3 py-1 rounded-lg text-xs font-semibold capitalize transition-colors ${typeFilter === t
                     ? "bg-white text-[#0F172A] shadow-xs"
                     : "text-[#64748B] hover:text-[#0F172A]"
-                }`}
+                  }`}
               >
                 {t === "all" ? "All Tracks" : t + "s"}
               </button>
@@ -294,11 +295,10 @@ export default function AdminApplicationsPage() {
                   {app.referenceId}
                 </span>
                 <span
-                  className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded ${
-                    app.type === "internship"
+                  className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded ${app.type === "internship"
                       ? "bg-amber-50 text-amber-800 border border-amber-200"
                       : "bg-purple-50 text-purple-800 border border-purple-200"
-                  }`}
+                    }`}
                 >
                   {app.type.toUpperCase()}
                 </span>
@@ -378,17 +378,16 @@ export default function AdminApplicationsPage() {
                 <select
                   value={app.status}
                   onChange={(e) => handleUpdateStatus(app._id, e.target.value)}
-                  className={`text-xs font-mono font-bold uppercase px-3 py-1.5 rounded-xl border cursor-pointer focus:outline-none ${
-                    app.status === "accepted"
+                  className={`text-xs font-mono font-bold uppercase px-3 py-1.5 rounded-xl border cursor-pointer focus:outline-none ${app.status === "accepted"
                       ? "bg-emerald-50 text-emerald-800 border-emerald-300"
                       : app.status === "under_review"
-                      ? "bg-blue-50 text-blue-800 border-blue-300"
-                      : app.status === "interview"
-                      ? "bg-purple-50 text-purple-800 border-purple-300"
-                      : app.status === "rejected"
-                      ? "bg-slate-100 text-slate-700 border-slate-300"
-                      : "bg-amber-50 text-amber-800 border-amber-300"
-                  }`}
+                        ? "bg-blue-50 text-blue-800 border-blue-300"
+                        : app.status === "interview"
+                          ? "bg-purple-50 text-purple-800 border-purple-300"
+                          : app.status === "rejected"
+                            ? "bg-slate-100 text-slate-700 border-slate-300"
+                            : "bg-amber-50 text-amber-800 border-amber-300"
+                    }`}
                 >
                   <option value="submitted">Submitted</option>
                   <option value="under_review">Under Review</option>
@@ -398,6 +397,15 @@ export default function AdminApplicationsPage() {
                 </select>
               </div>
 
+              {/* Onboarding Email Trigger Button */}
+              <button
+                type="button"
+                onClick={() => setOnboardingCandidate(app)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0B1F44] hover:bg-[#153268] text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer shadow-xs whitespace-nowrap"
+              >
+                <Send className="w-3.5 h-3.5 text-[#D4AF6A]" />
+                <span>Send Onboarding Email</span>
+              </button>
               {/* Action Buttons Row */}
               <div className="flex items-center gap-2">
                 {/* Onboarding Email Trigger Button */}
@@ -515,6 +523,10 @@ export default function AdminApplicationsPage() {
                   />
                 </div>
 
+                <p className="text-[11px] text-[#64748B] leading-relaxed pt-1">
+                  Clicking below will dispatch the official Wolvexis Onboarding Welcome Email template to the candidate, automatically updating their application status to &quot;Accepted&quot;.
+                </p>
+
                 <div className="flex items-center justify-between pt-4 border-t border-[#E2E8F0]">
                   <button
                     type="button"
@@ -623,7 +635,7 @@ export default function AdminApplicationsPage() {
                 </div>
 
                 <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900 leading-relaxed">
-                  Candidate will receive the formal Wolvexis Certificate of Completion with a direct verification link to: <br/>
+                  Candidate will receive the formal Wolvexis Certificate of Completion with a direct verification link to: <br />
                   <span className="font-mono text-emerald-800 font-bold">/verify-certificate?id={certId}</span>
                 </div>
 

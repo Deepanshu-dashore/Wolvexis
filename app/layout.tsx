@@ -8,6 +8,7 @@ import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footer"
 import { IntroOverlay } from "@/components/ui/intro-overlay"
 import { ServiceOfferModal } from "@/components/ui/service-offer-modal"
+import { JsonLd } from "@/components/seo/json-ld"
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -36,35 +37,82 @@ export const metadata: Metadata = {
     default: "Wolvexis Technologies — Engineering Tomorrow. Together.",
   },
   description:
-    "An independent technology company delivering innovative software solutions, scalable systems, and professional development programs.",
+    "Wolvexis Technologies is an independent software engineering company delivering enterprise point-of-sale systems, scalable cloud architectures, custom digital platforms, and disciplined engineering internship programs.",
   keywords: [
     "Wolvexis Technologies",
-    "Enterprise Software",
-    "Digital Engineering",
-    "Cloud Architecture",
-    "Scalable Systems",
-    "Professional Development",
+    "Wolvexis",
+    "Software Engineering Company",
+    "Custom Software Development Indore",
+    "Enterprise Software Solutions",
+    "Point of Sale Systems",
+    "OmniRetail POS",
+    "AeroLib Facility Suite",
+    "AgriDirect Commerce",
+    "HeritageConnect Digital Archive",
+    "Cloud Architecture & DevOps",
+    "Next.js Development Company",
+    "React 19 Development",
+    "Full-Stack TypeScript Engineering",
+    "Software Engineering Internships Indore",
+    "UI UX Designer Internship",
+    "Frontend Developer Internship",
+    "MERN Stack Developer Internship",
+    "Next.js Developer Internship",
   ],
-  authors: [{ name: "Wolvexis Technologies" }],
+  authors: [{ name: "Wolvexis Technologies", url: "https://wolvexistechnologies.com" }],
+  creator: "Wolvexis Technologies",
+  publisher: "Wolvexis Technologies",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+  alternates: {
+    canonical: "https://wolvexistechnologies.com",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    nocache: false,
+    googleBot: {
+      index: true,
+      follow: true,
+      noimageindex: false,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  openGraph: {
+    title: "Wolvexis Technologies — Engineering Tomorrow. Together.",
+    description:
+      "Independent software engineering company delivering enterprise point-of-sale systems, scalable cloud platforms, and practical engineering mentorship.",
+    url: "https://wolvexistechnologies.com",
+    siteName: "Wolvexis Technologies",
+    locale: "en_US",
+    type: "website",
+    images: [
+      {
+        url: "/Comapny logo/02_primary_horizontal_light_background.png",
+        width: 1200,
+        height: 371,
+        alt: "Wolvexis Technologies — Engineering Tomorrow. Together.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Wolvexis Technologies — Engineering Tomorrow. Together.",
+    description:
+      "Independent software engineering company delivering enterprise point-of-sale systems, scalable cloud platforms, and practical engineering mentorship.",
+    images: ["/Comapny logo/02_primary_horizontal_light_background.png"],
+  },
   icons: {
     icon: "/Comapny logo/10_symbol_transparent.png",
     shortcut: "/Comapny logo/10_symbol_transparent.png",
     apple: "/Comapny logo/10_symbol_transparent.png",
   },
-  openGraph: {
-    title: "Wolvexis Technologies — Engineering Tomorrow. Together.",
-    description:
-      "An independent technology company delivering innovative software solutions, scalable systems, and professional development programs.",
-    type: "website",
-    images: [
-      {
-        url: "/Comapny logo/01_primary_horizontal_transparent.png",
-        width: 1200,
-        height: 327,
-        alt: "Wolvexis Technologies",
-      },
-    ],
-  },
+  category: "technology",
 }
 
 export default function RootLayout({
@@ -84,6 +132,7 @@ export default function RootLayout({
       )}
     >
       <body className="min-h-screen bg-white text-[#17191B] font-sans flex flex-col">
+        <JsonLd />
         <ThemeProvider>
           <IntroOverlay />
           <ServiceOfferModal />
