@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { motion, AnimatePresence } from "motion/react"
 import {
   ChevronDown,
   Menu,
@@ -15,10 +16,7 @@ import {
   Code2,
   Workflow,
   Building2,
-  HeartPulse,
   Truck,
-  Zap,
-  ShoppingBag,
   GraduationCap,
   Sparkles,
   ChevronRight,
@@ -160,16 +158,17 @@ export function Header() {
   }
 
   return (
-    <header
-      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
-        isTransparent
-          ? "bg-white/80 backdrop-blur-md border-b border-[#E5E7EB]/80 py-3 sm:py-3.5 shadow-2xs"
-          : "bg-white/95 backdrop-blur-md shadow-xs border-b border-[#E5E7EB] py-3"
-      }`}
-    >
-      <div className="site-container flex items-center justify-between">
-        {/* Brand Logo - Sleek, balanced height matching modern references */}
-        <Logo variant="dark" height={32} />
+    <>
+      <header
+        className={`sticky top-0 z-50 w-full transition-all duration-300 ${
+          isTransparent
+            ? "bg-white/80 backdrop-blur-md border-b border-[#E5E7EB]/80 py-3 sm:py-3.5 shadow-2xs"
+            : "bg-white/95 backdrop-blur-md shadow-xs border-b border-[#E5E7EB] py-3"
+        }`}
+      >
+        <div className="site-container flex items-center justify-between gap-2">
+          {/* Brand Logo - Sleek, balanced height matching modern references */}
+          <Logo variant="dark" height={30} className="shrink-0" />
 
         {/* Desktop Navigation Links with Clean Typography & Subtle Pills */}
         <nav
@@ -413,197 +412,262 @@ export function Header() {
           </Link>
         </div>
 
-        {/* Mobile Menu Toggle Button */}
-        <div className="flex items-center gap-2 lg:hidden">
+        {/* Mobile Sidebar Toggle Bar */}
+        <div className="flex items-center gap-2 shrink-0 lg:hidden">
           <Link
             href="/contact"
-            className="px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider rounded-full bg-[#5227FF] text-white"
+            className="px-3 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold tracking-wide rounded-full bg-[#5227FF] hover:bg-[#4318FF] text-white shadow-2xs transition-colors whitespace-nowrap"
           >
             Consult
           </Link>
           <button
             type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 focus:outline-none transition-colors text-[#17191B] hover:text-[#5227FF] rounded-lg hover:bg-black/5"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="relative w-10 h-10 flex items-center justify-center rounded-xl bg-[#F5F7FA] hover:bg-[#EBEEF3] border border-[#E5E7EB] text-[#17191B] hover:text-[#5227FF] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5227FF] cursor-pointer"
             aria-expanded={mobileMenuOpen}
-            aria-label="Toggle navigation drawer"
+            aria-label={mobileMenuOpen ? "Close navigation sidebar" : "Open navigation sidebar"}
           >
-            <Menu className="w-6 h-6" />
+            <div className="w-5 h-4 flex flex-col justify-between items-center relative">
+              <motion.span
+                animate={mobileMenuOpen ? { rotate: 45, y: 7 } : { rotate: 0, y: 0 }}
+                transition={{ duration: 0.22, ease: "easeInOut" }}
+                className="w-5 h-0.5 bg-current rounded-full block origin-center"
+              />
+              <motion.span
+                animate={mobileMenuOpen ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
+                transition={{ duration: 0.16, ease: "easeInOut" }}
+                className="w-5 h-0.5 bg-current rounded-full block"
+              />
+              <motion.span
+                animate={mobileMenuOpen ? { rotate: -45, y: -7 } : { rotate: 0, y: 0 }}
+                transition={{ duration: 0.22, ease: "easeInOut" }}
+                className="w-5 h-0.5 bg-current rounded-full block origin-center"
+              />
+            </div>
           </button>
         </div>
       </div>
-
-      {/* Mobile Drawer Backdrop Overlay */}
-      <div
-        className={`fixed inset-0 bg-[#06080F]/60 backdrop-blur-xs z-[60] transition-opacity duration-300 lg:hidden ${
-          mobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-        }`}
-        onClick={() => setMobileMenuOpen(false)}
-        aria-hidden="true"
-      />
-
-      {/* Mobile Side Drawer Menu */}
-      <aside
-        className={`fixed top-0 right-0 bottom-0 w-[88vw] max-w-[380px] bg-white z-[70] shadow-2xl flex flex-col justify-between transition-transform duration-300 ease-in-out lg:hidden border-l border-[#E2E6EB] ${
-          mobileMenuOpen ? "translate-x-0" : "translate-x-full"
-        }`}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Mobile Navigation Drawer"
-      >
-        {/* Drawer Header */}
-        <div className="flex items-center justify-between px-6 py-4.5 border-b border-[#F0F2F5] bg-white">
-          <Logo variant="dark" height={28} />
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(false)}
-            className="w-9 h-9 flex items-center justify-center rounded-full bg-[#F5F7FA] hover:bg-[#E2E6EB] text-[#17191B] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5227FF]"
-            aria-label="Close navigation drawer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Drawer Navigation List */}
-        <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4">
-          <div className="flex items-center justify-between px-1">
-            <span className="text-[10.5px] font-mono tracking-widest uppercase text-[#5A626A] font-bold">
-              Menu Navigation
-            </span>
-            <span className="text-[10px] font-mono text-emerald-600 font-semibold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-              ● Active
-            </span>
-          </div>
-
-          <nav className="flex flex-col space-y-1.5" aria-label="Mobile navigation">
-            {NAV_ITEMS.map((item) => {
-              const hasSubmenu = Boolean(item.subItems && item.subItems.length > 0)
-              const isExpanded = Boolean(mobileExpanded[item.label])
-              const isActive = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href))
-
-              if (hasSubmenu) {
-                return (
-                  <div key={item.label} className="border-b border-[#F0F2F5] pb-2 last:border-b-0">
-                    <button
-                      type="button"
-                      onClick={() => toggleMobileSubmenu(item.label)}
-                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[15px] font-semibold transition-all ${
-                        isActive
-                          ? "bg-[#5227FF]/10 text-[#5227FF]"
-                          : "text-[#17191B] hover:bg-[#F5F7FA] hover:text-[#5227FF]"
-                      }`}
-                      aria-expanded={isExpanded}
-                    >
-                      <span>{item.label}</span>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] font-mono font-medium text-[#64748B] bg-[#F1F5F9] px-2 py-0.5 rounded-full">
-                          {item.subItems?.length}
-                        </span>
-                        <ChevronDown
-                          className={`w-4 h-4 transition-transform duration-200 ${
-                            isExpanded ? "rotate-180 text-[#5227FF]" : "text-[#94A3B8]"
-                          }`}
-                        />
-                      </div>
-                    </button>
-
-                    {/* Smooth Dropdown Subtabs Container */}
-                    {isExpanded && (
-                      <div className="mt-1.5 ml-1 mr-1 p-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl space-y-1 animate-in fade-in slide-in-from-top-1 duration-150">
-                        {item.subItems?.map((sub) => {
-                          const SubIcon = sub.icon || Sparkles
-                          const isSubActive = pathname === sub.href
-                          return (
-                            <Link
-                              key={sub.label}
-                              href={sub.href}
-                              onClick={() => setMobileMenuOpen(false)}
-                              className={`flex items-start gap-2.5 p-2 rounded-xl transition-all ${
-                                isSubActive
-                                  ? "bg-white text-[#5227FF] shadow-xs border border-[#5227FF]/20"
-                                  : "hover:bg-white text-[#334155] hover:text-[#5227FF]"
-                              }`}
-                            >
-                              <div className="w-7 h-7 rounded-lg bg-white border border-[#E2E8F0] flex items-center justify-center text-[#5227FF] shrink-0 mt-0.5 shadow-2xs">
-                                <SubIcon className="w-3.5 h-3.5" />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <span className="text-xs font-semibold block truncate leading-tight">
-                                  {sub.label}
-                                </span>
-                                {sub.description && (
-                                  <span className="text-[10.5px] text-[#64748B] block truncate mt-0.5">
-                                    {sub.description}
-                                  </span>
-                                )}
-                              </div>
-                            </Link>
-                          )
-                        })}
-                      </div>
-                    )}
-                  </div>
-                )
-              }
-
-              return (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-[15px] font-semibold border-b border-[#F0F2F5] last:border-b-0 transition-colors ${
-                    isActive
-                      ? "bg-[#5227FF]/10 text-[#5227FF]"
-                      : "text-[#17191B] hover:bg-[#F5F7FA] hover:text-[#5227FF]"
-                  }`}
-                >
-                  <span>{item.label}</span>
-                  <ChevronRight className="w-4 h-4 text-[#94A3B8]" />
-                </Link>
-              )
-            })}
-          </nav>
-
-          {/* Quick Help / Verification Section */}
-          <div className="pt-2">
-            <Link
-              href="/verify-certificate"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 p-3 rounded-2xl bg-[#0B1F44] text-white hover:bg-[#132D5E] transition-colors shadow-xs"
-            >
-              <div className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-[#D4AF6A] shrink-0">
-                <Shield className="w-3.5 h-3.5" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <span className="text-xs font-bold block leading-tight">
-                  Verify Credentials
-                </span>
-                <span className="text-[10px] text-white/70 block truncate">
-                  Digital Certificate Registry &rarr;
-                </span>
-              </div>
-            </Link>
-          </div>
-        </div>
-
-        {/* Drawer Footer Actions */}
-        <div className="p-5 border-t border-[#E2E6EB] bg-[#FAFAFC] space-y-3">
-          <Link
-            href="/contact"
-            onClick={() => setMobileMenuOpen(false)}
-            className="w-full flex items-center justify-center gap-2 py-3.5 bg-[#5227FF] hover:bg-[#4318FF] text-white text-xs font-bold tracking-wider uppercase rounded-full shadow-md transition-all active:scale-[0.98]"
-          >
-            <span>Book Consultation</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </Link>
-
-          <div className="flex items-center justify-between text-[10.5px] font-mono text-[#64748B] pt-1 px-1">
-            <span>WOLVEXIS ENTERPRISE</span>
-            <span className="text-[#5227FF] font-medium">NDAs &bull; ISO ALIGNED</span>
-          </div>
-        </div>
-      </aside>
     </header>
+
+    {/* Mobile Sidebar Drawer rendered outside <header> so fixed positioning covers full 100dvh viewport */}
+    <AnimatePresence>
+      {mobileMenuOpen && (
+        <>
+          {/* Backdrop Overlay */}
+          <motion.div
+            key="mobile-nav-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="fixed inset-0 bg-[#06080F]/60 backdrop-blur-xs z-[90] lg:hidden"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+
+          {/* Animated Side Drawer */}
+          <motion.aside
+            key="mobile-nav-sidebar"
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ type: "spring", stiffness: 360, damping: 36, mass: 0.9 }}
+            className="fixed top-0 right-0 h-[100dvh] w-[86vw] max-w-[360px] bg-white z-[100] shadow-2xl flex flex-col lg:hidden border-l border-[#E2E6EB] overflow-hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile Navigation Sidebar"
+          >
+            {/* Sidebar Header */}
+            <div className="shrink-0 flex items-center justify-between px-5 py-4 border-b border-[#F0F2F5] bg-white">
+              <Logo variant="dark" height={26} />
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-9 h-9 flex items-center justify-center rounded-full bg-[#F5F7FA] hover:bg-[#E2E6EB] text-[#17191B] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5227FF] cursor-pointer"
+                aria-label="Close navigation sidebar"
+              >
+                <X className="w-5 h-5" />
+              </motion.button>
+            </div>
+
+            {/* Sidebar Scrollable Navigation List */}
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-5 py-4 space-y-4">
+              <div className="flex items-center justify-between px-1">
+                <span className="text-[10.5px] font-mono tracking-widest uppercase text-[#5A626A] font-bold">
+                  Menu Navigation
+                </span>
+                <span className="text-[10px] font-mono text-emerald-600 font-semibold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                  ● Active
+                </span>
+              </div>
+
+              <nav className="flex flex-col space-y-1.5" aria-label="Mobile navigation">
+                {NAV_ITEMS.map((item, idx) => {
+                  const hasSubmenu = Boolean(item.subItems && item.subItems.length > 0)
+                  const isExpanded = Boolean(mobileExpanded[item.label])
+                  const isActive = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href))
+
+                  if (hasSubmenu) {
+                    return (
+                      <motion.div
+                        key={item.label}
+                        initial={{ opacity: 0, x: 16 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.04 + idx * 0.035, duration: 0.24, ease: "easeOut" }}
+                        className="border-b border-[#F0F2F5] pb-1.5 last:border-b-0"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => toggleMobileSubmenu(item.label)}
+                          className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[15px] font-semibold transition-colors cursor-pointer ${
+                            isActive
+                              ? "bg-[#5227FF]/10 text-[#5227FF]"
+                              : "text-[#17191B] hover:bg-[#F5F7FA] hover:text-[#5227FF]"
+                          }`}
+                          aria-expanded={isExpanded}
+                        >
+                          <span>{item.label}</span>
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-[10px] font-mono font-medium text-[#64748B] bg-[#F1F5F9] px-2 py-0.5 rounded-full">
+                              {item.subItems?.length}
+                            </span>
+                            <motion.span
+                              animate={{ rotate: isExpanded ? 180 : 0 }}
+                              transition={{ duration: 0.2 }}
+                              className="inline-flex"
+                            >
+                              <ChevronDown
+                                className={`w-4 h-4 ${
+                                  isExpanded ? "text-[#5227FF]" : "text-[#94A3B8]"
+                                }`}
+                              />
+                            </motion.span>
+                          </div>
+                        </button>
+
+                        {/* Smooth Motion Accordion Submenu */}
+                        <AnimatePresence initial={false}>
+                          {isExpanded && (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: "auto", opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                              className="overflow-hidden"
+                            >
+                              <div className="mt-1.5 mx-1 p-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl space-y-1">
+                                {item.subItems?.map((sub) => {
+                                  const SubIcon = sub.icon || Sparkles
+                                  const isSubActive = pathname === sub.href
+                                  return (
+                                    <Link
+                                      key={sub.label}
+                                      href={sub.href}
+                                      onClick={() => setMobileMenuOpen(false)}
+                                      className={`flex items-start gap-2.5 p-2 rounded-xl transition-all ${
+                                        isSubActive
+                                          ? "bg-white text-[#5227FF] shadow-xs border border-[#5227FF]/20"
+                                          : "hover:bg-white text-[#334155] hover:text-[#5227FF]"
+                                      }`}
+                                    >
+                                      <div className="w-7 h-7 rounded-lg bg-white border border-[#E2E8F0] flex items-center justify-center text-[#5227FF] shrink-0 mt-0.5 shadow-2xs">
+                                        <SubIcon className="w-3.5 h-3.5" />
+                                      </div>
+                                      <div className="flex-1 min-w-0">
+                                        <span className="text-xs font-semibold block truncate leading-tight">
+                                          {sub.label}
+                                        </span>
+                                        {sub.description && (
+                                          <span className="text-[10.5px] text-[#64748B] block truncate mt-0.5">
+                                            {sub.description}
+                                          </span>
+                                        )}
+                                      </div>
+                                    </Link>
+                                  )
+                                })}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </motion.div>
+                    )
+                  }
+
+                  return (
+                    <motion.div
+                      key={item.label}
+                      initial={{ opacity: 0, x: 16 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.04 + idx * 0.035, duration: 0.24, ease: "easeOut" }}
+                      className="border-b border-[#F0F2F5] pb-1.5 last:border-b-0"
+                    >
+                      <Link
+                        href={item.href}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-[15px] font-semibold transition-colors ${
+                          isActive
+                            ? "bg-[#5227FF]/10 text-[#5227FF]"
+                            : "text-[#17191B] hover:bg-[#F5F7FA] hover:text-[#5227FF]"
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                        <ChevronRight className="w-4 h-4 text-[#94A3B8]" />
+                      </Link>
+                    </motion.div>
+                  )
+                })}
+              </nav>
+
+              {/* Quick Help / Verification Section */}
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.22, duration: 0.25 }}
+                className="pt-1"
+              >
+                <Link
+                  href="/verify-certificate"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2.5 p-3 rounded-2xl bg-[#0B1F44] text-white hover:bg-[#132D5E] transition-colors shadow-xs"
+                >
+                  <div className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-[#D4AF6A] shrink-0">
+                    <Shield className="w-3.5 h-3.5" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <span className="text-xs font-bold block leading-tight">
+                      Verify Credentials
+                    </span>
+                    <span className="text-[10px] text-white/70 block truncate">
+                      Digital Certificate Registry &rarr;
+                    </span>
+                  </div>
+                </Link>
+              </motion.div>
+            </div>
+
+            {/* Sidebar Footer Actions */}
+            <div className="shrink-0 p-4 sm:p-5 border-t border-[#E2E6EB] bg-[#FAFAFC] space-y-2.5">
+              <Link
+                href="/contact"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full flex items-center justify-center gap-2 py-3 bg-[#5227FF] hover:bg-[#4318FF] text-white text-xs font-bold tracking-wider uppercase rounded-full shadow-md transition-all active:scale-[0.98]"
+              >
+                <span>Book Consultation</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
+
+              <div className="flex items-center justify-between text-[10px] font-mono text-[#64748B] pt-0.5 px-1">
+                <span>WOLVEXIS ENTERPRISE</span>
+                <span className="text-[#5227FF] font-medium">NDAs &bull; ISO ALIGNED</span>
+              </div>
+            </div>
+          </motion.aside>
+        </>
+      )}
+    </AnimatePresence>
+    </>
   )
 }
 export default Header
