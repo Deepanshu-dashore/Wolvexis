@@ -184,55 +184,47 @@ export function TeamMembersSection() {
           {members.map((member) => (
             <article
               key={member.id}
-              className="group relative w-[80vw] max-w-[300px] sm:w-[310px] lg:w-[325px] shrink-0 snap-start bg-white border border-[#E2E6EB] hover:border-[#5227FF]/40 rounded-2xl overflow-hidden transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-[0_20px_42px_-16px_rgba(11,31,68,0.16)] flex flex-col"
+              className="group relative w-[80vw] max-w-[300px] sm:w-[320px] lg:w-[340px] shrink-0 snap-start bg-white border border-[#E2E6EB] rounded-2xl overflow-hidden transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_16px_36px_-16px_rgba(11,31,68,0.12)] flex flex-col"
             >
-              {/* Subtle Animated Top Accent Line on Hover */}
-              <div
-                className="absolute top-0 left-0 right-0 h-[3px] w-0 group-hover:w-full bg-gradient-to-r from-[#5227FF] via-[#2563EB] to-[#D4AF6A] transition-all duration-500 ease-out z-20"
-                aria-hidden="true"
-              />
-
               {/* Light Grey Profile Image Placeholder */}
-              <div className="relative h-52 bg-gradient-to-b from-[#F1F3F5] to-[#E4E7EC] group-hover:from-[#F4F5F8] group-hover:to-[#EAECEF] border-b border-[#E2E6EB] flex items-center justify-center overflow-hidden transition-colors duration-300">
+              <div className="relative h-52 bg-gradient-to-b from-[#F1F3F5] to-[#E4E7EC] border-b border-[#E2E6EB] flex items-center justify-center overflow-hidden">
                 {/* Subtle Grid Texture */}
                 <div
-                  className="absolute inset-0 opacity-35 group-hover:opacity-50 pointer-events-none bg-[radial-gradient(#94A3B8_1px,transparent_1px)] [background-size:16px_16px] transition-opacity duration-300"
+                  className="absolute inset-0 opacity-35 pointer-events-none bg-[radial-gradient(#94A3B8_1px,transparent_1px)] [background-size:16px_16px]"
                   aria-hidden="true"
                 />
 
                 {/* Top Category Tag */}
-                <span className="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-xs border border-[#E2E6EB] text-[10px] font-mono uppercase tracking-wider text-[#475569] font-medium z-10 transition-colors group-hover:border-[#5227FF]/25">
+                <span className="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-xs border border-[#E2E6EB] text-[10px] font-mono uppercase tracking-wider text-[#475569] font-medium z-10">
                   {member.category}
                 </span>
 
                 {/* Subtle Initials Corner Chip */}
-                <span className="absolute top-3.5 right-3.5 w-7 h-7 rounded-lg bg-[#0B1F44]/90 group-hover:bg-[#5227FF] text-white text-[10px] font-heading font-bold flex items-center justify-center transition-colors duration-300 z-10 shadow-2xs">
+                <span className="absolute top-3.5 right-3.5 w-7 h-7 rounded-lg bg-[#0B1F44]/90 text-white text-[10px] font-heading font-bold flex items-center justify-center z-10 shadow-2xs">
                   {member.initials}
                 </span>
 
                 {/* Center Light-Grey Profile Icon Placeholder */}
-                <div className="relative z-10 w-24 h-24 rounded-full bg-[#F8FAFC] border border-[#D5DCE4] group-hover:border-[#5227FF]/40 group-hover:ring-4 group-hover:ring-[#5227FF]/10 group-hover:scale-105 shadow-xs flex items-center justify-center transition-all duration-300">
+                <div className="relative z-10 w-24 h-24 rounded-full bg-[#F8FAFC] border border-[#D5DCE4] shadow-xs flex items-center justify-center transition-transform duration-300 group-hover:scale-[1.03]">
                   <ProfilePlaceholderIcon
                     icon={member.icon}
-                    className="w-11 h-11 text-[#64748B] group-hover:text-[#5227FF] transition-colors duration-300"
+                    className="w-11 h-11 text-[#64748B]"
                   />
                 </div>
               </div>
 
               {/* Profile Details */}
-              <div className="p-6 flex-1 flex flex-col justify-between space-y-4 bg-white">
-                <div className="space-y-2.5">
-                  <h3 className="text-lg sm:text-xl font-heading font-bold text-[#17191B] group-hover:text-[#0B1F44] transition-colors truncate">
+              <div className="p-6 flex-1 flex flex-col justify-between space-y-3.5 bg-white">
+                <div className="flex items-center justify-between gap-2.5">
+                  <h3 className="text-base sm:text-lg font-heading font-bold text-[#17191B] truncate">
                     {member.name}
                   </h3>
 
-                  {/* Highlighted Role Badge */}
-                  <div>
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#5227FF]/[0.08] border border-[#5227FF]/20 text-[#5227FF] group-hover:bg-[#5227FF] group-hover:text-white group-hover:border-[#5227FF] text-[11px] font-semibold uppercase tracking-wider transition-all duration-300 shadow-2xs">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#5227FF] group-hover:bg-[#D4AF6A] transition-colors" />
-                      <span>{member.designation}</span>
-                    </span>
-                  </div>
+                  {/* Inline Highlighted Role Badge (no color change on hover) */}
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#5227FF]/[0.08] border border-[#5227FF]/20 text-[#5227FF] text-[10.5px] font-semibold uppercase tracking-wider shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#5227FF]" />
+                    <span>{member.designation}</span>
+                  </span>
                 </div>
 
                 <p className="text-xs text-[#5A626A] leading-relaxed font-light pt-3 border-t border-[#F1F5F9]">
