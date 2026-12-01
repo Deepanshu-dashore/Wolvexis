@@ -277,7 +277,7 @@ export function renderApplicationReceivedEmail(data: CandidateApplicationEmailPa
 
               <!-- Live Status Link Button -->
               <div style="text-align: center; margin-bottom: 24px;">
-                <a href="https://wolvexistechnologies.cloud/careers/status?id=${data.referenceId}" style="display: inline-block; padding: 11px 26px; background-color: #0B1F44; color: #FFFFFF; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; border-radius: 6px; text-decoration: none;">
+                <a href="https://www.wolvexistechnologies.cloud/careers/status?id=${encodeURIComponent(data.referenceId)}" style="display: inline-block; padding: 11px 26px; background-color: #0B1F44; color: #FFFFFF; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; border-radius: 6px; text-decoration: none;">
                   Track Live Status Online &rarr;
                 </a>
               </div>
@@ -601,7 +601,7 @@ export function renderCertificateCompletionEmail(data: CertificateEmailPayload):
   html: string
 } {
   const dateStr = data.issueDate || new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
-  const verificationLink = data.certificateUrl || `https://wolvexistechnologies.cloud/verify-certificate?id=${data.certificateId}`
+  const verificationLink = data.certificateUrl || `https://www.wolvexistechnologies.cloud/verify-certificate?id=${encodeURIComponent(data.certificateId)}`
   const subject = `Official Certificate of Completion: ${data.trackTitle} [ID: ${data.certificateId}] — Wolvexis Technologies`
 
   const html = `
@@ -772,7 +772,7 @@ export function renderAdminCustomEmail(data: AdminCustomEmailPayload) {
           <tr>
             <td style="background-color: #F8FAFC; padding: 18px 32px; border-top: 1px solid #E2E6EB; font-size: 11px; color: #64748B;">
               Wolvexis Technologies &bull; Independent Software &amp; Digital Engineering Company<br>
-              Indore, India &bull; <a href="https://wolvexistechnologies.com" style="color: #0B1F44; text-decoration: none;">wolvexistechnologies.com</a>
+              Indore, India &bull; <a href="https://www.wolvexistechnologies.cloud" style="color: #0B1F44; text-decoration: none;">www.wolvexistechnologies.cloud</a>
             </td>
           </tr>
         </table>

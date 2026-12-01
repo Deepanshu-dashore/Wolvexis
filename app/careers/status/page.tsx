@@ -37,12 +37,16 @@ function StatusTracker() {
   const [data, setData] = useState<ApplicationStatusData | null>(null)
 
   const fetchStatus = async (refId: string) => {
-    if (!refId.trim()) return
+    const clean = refId.trim()
+    if (!clean) return
     setLoading(true)
     setError("")
 
     try {
-      const res = await fetch(`/api/applications/status?id=${encodeURIComponent(refId.trim())}`)
+      const paramKey = clean.includes("@") ? "email" : "id"
+      const res = await fetch(`/api/applications/status?${paramKey}=${encodeURIComponent(clean)}`, {
+        cache: "no-store",
+      })
       const json = await res.json()
 
       if (!res.ok || !json.success) {
@@ -60,13 +64,20 @@ function StatusTracker() {
 
   useEffect(() => {
     if (initialId) {
+      setQuery(initialId)
       fetchStatus(initialId)
     }
   }, [initialId])
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
-    fetchStatus(query)
+    const clean = query.trim()
+    if (!clean) return
+    if (typeof window !== "undefined") {
+      const nextUrl = `/careers/status?id=${encodeURIComponent(clean)}`
+      window.history.replaceState(null, "", nextUrl)
+    }
+    fetchStatus(clean)
   }
 
   // Stepper calculations

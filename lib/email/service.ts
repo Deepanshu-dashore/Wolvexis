@@ -393,3 +393,21 @@ export async function getResendMailInfo(resendId: string) {
     return { success: false, error: message }
   }
 }
+
+export async function listResendSentEmails(limit = 30) {
+  const apiKey = process.env.RESEND_API_KEY
+  if (!apiKey) {
+    return { success: false, data: [] as any[], error: "RESEND_API_KEY not configured" }
+  }
+
+  try {
+    const { data, error } = await resend.emails.list({ limit })
+    if (error) {
+      return { success: false, data: [] as any[], error: error.message }
+    }
+    return { success: true, data: data?.data || [] }
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Unknown error"
+    return { success: false, data: [] as any[], error: message }
+  }
+}

@@ -19,6 +19,10 @@ export const EMAIL_CONFIG = {
   billing: process.env.RESEND_BILLING_EMAIL || "Wolvexis Billing Team <billing@wolvexistechnologies.cloud>",
   // Privacy and data-related requests
   privacy: process.env.RESEND_PRIVACY_EMAIL || "privacy@wolvexistechnologies.cloud",
+  // Chief Financial Officer & executive finance correspondence
+  cfo: process.env.RESEND_CFO_EMAIL || "Wolvexis CFO Office <cfo@wolvexistechnologies.cloud>",
+  // Human Resources & talent operations
+  hr: process.env.RESEND_HR_EMAIL || "Wolvexis HR Team <hr@wolvexistechnologies.cloud>",
   // Monitored incoming notifications / central inbox
   internalRecipient: process.env.RESEND_NOTIFICATION_EMAIL || "hello@wolvexistechnologies.cloud",
 }

@@ -4,62 +4,80 @@
     "name": "Raj Manotra",
     "designation": "Founder",
     "category": "Founding & Executive",
-    "initials": "RM"
+    "initials": "RM",
+    "icon": "user-lock-corner-bulk-sharp",
+    "description": "Architect of Wolvexis Technologies' long-term vision, engineering standards, and mission to build dependable digital systems."
   },
   {
     "id": "neha-mahotra",
     "name": "Neha Mahotra",
     "designation": "Co-Founder",
     "category": "Founding & Executive",
-    "initials": "NM"
+    "initials": "NM",
+    "icon": "user-lock-corner-duocolor",
+    "description": "Co-directing strategic partnerships, organizational culture, and sustainable growth initiatives across core business verticals."
   },
   {
     "id": "padhuman-patil",
     "name": "Padhuman Patil",
     "designation": "CEO",
-    "category": "Founding & Executive",
-    "initials": "PP"
+    "category": "Executive Leadership",
+    "initials": "PP",
+    "icon": "user-lock-corner-bulk-sharp",
+    "description": "Leading company-wide execution, client delivery governance, and strategic expansion into enterprise software markets."
   },
   {
     "id": "devesh-joshi",
     "name": "Devesh Joshi",
     "designation": "CTO",
-    "category": "Technology & Finance",
-    "initials": "DJ"
+    "category": "Technology & Architecture",
+    "initials": "DJ",
+    "icon": "user-edit-corner-bulk-sharp",
+    "description": "Overseeing technical architecture, distributed infrastructure resilience, security practices, and engineering R&D."
   },
   {
     "id": "rajesh-kukreja",
     "name": "Rajesh Kukreja",
     "designation": "CFO",
-    "category": "Technology & Finance",
-    "initials": "RK"
+    "category": "Finance & Governance",
+    "initials": "RK",
+    "icon": "user-lock-corner-duocolor",
+    "description": "Managing financial strategy, operational sustainability, compliance frameworks, and capital allocation."
   },
   {
     "id": "priyanshi-sharma",
     "name": "Priyanshi Sharma",
     "designation": "Marketing Head",
-    "category": "Growth & Strategy",
-    "initials": "PS"
+    "category": "Growth & Brand",
+    "initials": "PS",
+    "icon": "user-phone-corner-duotone-round",
+    "description": "Driving brand positioning, client outreach strategy, and clear technical storytelling across digital channels."
   },
   {
     "id": "siddharth-ray",
     "name": "Siddharth Ray",
     "designation": "Senior Mentor",
     "category": "Engineering & Mentorship",
-    "initials": "SR"
+    "initials": "SR",
+    "icon": "user-edit-corner-bulk-sharp",
+    "description": "Guiding engineers and internship cohorts through production code reviews, system design, and real-world workflows."
   },
   {
     "id": "abhishek-chauhan",
     "name": "Abhishek Chauhan",
     "designation": "Program Executive",
     "category": "Operations & Programs",
-    "initials": "AC"
+    "initials": "AC",
+    "icon": "user-phone-corner-duotone-round",
+    "description": "Coordinating structured internship tracks, delivery milestones, and seamless communication across project teams."
   },
   {
     "id": "adarsh-raut",
     "name": "Adarsh Raut",
     "designation": "HR",
     "category": "People & Culture",
-    "initials": "AR"
+    "initials": "AR",
+    "icon": "user-phone-corner-duotone-round",
+    "description": "Leading talent acquisition, candidate onboarding, and transparent people-first practices across the organization."
   }
 ]

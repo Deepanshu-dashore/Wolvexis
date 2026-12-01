@@ -212,6 +212,80 @@ export async function getApplications(): Promise<StoredApplication[]> {
   return fallbackStore.applications
 }
 
+function escapeRegExp(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+}
+
+export async function findApplicationByReferenceOrEmail(
+  id?: string,
+  email?: string
+): Promise<{ application: StoredApplication | null; storageMode: "mongodb" | "memory" }> {
+  const cleanId = id?.trim()
+  const cleanEmail = email?.trim().toLowerCase()
+
+  const db = await connectToDatabase()
+  if (db.isConnected) {
+    try {
+      const orConditions: any[] = []
+      if (cleanId) {
+        orConditions.push({
+          referenceId: { $regex: new RegExp(`^${escapeRegExp(cleanId)}$`, "i") },
+        })
+        if (cleanId.match(/^[0-9a-fA-F]{24}$/)) {
+          orConditions.push({ _id: cleanId })
+        }
+      }
+      if (cleanEmail) {
+        orConditions.push({ email: cleanEmail })
+      }
+
+      if (orConditions.length > 0) {
+        const doc: any = await Application.findOne({ $or: orConditions })
+          .sort({ createdAt: -1 })
+          .lean()
+        if (doc) {
+          return {
+            storageMode: "mongodb",
+            application: {
+              _id: String(doc._id),
+              referenceId: doc.referenceId,
+              jobId: doc.jobId,
+              roleTitle: doc.roleTitle,
+              type: doc.type,
+              name: doc.name,
+              email: doc.email,
+              phone: doc.phone,
+              portfolioUrl: doc.portfolioUrl,
+              githubUrl: doc.githubUrl,
+              linkedinUrl: doc.linkedinUrl,
+              resumeUrl: doc.resumeUrl,
+              coverLetter: doc.coverLetter,
+              status: doc.status,
+              internalNotes: doc.internalNotes,
+              mentorAssigned: doc.mentorAssigned,
+              createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : new Date().toISOString(),
+              updatedAt: doc.updatedAt ? new Date(doc.updatedAt).toISOString() : new Date().toISOString(),
+            },
+          }
+        }
+      }
+      return { application: null, storageMode: "mongodb" }
+    } catch (e) {
+      console.error("[DB Repo] Fallback findApplicationByReferenceOrEmail:", e)
+    }
+  }
+
+  const found =
+    fallbackStore.applications.find((a) => {
+      if (cleanId && a.referenceId.toLowerCase() === cleanId.toLowerCase()) return true
+      if (cleanId && a._id === cleanId) return true
+      if (cleanEmail && a.email.toLowerCase() === cleanEmail) return true
+      return false
+    }) || null
+
+  return { application: found, storageMode: "memory" }
+}
+
 export async function createApplication(data: Partial<StoredApplication>): Promise<StoredApplication> {
   const db = await connectToDatabase()
   if (db.isConnected) {

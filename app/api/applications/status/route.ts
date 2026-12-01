@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server"
-import { getApplications } from "@/lib/db/repo"
+import { findApplicationByReferenceOrEmail } from "@/lib/db/repo"
+
+export const dynamic = "force-dynamic"
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
@@ -13,17 +15,17 @@ export async function GET(request: Request) {
     )
   }
 
-  const applications = await getApplications()
-  const application = applications.find((a) => {
-    if (id && a.referenceId.toLowerCase() === id.toLowerCase()) return true
-    if (id && a._id === id) return true
-    if (email && a.email.toLowerCase() === email) return true
-    return false
-  })
+  const { application, storageMode } = await findApplicationByReferenceOrEmail(id, email)
 
   if (!application) {
     return NextResponse.json(
-      { error: "No application found matching this reference ID or email." },
+      {
+        error:
+          storageMode === "memory"
+            ? "No application found matching this reference ID or email (database currently running in temporary memory fallback mode)."
+            : "No application found matching this reference ID or email.",
+        storageMode,
+      },
       { status: 404 }
     )
   }
@@ -31,6 +33,7 @@ export async function GET(request: Request) {
   // Return public-safe view (exclude internal recruiter notes)
   return NextResponse.json({
     success: true,
+    storageMode,
     application: {
       referenceId: application.referenceId,
       roleTitle: application.roleTitle,

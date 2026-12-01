@@ -1,36 +1,32 @@
 "use client"
 
-import React, { useEffect, useRef, useState } from "react"
+import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import {
+  Pencil,
   Mail,
   Send,
+  Star,
   Paperclip,
-  X,
-  CheckCircle2,
   AlertCircle,
-  Loader2,
+  Search,
   RefreshCw,
-  FileText,
-  Info,
+  ChevronLeft,
+  ChevronRight,
   ChevronDown,
   Check,
+  X,
+  Minimize2,
+  Maximize2,
+  Trash2,
+  ArrowLeft,
+  Info,
+  Loader2,
+  CheckCircle2,
+  FileText,
+  Inbox,
+  Reply,
 } from "lucide-react"
-
-const DEFAULT_SENDERS: SenderOption[] = [
-  { key: "from", label: "General", value: "Wolvexis Technologies <hello@wolvexistechnologies.cloud>" },
-  { key: "internships", label: "Internships", value: "Wolvexis Internship Team <internships@wolvexistechnologies.cloud>" },
-  { key: "careers", label: "Careers", value: "Wolvexis Careers Team <careers@wolvexistechnologies.cloud>" },
-  { key: "support", label: "Support", value: "Wolvexis Support Team <support@wolvexistechnologies.cloud>" },
-  { key: "billing", label: "Billing", value: "Wolvexis Billing Team <billing@wolvexistechnologies.cloud>" },
-  { key: "privacy", label: "Privacy Desk", value: "privacy@wolvexistechnologies.cloud" },
-  { key: "noReply", label: "No-Reply", value: "Wolvexis Technologies <noreply@wolvexistechnologies.cloud>" },
-]
-
-function extractEmail(raw: string): string {
-  const match = raw.match(/<([^>]+)>/)
-  return match ? match[1] : raw
-}
 
 interface SenderOption {
   key: string
@@ -56,6 +52,8 @@ interface MailLogItem {
   bodyPreview: string
   attachments: AttachmentMeta[]
   status: "sent" | "failed"
+  lastEvent?: string
+  source?: string
   error?: string
   sentBy?: string
   createdAt: string
@@ -77,10 +75,65 @@ interface ResendLiveInfo {
   created_at?: string
 }
 
+type FolderFilter = "all" | "sent" | "starred" | "attachments" | "failed"
+
+const DEFAULT_SENDERS: SenderOption[] = [
+  { key: "from", label: "General", value: "Wolvexis Technologies <hello@wolvexistechnologies.cloud>" },
+  { key: "hr", label: "HR", value: "Wolvexis HR Team <hr@wolvexistechnologies.cloud>" },
+  { key: "cfo", label: "CFO", value: "Wolvexis CFO Office <cfo@wolvexistechnologies.cloud>" },
+  { key: "internships", label: "Internships", value: "Wolvexis Internship Team <internships@wolvexistechnologies.cloud>" },
+  { key: "careers", label: "Careers", value: "Wolvexis Careers Team <careers@wolvexistechnologies.cloud>" },
+  { key: "support", label: "Support", value: "Wolvexis Support Team <support@wolvexistechnologies.cloud>" },
+  { key: "billing", label: "Billing", value: "Wolvexis Billing Team <billing@wolvexistechnologies.cloud>" },
+  { key: "privacy", label: "Privacy Desk", value: "privacy@wolvexistechnologies.cloud" },
+  { key: "noReply", label: "No-Reply", value: "Wolvexis Technologies <noreply@wolvexistechnologies.cloud>" },
+]
+
+function extractEmail(raw: string): string {
+  const match = raw.match(/<([^>]+)>/)
+  return match ? match[1] : raw
+}
+
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+}
+
+function formatGmailDate(iso: string): string {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return ""
+  const now = new Date()
+  const isToday =
+    date.getDate() === now.getDate() &&
+    date.getMonth() === now.getMonth() &&
+    date.getFullYear() === now.getFullYear()
+
+  if (isToday) {
+    return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+  }
+  return date.toLocaleDateString([], { month: "short", day: "numeric" })
+}
+
+function getFileBadge(filename: string): { label: string; color: string } {
+  const ext = filename.split(".").pop()?.toLowerCase() || ""
+  if (ext === "pdf") return { label: "PDF", color: "bg-[#EA4335] text-white" }
+  if (["doc", "docx", "txt", "rtf"].includes(ext)) return { label: "W", color: "bg-[#1A73E8] text-white" }
+  if (["xls", "xlsx", "csv"].includes(ext)) return { label: "X", color: "bg-[#188038] text-white" }
+  if (["png", "jpg", "jpeg", "webp", "svg"].includes(ext)) return { label: "IMG", color: "bg-[#9334E6] text-white" }
+  if (["zip", "rar", "7z"].includes(ext)) return { label: "ZIP", color: "bg-[#F29900] text-white" }
+  return { label: "FILE", color: "bg-[#5F6368] text-white" }
+}
+
+function getEventBadgeStyle(event?: string, status?: string): string {
+  const ev = (event || status || "sent").toLowerCase()
+  if (ev === "delivered" || ev === "opened" || ev === "clicked") {
+    return "bg-emerald-50 text-emerald-700 border-emerald-200"
+  }
+  if (ev === "bounced" || ev === "failed" || ev === "complained") {
+    return "bg-red-50 text-red-700 border-red-200"
+  }
+  return "bg-blue-50 text-blue-700 border-blue-200"
 }
 
 export default function AdminMailPage() {
@@ -89,35 +142,48 @@ export default function AdminMailPage() {
   const fromDropdownRef = useRef<HTMLDivElement | null>(null)
 
   const [senders, setSenders] = useState<SenderOption[]>(DEFAULT_SENDERS)
-  const [fromOpen, setFromOpen] = useState(false)
-  const [resendConfigured, setResendConfigured] = useState<boolean>(true)
+  const [resendConfigured, setResendConfigured] = useState(true)
   const [stats, setStats] = useState<MailStats>({ total: 0, sent: 0, failed: 0, withAttachments: 0 })
   const [mailLogs, setMailLogs] = useState<MailLogItem[]>([])
   const [loadingLogs, setLoadingLogs] = useState(true)
 
-  // Compose Form State
+  // Gmail Workspace State
+  const [activeFolder, setActiveFolder] = useState<FolderFilter>("all")
+  const [searchQuery, setSearchQuery] = useState("")
+  const [starredIds, setStarredIds] = useState<string[]>([])
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [page, setPage] = useState(1)
+  const pageSize = 20
+
+  // Reader View & Live Status State
+  const [openMail, setOpenMail] = useState<MailLogItem | null>(null)
+  const [liveInfo, setLiveInfo] = useState<ResendLiveInfo | null>(null)
+  const [liveError, setLiveError] = useState<string | null>(null)
+  const [checkingInfo, setCheckingInfo] = useState(false)
+
+  // Floating Gmail Compose Window State
+  const [composeOpen, setComposeOpen] = useState(false)
+  const [composeMinimized, setComposeMinimized] = useState(false)
+  const [composeExpanded, setComposeExpanded] = useState(false)
   const [from, setFrom] = useState("from")
+  const [fromOpen, setFromOpen] = useState(false)
   const [to, setTo] = useState("")
   const [cc, setCc] = useState("")
   const [bcc, setBcc] = useState("")
   const [replyTo, setReplyTo] = useState("")
-  const [showAdvanced, setShowAdvanced] = useState(false)
+  const [showCc, setShowCc] = useState(false)
+  const [showBcc, setShowBcc] = useState(false)
   const [subject, setSubject] = useState("")
   const [message, setMessage] = useState("")
   const [files, setFiles] = useState<File[]>([])
-
   const [sending, setSending] = useState(false)
-  const [sendFeedback, setSendFeedback] = useState<{
+
+  // Bottom-left Gmail Toast Notification
+  const [toast, setToast] = useState<{
     type: "success" | "error"
     text: string
     resendId?: string
   } | null>(null)
-
-  // Live Mail Info Inspection State
-  const [selectedMail, setSelectedMail] = useState<MailLogItem | null>(null)
-  const [liveInfo, setLiveInfo] = useState<ResendLiveInfo | null>(null)
-  const [liveError, setLiveError] = useState<string | null>(null)
-  const [checkingInfo, setCheckingInfo] = useState(false)
 
   const fetchMailLogs = async () => {
     setLoadingLogs(true)
@@ -165,7 +231,107 @@ export default function AdminMailPage() {
     }
   }, [fromOpen])
 
+  useEffect(() => {
+    if (!toast) return
+    const timer = setTimeout(() => setToast(null), 6000)
+    return () => clearTimeout(timer)
+  }, [toast])
+
   const selectedSender = senders.find((s) => s.key === from) || senders[0] || DEFAULT_SENDERS[0]
+
+  const filteredLogs = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    return mailLogs.filter((item) => {
+      if (activeFolder === "sent" && item.status !== "sent") return false
+      if (activeFolder === "failed" && item.status !== "failed") return false
+      if (activeFolder === "starred" && !starredIds.includes(item._id)) return false
+      if (activeFolder === "attachments" && item.attachments.length === 0) return false
+
+      if (!q) return true
+      const haystack = [
+        item.subject,
+        item.bodyPreview,
+        item.from,
+        ...item.to,
+        item.resendId || "",
+      ]
+        .join(" ")
+        .toLowerCase()
+      return haystack.includes(q)
+    })
+  }, [mailLogs, activeFolder, searchQuery, starredIds])
+
+  const totalPages = Math.max(1, Math.ceil(filteredLogs.length / pageSize))
+  const currentPage = Math.min(page, totalPages)
+  const paginatedLogs = filteredLogs.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+
+  const toggleStar = (id: string, e?: React.MouseEvent) => {
+    e?.stopPropagation()
+    setStarredIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
+  }
+
+  const toggleSelect = (id: string, e?: React.MouseEvent) => {
+    e?.stopPropagation()
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
+  }
+
+  const allOnPageSelected =
+    paginatedLogs.length > 0 && paginatedLogs.every((item) => selectedIds.includes(item._id))
+
+  const toggleSelectAll = () => {
+    if (allOnPageSelected) {
+      setSelectedIds((prev) => prev.filter((id) => !paginatedLogs.some((item) => item._id === id)))
+    } else {
+      const pageIds = paginatedLogs.map((item) => item._id)
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...pageIds])))
+    }
+  }
+
+  const handleOpenMail = async (item: MailLogItem) => {
+    setOpenMail(item)
+    setLiveInfo(null)
+    setLiveError(null)
+    setCheckingInfo(true)
+
+    try {
+      const lookupId = item.resendId || item._id
+      const res = await fetch(`/api/admin/mail?id=${encodeURIComponent(lookupId)}`)
+      const data = await res.json()
+      if (res.ok && data.success) {
+        if (data.mail) setOpenMail({ ...item, ...data.mail })
+        if (data.resendInfo) setLiveInfo(data.resendInfo)
+        if (data.resendError) setLiveError(data.resendError)
+      } else {
+        setLiveError(data.error || "Unable to fetch mail delivery details.")
+      }
+    } catch (err: unknown) {
+      setLiveError(err instanceof Error ? err.message : "Lookup failed")
+    } finally {
+      setCheckingInfo(false)
+    }
+  }
+
+  const openComposeNew = (prefill?: { to?: string; subject?: string }) => {
+    if (prefill?.to !== undefined) setTo(prefill.to)
+    if (prefill?.subject !== undefined) setSubject(prefill.subject)
+    setComposeOpen(true)
+    setComposeMinimized(false)
+  }
+
+  const discardDraft = () => {
+    setTo("")
+    setCc("")
+    setBcc("")
+    setReplyTo("")
+    setShowCc(false)
+    setShowBcc(false)
+    setSubject("")
+    setMessage("")
+    setFiles([])
+    setComposeOpen(false)
+    setComposeExpanded(false)
+    setComposeMinimized(false)
+  }
 
   const handleFileAdd = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return
@@ -182,7 +348,6 @@ export default function AdminMailPage() {
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault()
-    setSendFeedback(null)
     setSending(true)
 
     try {
@@ -206,28 +371,22 @@ export default function AdminMailPage() {
       const data = await res.json()
 
       if (res.ok && data.success) {
-        setSendFeedback({
+        setToast({
           type: "success",
-          text: "Email sent successfully.",
+          text: "Message sent",
           resendId: data.resendId,
         })
-        setTo("")
-        setCc("")
-        setBcc("")
-        setReplyTo("")
-        setSubject("")
-        setMessage("")
-        setFiles([])
+        discardDraft()
         await fetchMailLogs()
       } else {
-        setSendFeedback({
+        setToast({
           type: "error",
-          text: data.error || "Failed to send email.",
+          text: data.error || "Failed to send message.",
         })
         await fetchMailLogs()
       }
     } catch (err: unknown) {
-      setSendFeedback({
+      setToast({
         type: "error",
         text: err instanceof Error ? err.message : "Network error while sending mail.",
       })
@@ -236,519 +395,858 @@ export default function AdminMailPage() {
     }
   }
 
-  const inspectMailInfo = async (item: MailLogItem) => {
-    setSelectedMail(item)
-    setLiveInfo(null)
-    setLiveError(null)
-    setCheckingInfo(true)
+  const folderItems: { id: FolderFilter; label: string; icon: any; count: number }[] = [
+    { id: "all", label: "All Mail", icon: Inbox, count: stats.total },
+    { id: "sent", label: "Sent", icon: Send, count: stats.sent },
+    { id: "starred", label: "Starred", icon: Star, count: starredIds.length },
+    { id: "attachments", label: "Attachments", icon: Paperclip, count: stats.withAttachments },
+    { id: "failed", label: "Failed", icon: AlertCircle, count: stats.failed },
+  ]
 
-    try {
-      const lookupId = item.resendId || item._id
-      const res = await fetch(`/api/admin/mail?id=${encodeURIComponent(lookupId)}`)
-      const data = await res.json()
-      if (res.ok && data.success) {
-        if (data.mail) setSelectedMail(data.mail)
-        if (data.resendInfo) setLiveInfo(data.resendInfo)
-        if (data.resendError) setLiveError(data.resendError)
-      } else {
-        setLiveError(data.error || "Unable to fetch mail delivery details.")
-      }
-    } catch (err: unknown) {
-      setLiveError(err instanceof Error ? err.message : "Lookup failed")
-    } finally {
-      setCheckingInfo(false)
-    }
-  }
+  const startIndex = filteredLogs.length === 0 ? 0 : (currentPage - 1) * pageSize + 1
+  const endIndex = Math.min(currentPage * pageSize, filteredLogs.length)
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      {/* Header Bar */}
-      <div className="bg-white p-6 rounded-2xl border border-[#E2E8F0] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#5227FF]/10 text-[#5227FF] flex items-center justify-center shrink-0">
-            <Mail className="w-5 h-5" />
-          </div>
+    <div className="min-h-[calc(100vh-4rem)] bg-[#F6F8FC] text-[#1F1F1F]">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-5 py-4 flex flex-col md:flex-row gap-4">
+        {/* Left Gmail Sidebar */}
+        <aside className="w-full md:w-56 shrink-0 space-y-4">
+          {/* Exact Gmail Compose Button */}
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold font-heading text-[#0F172A]">
-              Compose Mail
-            </h1>
-            <p className="text-xs text-[#64748B]">
-              Send emails with attachments and inspect delivery information via <code className="font-mono text-[#0B1F44]">/api/admin/mail</code>
-            </p>
+            <button
+              type="button"
+              onClick={() => openComposeNew()}
+              className="inline-flex items-center gap-3.5 px-6 py-4 bg-[#C2E7FF] hover:bg-[#b5dffb] hover:shadow-[0_4px_12px_rgba(0,29,53,0.16)] text-[#001D35] rounded-2xl text-sm font-medium transition-all cursor-pointer select-none"
+            >
+              <Pencil className="w-4 h-4 stroke-[2.2]" />
+              <span>Compose</span>
+            </button>
           </div>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-          <span
-            className={`px-3 py-1.5 rounded-lg border font-semibold ${
-              resendConfigured
-                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                : "bg-amber-50 text-amber-700 border-amber-200"
-            }`}
-          >
-            {resendConfigured ? "Resend Active" : "RESEND_API_KEY Missing"}
-          </span>
-          <span className="px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-[#475569]">
-            Sent: <strong className="text-[#0F172A]">{stats.sent}</strong>
-          </span>
-          <span className="px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-[#475569]">
-            Failed: <strong className="text-red-600">{stats.failed}</strong>
-          </span>
-        </div>
-      </div>
-
-      {/* Main Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Simple Compose Form */}
-        <form
-          onSubmit={handleSend}
-          className="lg:col-span-7 bg-white p-6 sm:p-8 rounded-2xl border border-[#E2E8F0] shadow-xs space-y-5"
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5 relative" ref={fromDropdownRef}>
-              <label className="text-xs font-semibold text-[#334155] block">From Mail</label>
-              <button
-                type="button"
-                onClick={() => setFromOpen((prev) => !prev)}
-                className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl text-left transition-colors focus:outline-none focus:ring-2 focus:ring-[#5227FF]/30 focus:border-[#5227FF] cursor-pointer"
-                aria-haspopup="listbox"
-                aria-expanded={fromOpen}
-              >
-                <div className="min-w-0 flex items-center gap-2">
-                  <span className="px-2 py-0.5 text-[10px] font-mono uppercase font-bold rounded bg-[#5227FF]/10 text-[#5227FF] shrink-0">
-                    {selectedSender.label}
-                  </span>
-                  <span className="text-xs font-mono text-[#0F172A] truncate">
-                    {extractEmail(selectedSender.value)}
-                  </span>
-                </div>
-                <ChevronDown
-                  className={`w-4 h-4 text-[#64748B] shrink-0 transition-transform duration-150 ${
-                    fromOpen ? "rotate-180 text-[#5227FF]" : ""
+          {/* Folder Navigation */}
+          <nav className="flex md:flex-col gap-1 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+            {folderItems.map((folder) => {
+              const Icon = folder.icon
+              const active = activeFolder === folder.id
+              return (
+                <button
+                  key={folder.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveFolder(folder.id)
+                    setOpenMail(null)
+                    setPage(1)
+                  }}
+                  className={`flex items-center justify-between gap-3 px-4 py-2 rounded-full md:rounded-r-full md:rounded-l-full text-xs sm:text-[13px] transition-colors whitespace-nowrap cursor-pointer ${
+                    active
+                      ? "bg-[#D3E3FD] text-[#041E49] font-semibold"
+                      : "text-[#444746] hover:bg-[#EAEFF7] font-medium"
                   }`}
-                />
-              </button>
-
-              {fromOpen && (
-                <div
-                  role="listbox"
-                  className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-[#E2E8F0] rounded-xl shadow-xl py-1.5 z-40 max-h-64 overflow-y-auto"
                 >
-                  {senders.map((s) => {
-                    const isSelected = s.key === from
-                    return (
-                      <button
-                        key={s.key}
-                        type="button"
-                        role="option"
-                        aria-selected={isSelected}
-                        onClick={() => {
-                          setFrom(s.key)
-                          setFromOpen(false)
-                        }}
-                        className={`w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${
-                          isSelected
-                            ? "bg-[#5227FF]/8 text-[#5227FF]"
-                            : "hover:bg-[#F8FAFC] text-[#0F172A]"
-                        }`}
-                      >
-                        <div className="min-w-0">
-                          <span className="text-xs font-semibold block leading-tight">
-                            {s.label}
-                          </span>
-                          <span className="text-[11px] font-mono text-[#64748B] block truncate mt-0.5">
-                            {extractEmail(s.value)}
-                          </span>
-                        </div>
-                        {isSelected && <Check className="w-4 h-4 text-[#5227FF] shrink-0" />}
-                      </button>
-                    )
-                  })}
-                </div>
-              )}
-            </div>
+                  <span className="inline-flex items-center gap-3">
+                    <Icon className={`w-4 h-4 ${active ? "text-[#041E49]" : "text-[#5F6368]"}`} />
+                    <span>{folder.label}</span>
+                  </span>
+                  {folder.count > 0 && (
+                    <span className={`text-[11px] font-mono ${active ? "text-[#041E49]" : "text-[#5F6368]"}`}>
+                      {folder.count}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </nav>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#334155] block">
-                To <span className="text-red-500">*</span>
-              </label>
+          {/* Resend Status Box */}
+          <div className="hidden md:block pt-2 px-3">
+            <div className="p-3 rounded-xl bg-white/80 border border-[#E2E8F0] space-y-1.5 text-[11px]">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-[#444746]">API Status</span>
+                <span
+                  className={`inline-flex items-center gap-1 font-mono font-semibold ${
+                    resendConfigured ? "text-emerald-700" : "text-amber-700"
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      resendConfigured ? "bg-emerald-500" : "bg-amber-500"
+                    }`}
+                  />
+                  {resendConfigured ? "Resend Live" : "Key Missing"}
+                </span>
+              </div>
+              <p className="text-[10.5px] font-mono text-[#5F6368] truncate">/api/admin/mail</p>
+            </div>
+          </div>
+        </aside>
+
+        {/* Main Gmail Content Column */}
+        <div className="flex-1 min-w-0 space-y-3">
+          {/* Top Gmail Search Bar */}
+          <div className="flex items-center gap-3">
+            <div className="flex-1 max-w-2xl flex items-center gap-3 px-4 py-2.5 bg-[#EAF1FB] focus-within:bg-white focus-within:shadow-md border border-transparent focus-within:border-[#E2E8F0] rounded-full transition-all">
+              <Search className="w-4 h-4 text-[#444746] shrink-0" />
               <input
                 type="text"
-                required
-                value={to}
-                onChange={(e) => setTo(e.target.value)}
-                placeholder="recipient@example.com (comma separated)"
-                className="w-full px-3.5 py-2.5 text-sm bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#5227FF]/30 focus:border-[#5227FF]"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value)
+                  setPage(1)
+                }}
+                placeholder="Search mail by recipient, subject, or Resend ID"
+                className="w-full bg-transparent text-sm text-[#1F1F1F] placeholder:text-[#5F6368] focus:outline-none"
               />
-            </div>
-          </div>
-
-          {/* Optional CC / BCC / Reply-To Toggle */}
-          <div>
-            <button
-              type="button"
-              onClick={() => setShowAdvanced(!showAdvanced)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5227FF] hover:underline cursor-pointer"
-            >
-              <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform ${showAdvanced ? "rotate-180" : ""}`}
-              />
-              <span>{showAdvanced ? "Hide CC / BCC / Reply-To" : "Add CC, BCC, or Reply-To"}</span>
-            </button>
-
-            {showAdvanced && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3 pt-3 border-t border-[#F1F5F9]">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-[#64748B] block">CC</label>
-                  <input
-                    type="text"
-                    value={cc}
-                    onChange={(e) => setCc(e.target.value)}
-                    placeholder="cc@example.com"
-                    className="w-full px-3 py-2 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg focus:outline-none focus:border-[#5227FF]"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-[#64748B] block">BCC</label>
-                  <input
-                    type="text"
-                    value={bcc}
-                    onChange={(e) => setBcc(e.target.value)}
-                    placeholder="bcc@example.com"
-                    className="w-full px-3 py-2 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg focus:outline-none focus:border-[#5227FF]"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-[#64748B] block">Reply-To</label>
-                  <input
-                    type="email"
-                    value={replyTo}
-                    onChange={(e) => setReplyTo(e.target.value)}
-                    placeholder="reply@wolvexis..."
-                    className="w-full px-3 py-2 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg focus:outline-none focus:border-[#5227FF]"
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Subject */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[#334155] block">
-              Subject <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              placeholder="Enter email subject..."
-              className="w-full px-3.5 py-2.5 text-sm bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#5227FF]/30 focus:border-[#5227FF]"
-            />
-          </div>
-
-          {/* Message Body */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[#334155] block">
-              Message <span className="text-red-500">*</span>
-            </label>
-            <textarea
-              required
-              rows={8}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Write your message here..."
-              className="w-full px-3.5 py-3 text-sm bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#5227FF]/30 focus:border-[#5227FF] resize-y"
-            />
-          </div>
-
-          {/* Attachments */}
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-[#334155]">Attachments</label>
-              <span className="text-[11px] font-mono text-[#64748B]">
-                {files.length > 0
-                  ? `${files.length} file(s) • ${formatBytes(totalAttachmentSize)} / 20 MB`
-                  : "Optional (max 20 MB total)"}
-              </span>
-            </div>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              multiple
-              onChange={handleFileAdd}
-              className="hidden"
-            />
-
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="w-full flex items-center justify-center gap-2 px-4 py-3 border border-dashed border-[#CBD5E1] hover:border-[#5227FF] rounded-xl bg-[#F8FAFC] hover:bg-[#5227FF]/5 text-xs font-semibold text-[#475569] hover:text-[#5227FF] transition-colors cursor-pointer"
-            >
-              <Paperclip className="w-4 h-4" />
-              <span>Attach Files (PDF, Docs, Images, Zip)</span>
-            </button>
-
-            {files.length > 0 && (
-              <div className="flex flex-wrap gap-2 pt-1">
-                {files.map((file, idx) => (
-                  <div
-                    key={`${file.name}-${idx}`}
-                    className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#F1F5F9] border border-[#E2E8F0] rounded-lg text-xs text-[#0F172A]"
-                  >
-                    <FileText className="w-3.5 h-3.5 text-[#5227FF] shrink-0" />
-                    <span className="max-w-[180px] truncate font-medium">{file.name}</span>
-                    <span className="text-[10px] font-mono text-[#64748B]">
-                      ({formatBytes(file.size)})
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => removeFile(idx)}
-                      className="text-[#64748B] hover:text-red-600 cursor-pointer"
-                      aria-label={`Remove ${file.name}`}
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Feedback Alert */}
-          {sendFeedback && (
-            <div
-              className={`p-3.5 rounded-xl border text-xs flex items-start gap-2.5 ${
-                sendFeedback.type === "success"
-                  ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-                  : "bg-red-50 border-red-200 text-red-800"
-              }`}
-            >
-              {sendFeedback.type === "success" ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600" />
-              ) : (
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
-              )}
-              <div className="space-y-0.5">
-                <p className="font-semibold">{sendFeedback.text}</p>
-                {sendFeedback.resendId && (
-                  <p className="font-mono text-[11px] opacity-85">
-                    Resend ID: {sendFeedback.resendId}
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Submit */}
-          <div className="pt-1 flex justify-end">
-            <button
-              type="submit"
-              disabled={sending}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-[#5227FF] hover:bg-[#4318FF] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-sm transition-colors cursor-pointer"
-            >
-              {sending ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Sending...</span>
-                </>
-              ) : (
-                <>
-                  <Send className="w-4 h-4" />
-                  <span>Send Mail</span>
-                </>
-              )}
-            </button>
-          </div>
-        </form>
-
-        {/* Right: Mail Send Information & Logs */}
-        <div className="lg:col-span-5 space-y-6">
-          {/* Selected Mail Inspection Card */}
-          {selectedMail && (
-            <div className="bg-white p-5 rounded-2xl border border-[#5227FF]/30 shadow-xs space-y-3">
-              <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2.5">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#0F172A]">
-                  <Info className="w-4 h-4 text-[#5227FF]" />
-                  <span>Mail Delivery Details</span>
-                </div>
+              {searchQuery && (
                 <button
                   type="button"
-                  onClick={() => setSelectedMail(null)}
-                  className="text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+                  onClick={() => setSearchQuery("")}
+                  className="text-[#5F6368] hover:text-[#1F1F1F] cursor-pointer"
+                  aria-label="Clear search"
                 >
                   <X className="w-4 h-4" />
                 </button>
-              </div>
+              )}
+            </div>
+          </div>
 
-              <div className="space-y-2 text-xs">
-                <div>
-                  <span className="text-[#64748B]">Subject: </span>
-                  <strong className="text-[#0F172A]">{selectedMail.subject}</strong>
-                </div>
-                <div>
-                  <span className="text-[#64748B]">To: </span>
-                  <span className="font-mono text-[#0F172A]">{selectedMail.to.join(", ")}</span>
-                </div>
-                <div>
-                  <span className="text-[#64748B]">From: </span>
-                  <span className="font-mono text-[#475569]">{selectedMail.from}</span>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[#64748B]">Dispatch Status:</span>
-                  <span
-                    className={`px-2 py-0.5 rounded font-mono text-[10.5px] font-bold uppercase ${
-                      selectedMail.status === "sent"
-                        ? "bg-emerald-100 text-emerald-800"
-                        : "bg-red-100 text-red-800"
-                    }`}
+          {/* Mail List / Detail White Container */}
+          <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-2xs overflow-hidden min-h-[560px] flex flex-col">
+            {openMail ? (
+              /* ================= GMAIL MESSAGE READER VIEW ================= */
+              <div className="flex flex-col flex-1">
+                {/* Reader Action Toolbar */}
+                <div className="px-4 py-2.5 border-b border-[#F1F3F4] flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setOpenMail(null)}
+                      className="p-2 rounded-full hover:bg-[#F1F3F4] text-[#444746] transition-colors cursor-pointer"
+                      title="Back to list"
+                    >
+                      <ArrowLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => toggleStar(openMail._id, e)}
+                      className="p-2 rounded-full hover:bg-[#F1F3F4] text-[#444746] transition-colors cursor-pointer"
+                      title="Star message"
+                    >
+                      <Star
+                        className={`w-4 h-4 ${
+                          starredIds.includes(openMail._id)
+                            ? "fill-amber-400 text-amber-400"
+                            : "text-[#5F6368]"
+                        }`}
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenMail(openMail)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-[#F1F3F4] text-xs font-medium text-[#444746] transition-colors cursor-pointer"
+                      title="Refresh live delivery status"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${checkingInfo ? "animate-spin" : ""}`} />
+                      <span>Check Delivery Info</span>
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openComposeNew({
+                        to: openMail.to.join(", "),
+                        subject: openMail.subject.startsWith("Re:")
+                          ? openMail.subject
+                          : `Re: ${openMail.subject}`,
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#DADCE0] hover:bg-[#F8FAFC] text-xs font-medium text-[#3C4043] cursor-pointer"
                   >
-                    {selectedMail.status}
-                  </span>
+                    <Reply className="w-3.5 h-3.5" />
+                    <span>Follow Up</span>
+                  </button>
                 </div>
 
-                {selectedMail.resendId && (
-                  <div>
-                    <span className="text-[#64748B]">Resend ID: </span>
-                    <code className="font-mono text-[11px] bg-[#F8FAFC] px-1.5 py-0.5 rounded border border-[#E2E8F0]">
-                      {selectedMail.resendId}
-                    </code>
+                {/* Reader Content */}
+                <div className="p-5 sm:p-8 space-y-6 flex-1">
+                  {/* Subject & Status Pill */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 pl-0 sm:pl-13">
+                    <h2 className="text-xl sm:text-2xl font-normal text-[#1F1F1F]">
+                      {openMail.subject || "(no subject)"}
+                    </h2>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full border text-[11px] font-mono font-semibold uppercase ${getEventBadgeStyle(
+                        liveInfo?.last_event || openMail.lastEvent,
+                        openMail.status
+                      )}`}
+                    >
+                      {liveInfo?.last_event || openMail.lastEvent || openMail.status}
+                    </span>
                   </div>
-                )}
 
-                {selectedMail.attachments.length > 0 && (
-                  <div>
-                    <span className="text-[#64748B] block mb-1">Attachments:</span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {selectedMail.attachments.map((att, i) => (
-                        <span
-                          key={i}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded text-[11px] font-mono"
-                        >
-                          <Paperclip className="w-3 h-3 text-[#5227FF]" />
-                          {att.filename} ({formatBytes(att.size)})
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {selectedMail.error && (
-                  <div className="p-2.5 bg-red-50 border border-red-200 rounded-lg text-red-700 font-mono text-[11px]">
-                    Error: {selectedMail.error}
-                  </div>
-                )}
-
-                {/* Live Resend API Event */}
-                <div className="pt-2 border-t border-[#F1F5F9]">
-                  {checkingInfo ? (
-                    <div className="flex items-center gap-2 text-[#64748B]">
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#5227FF]" />
-                      <span>Checking live Resend delivery info...</span>
-                    </div>
-                  ) : liveInfo ? (
-                    <div className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
-                      <div className="flex items-center justify-between">
-                        <span className="font-semibold text-[#0F172A]">Live Resend Event</span>
-                        <span className="px-2 py-0.5 rounded bg-[#5227FF]/10 text-[#5227FF] font-mono text-[10.5px] font-bold uppercase">
-                          {liveInfo.last_event || "sent"}
-                        </span>
+                  {/* Sender / Recipient Header */}
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-start gap-3.5">
+                      <div className="w-10 h-10 rounded-full bg-[#0B57D0] text-white flex items-center justify-center font-semibold text-sm shrink-0">
+                        {(openMail.from[0] || "W").toUpperCase()}
                       </div>
-                      {liveInfo.created_at && (
-                        <p className="text-[11px] text-[#64748B] font-mono">
-                          Timestamp: {new Date(liveInfo.created_at).toLocaleString()}
-                        </p>
+                      <div className="space-y-0.5">
+                        <div className="flex flex-wrap items-baseline gap-2">
+                          <span className="text-sm font-semibold text-[#1F1F1F]">
+                            {openMail.from.split("<")[0]?.trim() || "Wolvexis Mail"}
+                          </span>
+                          <span className="text-xs text-[#5F6368] font-mono">
+                            &lt;{extractEmail(openMail.from)}&gt;
+                          </span>
+                        </div>
+                        <div className="text-xs text-[#5F6368]">
+                          to <span className="text-[#1F1F1F]">{openMail.to.join(", ") || "—"}</span>
+                          {openMail.cc && openMail.cc.length > 0 && (
+                            <span> &bull; cc: {openMail.cc.join(", ")}</span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <span className="text-xs text-[#5F6368] shrink-0">
+                      {new Date(openMail.createdAt).toLocaleString()}
+                    </span>
+                  </div>
+
+                  {/* Body Content */}
+                  <div className="pl-0 sm:pl-13 text-sm text-[#1F1F1F] leading-relaxed whitespace-pre-wrap">
+                    {openMail.bodyPreview}
+                  </div>
+
+                  {/* Attachments */}
+                  {openMail.attachments.length > 0 && (
+                    <div className="pl-0 sm:pl-13 pt-4 border-t border-[#F1F3F4] space-y-2.5">
+                      <p className="text-xs font-medium text-[#5F6368]">
+                        {openMail.attachments.length} Attachment{openMail.attachments.length > 1 ? "s" : ""}
+                      </p>
+                      <div className="flex flex-wrap gap-2.5">
+                        {openMail.attachments.map((att, idx) => {
+                          const badge = getFileBadge(att.filename)
+                          return (
+                            <div
+                              key={idx}
+                              className="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-[#DADCE0] bg-[#F8FAFC] text-xs"
+                            >
+                              <span
+                                className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${badge.color}`}
+                              >
+                                {badge.label}
+                              </span>
+                              <div>
+                                <p className="font-medium text-[#1F1F1F]">{att.filename}</p>
+                                <p className="text-[10.5px] font-mono text-[#5F6368]">
+                                  {formatBytes(att.size)}
+                                </p>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Live Mail Send Info Box */}
+                  <div className="sm:ml-13 p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#1F1F1F]">
+                        <Info className="w-3.5 h-3.5 text-[#0B57D0]" />
+                        <span>API Delivery Info</span>
+                      </span>
+                      {checkingInfo && (
+                        <span className="inline-flex items-center gap-1 text-[#5F6368]">
+                          <Loader2 className="w-3 h-3 animate-spin" /> Checking Resend...
+                        </span>
                       )}
                     </div>
-                  ) : liveError ? (
-                    <p className="text-[11px] text-[#64748B] font-mono">
-                      Resend lookup: {liveError}
-                    </p>
-                  ) : null}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono text-[#444746]">
+                      <div>
+                        <span className="text-[#5F6368]">Resend ID: </span>
+                        {openMail.resendId || "N/A"}
+                      </div>
+                      <div>
+                        <span className="text-[#5F6368]">Event: </span>
+                        <strong className="uppercase">
+                          {liveInfo?.last_event || openMail.lastEvent || openMail.status}
+                        </strong>
+                      </div>
+                      {openMail.sentBy && (
+                        <div>
+                          <span className="text-[#5F6368]">Sent By: </span>
+                          {openMail.sentBy}
+                        </div>
+                      )}
+                      {liveInfo?.created_at && (
+                        <div>
+                          <span className="text-[#5F6368]">Resend Timestamp: </span>
+                          {new Date(liveInfo.created_at).toLocaleString()}
+                        </div>
+                      )}
+                    </div>
+
+                    {openMail.error && (
+                      <div className="p-2 rounded bg-red-50 border border-red-200 text-red-700 font-mono text-[11px]">
+                        Dispatch Error: {openMail.error}
+                      </div>
+                    )}
+                    {liveError && !openMail.error && (
+                      <p className="text-[11px] font-mono text-[#5F6368]">Note: {liveError}</p>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
-
-          {/* Sent Mail History List */}
-          <div className="bg-white p-6 rounded-2xl border border-[#E2E8F0] shadow-xs space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-base font-bold font-heading text-[#0F172A]">
-                  Sent Mail Info
-                </h2>
-                <p className="text-xs text-[#64748B]">Recent outgoing emails &amp; status</p>
-              </div>
-              <button
-                type="button"
-                onClick={fetchMailLogs}
-                disabled={loadingLogs}
-                className="p-2 rounded-lg border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#475569] transition-colors cursor-pointer"
-                title="Refresh mail logs"
-              >
-                <RefreshCw className={`w-4 h-4 ${loadingLogs ? "animate-spin" : ""}`} />
-              </button>
-            </div>
-
-            {loadingLogs && mailLogs.length === 0 ? (
-              <div className="py-10 flex items-center justify-center text-xs text-[#64748B] gap-2">
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Loading mail logs...</span>
-              </div>
-            ) : mailLogs.length === 0 ? (
-              <div className="py-10 text-center text-xs text-[#94A3B8]">
-                No composed emails sent yet. Send a mail on the left to see delivery logs here.
-              </div>
             ) : (
-              <div className="divide-y divide-[#F1F5F9] max-h-[540px] overflow-y-auto pr-1">
-                {mailLogs.map((log) => (
-                  <div key={log._id} className="py-3.5 first:pt-0 last:pb-0 space-y-1.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="text-sm font-semibold text-[#0F172A] line-clamp-1">
-                        {log.subject}
+              /* ================= GMAIL MAIL LIST VIEW ================= */
+              <div className="flex flex-col flex-1">
+                {/* Action Toolbar (exact top controls from Image 2) */}
+                <div className="px-4 py-2.5 border-b border-[#F1F3F4] flex items-center justify-between gap-2 text-[#444746]">
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    <button
+                      type="button"
+                      onClick={toggleSelectAll}
+                      className="p-1.5 rounded hover:bg-[#F1F3F4] cursor-pointer flex items-center"
+                      title="Select all"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={allOnPageSelected}
+                        onChange={() => {}}
+                        className="w-4 h-4 rounded border-[#747775] accent-[#0B57D0] cursor-pointer pointer-events-none"
+                      />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={fetchMailLogs}
+                      disabled={loadingLogs}
+                      className="p-2 rounded-full hover:bg-[#F1F3F4] transition-colors cursor-pointer"
+                      title="Refresh"
+                    >
+                      <RefreshCw className={`w-4 h-4 ${loadingLogs ? "animate-spin" : ""}`} />
+                    </button>
+
+                    {selectedIds.length > 0 && (
+                      <span className="text-xs font-medium text-[#0B57D0] bg-[#E8F0FE] px-2.5 py-1 rounded-full">
+                        {selectedIds.length} selected
                       </span>
-                      <span
-                        className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded font-bold shrink-0 ${
-                          log.status === "sent"
-                            ? "bg-emerald-100 text-emerald-800"
-                            : "bg-red-100 text-red-800"
-                        }`}
-                      >
-                        {log.status}
-                      </span>
+                    )}
+                  </div>
+
+                  {/* Pagination Indicator (1–33 of 33 < >) */}
+                  <div className="flex items-center gap-2 text-xs text-[#5F6368]">
+                    <span>
+                      {startIndex}–{endIndex} of {filteredLogs.length}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={currentPage <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      className="p-1.5 rounded-full hover:bg-[#F1F3F4] disabled:opacity-35 cursor-pointer"
+                      aria-label="Previous page"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={currentPage >= totalPages}
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                      className="p-1.5 rounded-full hover:bg-[#F1F3F4] disabled:opacity-35 cursor-pointer"
+                      aria-label="Next page"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Message Rows */}
+                {loadingLogs && mailLogs.length === 0 ? (
+                  <div className="flex-1 flex flex-col items-center justify-center py-20 text-xs text-[#5F6368] gap-2">
+                    <Loader2 className="w-5 h-5 animate-spin text-[#0B57D0]" />
+                    <span>Loading mail activity...</span>
+                  </div>
+                ) : paginatedLogs.length === 0 ? (
+                  <div className="flex-1 flex flex-col items-center justify-center py-20 px-4 text-center space-y-3">
+                    <div className="w-12 h-12 rounded-full bg-[#EAF1FB] text-[#0B57D0] flex items-center justify-center">
+                      <Mail className="w-5 h-5" />
                     </div>
-
-                    <p className="text-xs text-[#475569] font-mono truncate">
-                      To: {log.to.join(", ")}
-                    </p>
-
-                    <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px] text-[#64748B]">
-                      <div className="flex items-center gap-2">
-                        <span>{new Date(log.createdAt).toLocaleString()}</span>
-                        {log.attachments.length > 0 && (
-                          <span className="inline-flex items-center gap-1 text-[#5227FF] font-medium">
-                            <Paperclip className="w-3 h-3" />
-                            {log.attachments.length}
-                          </span>
-                        )}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => inspectMailInfo(log)}
-                        className="text-[#5227FF] hover:underline font-semibold cursor-pointer"
-                      >
-                        Check Info &rarr;
-                      </button>
+                    <div className="space-y-1">
+                      <p className="text-sm font-medium text-[#1F1F1F]">No emails in this view</p>
+                      <p className="text-xs text-[#5F6368]">
+                        Click the Compose button to send a new email with optional attachments.
+                      </p>
                     </div>
                   </div>
-                ))}
+                ) : (
+                  <div className="divide-y divide-[#F1F3F4]">
+                    {paginatedLogs.map((item) => {
+                      const isChecked = selectedIds.includes(item._id)
+                      const isStarred = starredIds.includes(item._id)
+                      const recipientText = item.to.length > 0 ? item.to.join(", ") : item.from
+                      const visibleAttachments = item.attachments.slice(0, 3)
+                      const extraAttachments = item.attachments.length - visibleAttachments.length
+
+                      return (
+                        <div
+                          key={item._id}
+                          onClick={() => handleOpenMail(item)}
+                          className={`group px-3 sm:px-4 py-2.5 flex items-start gap-2.5 sm:gap-3.5 transition-shadow cursor-pointer relative ${
+                            isChecked
+                              ? "bg-[#C2DBFF]/45"
+                              : "bg-white hover:bg-[#F5F8FD] hover:shadow-[inset_1px_0_0_#dadce0,inset_-1px_0_0_#dadce0,0_1px_2px_0_rgba(60,64,67,.18)] hover:z-10"
+                          }`}
+                        >
+                          {/* Checkbox & Star */}
+                          <div className="flex items-center gap-2 pt-0.5 shrink-0">
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onClick={(e) => toggleSelect(item._id, e)}
+                              onChange={() => {}}
+                              className="w-4 h-4 rounded border-[#747775] accent-[#0B57D0] cursor-pointer"
+                            />
+                            <button
+                              type="button"
+                              onClick={(e) => toggleStar(item._id, e)}
+                              className="p-0.5 text-[#9AA0A6] hover:text-amber-500 cursor-pointer"
+                              aria-label="Toggle star"
+                            >
+                              <Star
+                                className={`w-4 h-4 ${
+                                  isStarred ? "fill-amber-400 text-amber-400" : ""
+                                }`}
+                              />
+                            </button>
+                          </div>
+
+                          {/* Recipient / Sender Column */}
+                          <div className="w-28 sm:w-48 shrink-0 pt-0.5">
+                            <span className="text-[13px] font-medium text-[#1F1F1F] block truncate">
+                              To: {recipientText}
+                            </span>
+                          </div>
+
+                          {/* Subject + Snippet + Attachment Pills */}
+                          <div className="flex-1 min-w-0 space-y-1.5 pt-0.5">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <p className="text-[13px] truncate">
+                                <span className="font-semibold text-[#1F1F1F]">
+                                  {item.subject || "(no subject)"}
+                                </span>
+                                {item.bodyPreview && (
+                                  <span className="text-[#5F6368] font-normal">
+                                    {" "}
+                                    - {item.bodyPreview}
+                                  </span>
+                                )}
+                              </p>
+                            </div>
+
+                            {item.attachments.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {visibleAttachments.map((att, i) => {
+                                  const badge = getFileBadge(att.filename)
+                                  return (
+                                    <span
+                                      key={i}
+                                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#DADCE0] bg-white text-[11px] text-[#3C4043] max-w-[165px]"
+                                    >
+                                      <span
+                                        className={`px-1 py-0.2 rounded-[3px] text-[8.5px] font-bold leading-tight shrink-0 ${badge.color}`}
+                                      >
+                                        {badge.label}
+                                      </span>
+                                      <span className="truncate">{att.filename}</span>
+                                    </span>
+                                  )
+                                })}
+                                {extraAttachments > 0 && (
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-[#DADCE0] bg-white text-[11px] font-medium text-[#5F6368]">
+                                    +{extraAttachments}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Right Side: Status + Date (or Hover Actions) */}
+                          <div className="shrink-0 flex items-center gap-2 pt-0.5">
+                            <span
+                              className={`hidden sm:inline-block px-2 py-0.5 rounded-full border text-[10px] font-mono uppercase font-semibold ${getEventBadgeStyle(
+                                item.lastEvent,
+                                item.status
+                              )}`}
+                            >
+                              {item.lastEvent || item.status}
+                            </span>
+
+                            <div className="hidden group-hover:flex items-center gap-1 text-[#444746]">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  handleOpenMail(item)
+                                }}
+                                className="p-1.5 rounded-full hover:bg-[#E2E8F0]/70 cursor-pointer"
+                                title="Inspect mail send info"
+                              >
+                                <Info className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  openComposeNew({
+                                    to: item.to.join(", "),
+                                    subject: `Re: ${item.subject}`,
+                                  })
+                                }}
+                                className="p-1.5 rounded-full hover:bg-[#E2E8F0]/70 cursor-pointer"
+                                title="Send follow-up"
+                              >
+                                <Reply className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+
+                            <span className="group-hover:hidden text-xs font-medium text-[#5F6368] whitespace-nowrap">
+                              {formatGmailDate(item.createdAt)}
+                            </span>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
               </div>
             )}
           </div>
         </div>
       </div>
+
+      {/* ================= FLOATING GMAIL COMPOSE POPUP ================= */}
+      {composeOpen && (
+        <div
+          className={`fixed z-50 bg-white border border-[#CBD5E1] shadow-[0_8px_32px_rgba(0,0,0,0.22)] flex flex-col transition-all duration-150 ${
+            composeExpanded
+              ? "inset-4 sm:inset-10 rounded-2xl"
+              : "bottom-0 right-2 sm:right-8 w-[calc(100vw-1rem)] sm:w-[540px] rounded-t-2xl"
+          }`}
+        >
+          {/* Compose Window Title Bar */}
+          <div
+            onClick={() => composeMinimized && setComposeMinimized(false)}
+            className="flex items-center justify-between px-4 py-2.5 bg-[#F2F6FC] rounded-t-2xl border-b border-[#E2E8F0] cursor-pointer select-none"
+          >
+            <span className="text-xs font-semibold text-[#041E49]">
+              New Message {subject ? `— ${subject}` : ""}
+            </span>
+
+            <div className="flex items-center gap-1 text-[#444746]">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setComposeMinimized(!composeMinimized)
+                  if (composeExpanded) setComposeExpanded(false)
+                }}
+                className="p-1 rounded hover:bg-[#E1E7F0] cursor-pointer"
+                title={composeMinimized ? "Restore" : "Minimize"}
+              >
+                <Minimize2 className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setComposeExpanded(!composeExpanded)
+                  setComposeMinimized(false)
+                }}
+                className="p-1 rounded hover:bg-[#E1E7F0] cursor-pointer hidden sm:inline-flex"
+                title={composeExpanded ? "Exit full screen" : "Full screen"}
+              >
+                <Maximize2 className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setComposeOpen(false)
+                }}
+                className="p-1 rounded hover:bg-[#E1E7F0] cursor-pointer"
+                title="Close"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          {!composeMinimized && (
+            <form onSubmit={handleSend} className="flex flex-col flex-1 min-h-0">
+              <div className="px-4 divide-y divide-[#F1F3F4]">
+                {/* From Mail Custom Dropdown Row */}
+                <div className="py-2 flex items-center gap-2 relative" ref={fromDropdownRef}>
+                  <span className="text-xs text-[#5F6368] w-12 shrink-0">From</span>
+                  <button
+                    type="button"
+                    onClick={() => setFromOpen((prev) => !prev)}
+                    className="flex-1 flex items-center justify-between gap-2 py-1 px-2 rounded-lg hover:bg-[#F6F8FC] text-left transition-colors cursor-pointer"
+                    aria-haspopup="listbox"
+                    aria-expanded={fromOpen}
+                  >
+                    <div className="min-w-0 flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded bg-[#EAF1FB] text-[#0B57D0] text-[10.5px] font-semibold shrink-0">
+                        {selectedSender.label}
+                      </span>
+                      <span className="text-xs font-mono text-[#1F1F1F] truncate">
+                        {extractEmail(selectedSender.value)}
+                      </span>
+                    </div>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 text-[#5F6368] shrink-0 transition-transform ${
+                        fromOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {fromOpen && (
+                    <div
+                      role="listbox"
+                      className="absolute left-12 right-0 top-full mt-1 bg-white border border-[#E2E8F0] rounded-xl shadow-xl py-1.5 z-50 max-h-60 overflow-y-auto"
+                    >
+                      {senders.map((s) => {
+                        const isSelected = s.key === from
+                        return (
+                          <button
+                            key={s.key}
+                            type="button"
+                            role="option"
+                            aria-selected={isSelected}
+                            onClick={() => {
+                              setFrom(s.key)
+                              setFromOpen(false)
+                            }}
+                            className={`w-full px-3 py-2 flex items-center justify-between gap-2 text-left cursor-pointer ${
+                              isSelected ? "bg-[#EAF1FB] text-[#0B57D0]" : "hover:bg-[#F8FAFC]"
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <span className="text-xs font-semibold block leading-tight">
+                                {s.label}
+                              </span>
+                              <span className="text-[11px] font-mono text-[#5F6368] block truncate">
+                                {extractEmail(s.value)}
+                              </span>
+                            </div>
+                            {isSelected && <Check className="w-3.5 h-3.5 text-[#0B57D0] shrink-0" />}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* To Row + Cc/Bcc Toggles */}
+                <div className="py-2 flex items-center gap-2">
+                  <span className="text-xs text-[#5F6368] w-12 shrink-0">To</span>
+                  <input
+                    type="text"
+                    required
+                    value={to}
+                    onChange={(e) => setTo(e.target.value)}
+                    placeholder="Recipients (comma separated)"
+                    className="flex-1 text-xs text-[#1F1F1F] placeholder:text-[#9AA0A6] focus:outline-none py-1"
+                  />
+                  <div className="flex items-center gap-2 text-[11px] text-[#5F6368] shrink-0">
+                    {!showCc && (
+                      <button
+                        type="button"
+                        onClick={() => setShowCc(true)}
+                        className="hover:text-[#1F1F1F] hover:underline cursor-pointer"
+                      >
+                        Cc
+                      </button>
+                    )}
+                    {!showBcc && (
+                      <button
+                        type="button"
+                        onClick={() => setShowBcc(true)}
+                        className="hover:text-[#1F1F1F] hover:underline cursor-pointer"
+                      >
+                        Bcc
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {showCc && (
+                  <div className="py-2 flex items-center gap-2">
+                    <span className="text-xs text-[#5F6368] w-12 shrink-0">Cc</span>
+                    <input
+                      type="text"
+                      value={cc}
+                      onChange={(e) => setCc(e.target.value)}
+                      placeholder="cc@example.com"
+                      className="flex-1 text-xs text-[#1F1F1F] focus:outline-none py-1"
+                    />
+                  </div>
+                )}
+
+                {showBcc && (
+                  <div className="py-2 flex items-center gap-2">
+                    <span className="text-xs text-[#5F6368] w-12 shrink-0">Bcc</span>
+                    <input
+                      type="text"
+                      value={bcc}
+                      onChange={(e) => setBcc(e.target.value)}
+                      placeholder="bcc@example.com"
+                      className="flex-1 text-xs text-[#1F1F1F] focus:outline-none py-1"
+                    />
+                  </div>
+                )}
+
+                {/* Subject Row */}
+                <div className="py-2 flex items-center gap-2">
+                  <input
+                    type="text"
+                    required
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    placeholder="Subject"
+                    className="w-full text-xs text-[#1F1F1F] placeholder:text-[#9AA0A6] focus:outline-none py-1 font-medium"
+                  />
+                </div>
+              </div>
+
+              {/* Message Textarea */}
+              <div className="px-4 py-3 flex-1 flex flex-col">
+                <textarea
+                  required
+                  rows={composeExpanded ? 14 : 9}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Write your email message..."
+                  className="w-full flex-1 text-xs sm:text-[13px] text-[#1F1F1F] placeholder:text-[#9AA0A6] focus:outline-none resize-none leading-relaxed"
+                />
+
+                {/* Inline Attachment Preview Chips */}
+                {files.length > 0 && (
+                  <div className="pt-2 flex flex-wrap gap-1.5 border-t border-[#F1F3F4]">
+                    {files.map((file, idx) => {
+                      const badge = getFileBadge(file.name)
+                      return (
+                        <div
+                          key={`${file.name}-${idx}`}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F5F7FA] border border-[#E2E8F0] text-[11px] text-[#1F1F1F]"
+                        >
+                          <span className={`px-1 rounded text-[8.5px] font-bold ${badge.color}`}>
+                            {badge.label}
+                          </span>
+                          <span className="max-w-[140px] truncate">{file.name}</span>
+                          <span className="text-[10px] font-mono text-[#5F6368]">
+                            ({formatBytes(file.size)})
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => removeFile(idx)}
+                            className="text-[#5F6368] hover:text-red-600 cursor-pointer"
+                            aria-label={`Remove ${file.name}`}
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Gmail Bottom Action Footer */}
+              <div className="px-4 py-3 border-t border-[#F1F3F4] flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    className="inline-flex items-center gap-2 px-6 py-2 bg-[#0B57D0] hover:bg-[#0842A0] disabled:opacity-60 text-white text-xs font-semibold rounded-full shadow-xs transition-colors cursor-pointer"
+                  >
+                    {sending ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Sending...</span>
+                      </>
+                    ) : (
+                      <span>Send</span>
+                    )}
+                  </button>
+
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    multiple
+                    onChange={handleFileAdd}
+                    className="hidden"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="p-2 rounded-full hover:bg-[#F1F3F4] text-[#444746] transition-colors cursor-pointer"
+                    title="Attach files (max 20 MB)"
+                  >
+                    <Paperclip className="w-4 h-4" />
+                  </button>
+
+                  {files.length > 0 && (
+                    <span className="text-[10.5px] font-mono text-[#5F6368]">
+                      {formatBytes(totalAttachmentSize)}
+                    </span>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={discardDraft}
+                  className="p-2 rounded-full hover:bg-[#F1F3F4] text-[#444746] hover:text-red-600 transition-colors cursor-pointer"
+                  title="Discard draft"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      )}
+
+      {/* ================= GMAIL-STYLE BOTTOM-LEFT TOAST ================= */}
+      {toast && (
+        <div
+          className={`fixed bottom-4 left-4 z-50 px-4 py-3 rounded-lg shadow-lg flex items-center gap-3 text-xs font-medium ${
+            toast.type === "success" ? "bg-[#202124] text-white" : "bg-red-700 text-white"
+          }`}
+        >
+          {toast.type === "success" ? (
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          ) : (
+            <AlertCircle className="w-4 h-4 text-red-200 shrink-0" />
+          )}
+          <div>
+            <span>{toast.text}</span>
+            {toast.resendId && (
+              <span className="ml-2 font-mono text-[11px] text-white/75">({toast.resendId})</span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            className="text-white/70 hover:text-white cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
     </div>
   )
 }

@@ -1,6 +1,7 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { Suspense, useEffect, useState } from "react"
+import { useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { ShieldCheck, Search, CheckCircle2, XCircle, AlertTriangle, ArrowLeft, Building2, Calendar, FileCheck, ExternalLink } from "lucide-react"
 
@@ -39,14 +40,16 @@ const SAMPLE_REGISTRY: Record<string, {
   },
 }
 
-export default function VerifyCertificatePage() {
-  const [certId, setCertId] = useState("")
+function VerifyCertificateContent() {
+  const searchParams = useSearchParams()
+  const initialId = searchParams.get("id") || ""
+
+  const [certId, setCertId] = useState(initialId)
   const [queryStatus, setQueryStatus] = useState<"idle" | "found" | "not_found">("idle")
   const [result, setResult] = useState<any>(null)
 
-  const handleVerify = (e: React.FormEvent) => {
-    e.preventDefault()
-    const cleanId = certId.trim().toUpperCase()
+  const runVerify = (rawId: string) => {
+    const cleanId = rawId.trim().toUpperCase()
     if (!cleanId) return
 
     if (SAMPLE_REGISTRY[cleanId]) {
@@ -56,6 +59,23 @@ export default function VerifyCertificatePage() {
       setResult(null)
       setQueryStatus("not_found")
     }
+  }
+
+  useEffect(() => {
+    if (initialId) {
+      setCertId(initialId)
+      runVerify(initialId)
+    }
+  }, [initialId])
+
+  const handleVerify = (e: React.FormEvent) => {
+    e.preventDefault()
+    const clean = certId.trim()
+    if (!clean) return
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", `/verify-certificate?id=${encodeURIComponent(clean)}`)
+    }
+    runVerify(clean)
   }
 
   return (
@@ -204,5 +224,19 @@ export default function VerifyCertificatePage() {
         </div>
       </section>
     </div>
+  )
+}
+
+export default function VerifyCertificatePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#FAF9F6] flex items-center justify-center text-xs font-mono text-[#5A626A]">
+          Loading Verification Portal...
+        </div>
+      }
+    >
+      <VerifyCertificateContent />
+    </Suspense>
   )
 }
