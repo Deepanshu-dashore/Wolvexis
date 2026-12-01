@@ -98,6 +98,8 @@ const JobSchema: Schema = new Schema<IJob>(
   }
 )
 
+JobSchema.index({ status: 1, featured: -1, createdAt: -1 })
+
 export const Job: Model<IJob> =
   mongoose.models.Job || mongoose.model<IJob>("Job", JobSchema)
 

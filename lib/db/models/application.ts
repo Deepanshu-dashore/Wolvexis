@@ -16,6 +16,8 @@ export interface IApplication extends Document {
   status: "submitted" | "under_review" | "interview" | "accepted" | "rejected"
   internalNotes?: string
   mentorAssigned?: string
+  internshipId?: string
+  certificateId?: string
   createdAt: Date
   updatedAt: Date
 }
@@ -92,11 +94,22 @@ const ApplicationSchema: Schema = new Schema<IApplication>(
       type: String,
       trim: true,
     },
+    internshipId: {
+      type: String,
+      trim: true,
+    },
+    certificateId: {
+      type: String,
+      trim: true,
+    },
   },
   {
     timestamps: true,
   }
 )
+
+ApplicationSchema.index({ email: 1, createdAt: -1 })
+ApplicationSchema.index({ status: 1 })
 
 export const Application: Model<IApplication> =
   mongoose.models.Application || mongoose.model<IApplication>("Application", ApplicationSchema)

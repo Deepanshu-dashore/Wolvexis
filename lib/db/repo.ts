@@ -3,7 +3,8 @@ import Inquiry, { IInquiry } from "./models/inquiry"
 import Job, { IJob } from "./models/job"
 import Application, { IApplication } from "./models/application"
 import MailLog from "./models/mail-log"
-import { fallbackStore, StoredInquiry, StoredJob, StoredApplication, StoredMailLog } from "./fallback-store"
+import Certificate from "./models/certificate"
+import { fallbackStore, StoredInquiry, StoredJob, StoredApplication, StoredMailLog, StoredCertificate } from "./fallback-store"
 import { INITIAL_JOBS } from "./seed-data"
 
 export async function getInquiries(): Promise<StoredInquiry[]> {
@@ -371,14 +372,118 @@ export async function updateApplicationStatus(
 export async function seedJobsToDatabase() {
   const db = await connectToDatabase()
   if (db.isConnected) {
+    // Ensure all MongoDB collections and schema indexes exist on the cluster
+    await Promise.allSettled([
+      Inquiry.createCollection(),
+      Job.createCollection(),
+      Application.createCollection(),
+      MailLog.createCollection(),
+      Certificate.createCollection(),
+    ])
+    await Promise.allSettled([
+      Inquiry.syncIndexes(),
+      Job.syncIndexes(),
+      Application.syncIndexes(),
+      MailLog.syncIndexes(),
+      Certificate.syncIndexes(),
+    ])
+
     const existing = await Job.countDocuments()
     if (existing === 0) {
       await Job.insertMany(INITIAL_JOBS)
-      return { success: true, count: INITIAL_JOBS.length, mode: "mongodb" }
+      return { success: true, count: INITIAL_JOBS.length, mode: "mongodb", collectionsSynced: true }
     }
-    return { success: true, message: "Jobs already seeded", count: existing, mode: "mongodb" }
+    return { success: true, message: "Jobs already seeded", count: existing, mode: "mongodb", collectionsSynced: true }
   }
-  return { success: true, count: fallbackStore.jobs.length, mode: "memory" }
+  return { success: false, error: db.error, isPlaceholder: db.isPlaceholder, count: fallbackStore.jobs.length, mode: "memory" }
+}
+
+function formatCertificateDoc(item: any): StoredCertificate {
+  return {
+    _id: String(item._id),
+    certificateId: item.certificateId,
+    candidateName: item.candidateName,
+    candidateEmail: item.candidateEmail,
+    type: item.type || "Internship Completion Certificate",
+    trackTitle: item.trackTitle,
+    mentorName: item.mentorName || "Senior Engineering Lead",
+    skillsVerified: item.skillsVerified,
+    issuedOn: item.issuedOn,
+    status: item.status || "Verified Authentic",
+    applicationRefId: item.applicationRefId,
+    createdAt: item.createdAt ? new Date(item.createdAt).toISOString() : new Date().toISOString(),
+    updatedAt: item.updatedAt ? new Date(item.updatedAt).toISOString() : new Date().toISOString(),
+  }
+}
+
+export async function createCertificate(data: Partial<StoredCertificate>): Promise<StoredCertificate> {
+  const cleanId = (data.certificateId || `WVX-2026-${Date.now().toString(36).toUpperCase()}`).trim().toUpperCase()
+  const payload = {
+    certificateId: cleanId,
+    candidateName: data.candidateName || "Candidate",
+    candidateEmail: (data.candidateEmail || "").trim().toLowerCase(),
+    type: data.type || "Internship Completion Certificate",
+    trackTitle: data.trackTitle || "Software Engineering Track",
+    mentorName: data.mentorName || "Senior Engineering Lead",
+    skillsVerified: data.skillsVerified || "",
+    issuedOn: data.issuedOn || new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+    status: (data.status as "Verified Authentic" | "Revoked") || "Verified Authentic",
+    applicationRefId: data.applicationRefId,
+  }
+
+  const db = await connectToDatabase()
+  if (db.isConnected) {
+    try {
+      const doc = await Certificate.findOneAndUpdate(
+        { certificateId: cleanId },
+        { $set: payload },
+        { upsert: true, new: true, setDefaultsOnInsert: true }
+      )
+      return formatCertificateDoc(doc)
+    } catch (e) {
+      console.error("[DB Repo] Falling back to memory createCertificate:", e)
+    }
+  }
+
+  const now = new Date().toISOString()
+  const newCert: StoredCertificate = {
+    _id: `cert-${Date.now()}`,
+    ...payload,
+    createdAt: now,
+    updatedAt: now,
+  }
+  if (!fallbackStore.certificates) fallbackStore.certificates = []
+  const idx = fallbackStore.certificates.findIndex((c) => c.certificateId.toUpperCase() === cleanId)
+  if (idx >= 0) {
+    fallbackStore.certificates[idx] = { ...fallbackStore.certificates[idx], ...newCert }
+  } else {
+    fallbackStore.certificates.unshift(newCert)
+  }
+  return newCert
+}
+
+export async function findCertificateById(
+  certificateId: string
+): Promise<{ certificate: StoredCertificate | null; storageMode: "mongodb" | "memory" }> {
+  const cleanId = certificateId.trim().toUpperCase()
+  const db = await connectToDatabase()
+  if (db.isConnected) {
+    try {
+      const doc = await Certificate.findOne({ certificateId: cleanId }).lean()
+      return {
+        certificate: doc ? formatCertificateDoc(doc) : null,
+        storageMode: "mongodb",
+      }
+    } catch (e) {
+      console.error("[DB Repo] Fallback findCertificateById:", e)
+    }
+  }
+
+  const found =
+    (fallbackStore.certificates || []).find(
+      (c) => c.certificateId.toUpperCase() === cleanId
+    ) || null
+  return { certificate: found, storageMode: "memory" }
 }
 
 function formatMailLogDoc(item: any): StoredMailLog {

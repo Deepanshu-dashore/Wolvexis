@@ -8,15 +8,18 @@ declare global {
   } | undefined
 }
 
-const MONGODB_URI =
-  process.env.MONGODB_URI?.trim() ||
-  process.env.MONGODB?.trim() ||
-  ""
-
 let cached = global.mongooseConnection
 
 if (!cached) {
   cached = global.mongooseConnection = { conn: null, promise: null }
+}
+
+function getMongoUri(): string {
+  return (
+    process.env.MONGODB_URI?.trim() ||
+    process.env.MONGODB?.trim() ||
+    ""
+  )
 }
 
 export async function connectToDatabase(): Promise<{
@@ -24,8 +27,10 @@ export async function connectToDatabase(): Promise<{
   isPlaceholder: boolean
   error?: string
 }> {
+  const mongoUri = getMongoUri()
+
   // Check if connection string is missing or has Atlas placeholder
-  if (!MONGODB_URI) {
+  if (!mongoUri) {
     return {
       isConnected: false,
       isPlaceholder: false,
@@ -33,18 +38,18 @@ export async function connectToDatabase(): Promise<{
     }
   }
 
-  if (MONGODB_URI.includes("<db_username>") || MONGODB_URI.includes("<db_password>")) {
+  if (mongoUri.includes("<db_username>") || mongoUri.includes("<db_password>")) {
     console.warn(
       "[MongoDB] Detected placeholder credentials (<db_username> / <db_password>) in MONGODB_URI. Please update .env with your MongoDB Atlas database username."
     )
     return {
       isConnected: false,
       isPlaceholder: true,
-      error: "MongoDB connection string contains <db_username> placeholder.",
+      error: "MongoDB connection string contains <db_username> or <db_password> placeholder.",
     }
   }
 
-  if (cached?.conn) {
+  if (cached?.conn && mongoose.connection.readyState === 1) {
     return { isConnected: true, isPlaceholder: false }
   }
 
@@ -56,7 +61,7 @@ export async function connectToDatabase(): Promise<{
     }
 
     cached!.promise = mongoose
-      .connect(MONGODB_URI, opts)
+      .connect(mongoUri, opts)
       .then((m) => {
         console.info("[MongoDB] Connected successfully to cluster.")
         return m

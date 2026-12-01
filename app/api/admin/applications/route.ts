@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { getAdminSession } from "@/lib/auth/admin-auth"
-import { getApplications, updateApplicationStatus } from "@/lib/db/repo"
+import { getApplications, updateApplicationStatus, createCertificate } from "@/lib/db/repo"
 import { sendCandidateOnboardingEmail, sendCertificateEmail } from "@/lib/email/service"
 
 export async function GET() {
@@ -61,6 +61,27 @@ export async function POST(request: Request) {
         )
       }
 
+      const issuedOnDate =
+        issueDate ||
+        new Date().toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        })
+
+      // Persist credential record to MongoDB before dispatching certificate email
+      const savedCertificate = await createCertificate({
+        certificateId,
+        candidateName,
+        candidateEmail,
+        type: "Internship Completion Certificate",
+        trackTitle,
+        mentorName: mentorName || "Siddharth Roy (Senior Systems Lead)",
+        skillsVerified: skillsVerified || "",
+        issuedOn: issuedOnDate,
+        status: "Verified Authentic",
+      })
+
       const emailResult = await sendCertificateEmail({
         candidateName,
         candidateEmail,
@@ -68,13 +89,14 @@ export async function POST(request: Request) {
         trackTitle,
         mentorName,
         skillsVerified,
-        issueDate,
+        issueDate: issuedOnDate,
       })
 
       return NextResponse.json({
         success: emailResult.success,
+        certificate: savedCertificate,
         result: emailResult,
-        message: `Certificate of Completion [${certificateId}] successfully sent to ${candidateEmail}`,
+        message: `Certificate of Completion [${certificateId}] successfully saved & sent to ${candidateEmail}`,
       })
     }
 

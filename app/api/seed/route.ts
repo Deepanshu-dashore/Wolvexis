@@ -8,9 +8,10 @@ export async function POST() {
     const result = await seedJobsToDatabase()
 
     return NextResponse.json({
-      success: true,
+      success: dbStatus.isConnected,
       dbStatus,
       result,
+      models: ["Inquiry", "Job", "Application", "MailLog", "Certificate"],
     })
   } catch (error: any) {
     return NextResponse.json(
@@ -23,8 +24,11 @@ export async function POST() {
 export async function GET() {
   const dbStatus = await connectToDatabase()
   return NextResponse.json({
-    status: "ok",
+    status: dbStatus.isConnected ? "connected" : "disconnected",
     dbStatus,
-    message: "POST to this endpoint to seed initial jobs and internships.",
+    models: ["Inquiry", "Job", "Application", "MailLog", "Certificate"],
+    message: dbStatus.isConnected
+      ? "MongoDB connected. POST to this endpoint to sync collections/indexes and seed initial jobs."
+      : "MongoDB not connected. Check MONGODB_URI in .env (ensure <db_username> and <db_password> placeholders are replaced).",
   })
 }

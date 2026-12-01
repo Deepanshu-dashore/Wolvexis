@@ -66,6 +66,22 @@ export interface StoredMailLog {
   updatedAt: string
 }
 
+export interface StoredCertificate {
+  _id: string
+  certificateId: string
+  candidateName: string
+  candidateEmail: string
+  type: string
+  trackTitle: string
+  mentorName: string
+  skillsVerified?: string
+  issuedOn: string
+  status: "Verified Authentic" | "Revoked"
+  applicationRefId?: string
+  createdAt: string
+  updatedAt: string
+}
+
 declare global {
   // eslint-disable-next-line no-var
   var __memoryStore:
@@ -74,6 +90,7 @@ declare global {
         jobs: StoredJob[]
         applications: StoredApplication[]
         mailLogs?: StoredMailLog[]
+        certificates?: StoredCertificate[]
       }
     | undefined
 }
@@ -119,11 +136,59 @@ if (!global.__memoryStore) {
       },
     ],
     mailLogs: [],
+    certificates: [
+      {
+        _id: "cert-1",
+        certificateId: "WVX-2026-INT-10492",
+        candidateName: "Arjun Verma",
+        candidateEmail: "arjun.verma@example.com",
+        type: "Internship Completion Certificate",
+        trackTitle: "Full-Stack Enterprise Systems & Microservices",
+        mentorName: "Engineering Practice Lead",
+        skillsVerified: "Next.js, TypeScript, Microservices, PostgreSQL",
+        issuedOn: "January 15, 2026",
+        status: "Verified Authentic",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      {
+        _id: "cert-2",
+        certificateId: "WVX-2026-PRJ-08241",
+        candidateName: "Pooja Sharma",
+        candidateEmail: "pooja.sharma@example.com",
+        type: "Project Completion Certificate",
+        trackTitle: "Distributed Database & Queue Architecture",
+        mentorName: "Backend Systems Lead",
+        skillsVerified: "MongoDB, Redis, Node.js, Distributed Queues",
+        issuedOn: "February 20, 2026",
+        status: "Verified Authentic",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      {
+        _id: "cert-3",
+        certificateId: "WVX-DEMO-2026",
+        candidateName: "Demonstration Candidate",
+        candidateEmail: "demo@wolvexistechnologies.cloud",
+        type: "Internship Completion Certificate",
+        trackTitle: "Web Application Engineering (Next.js & MongoDB)",
+        mentorName: "Senior Technical Mentor",
+        skillsVerified: "React 19, Next.js App Router, Mongoose, Tailwind CSS",
+        issuedOn: "November 2025",
+        status: "Verified Authentic",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+    ],
   }
 }
 
 if (!global.__memoryStore.mailLogs) {
   global.__memoryStore.mailLogs = []
+}
+
+if (!global.__memoryStore.certificates) {
+  global.__memoryStore.certificates = []
 }
 
 export const fallbackStore = global.__memoryStore

@@ -66,6 +66,8 @@ const InquirySchema: Schema = new Schema<IInquiry>(
   }
 )
 
+InquirySchema.index({ status: 1, createdAt: -1 })
+
 export const Inquiry: Model<IInquiry> =
   mongoose.models.Inquiry || mongoose.model<IInquiry>("Inquiry", InquirySchema)
 

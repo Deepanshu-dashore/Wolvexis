@@ -45,12 +45,29 @@ function VerifyCertificateContent() {
   const initialId = searchParams.get("id") || ""
 
   const [certId, setCertId] = useState(initialId)
-  const [queryStatus, setQueryStatus] = useState<"idle" | "found" | "not_found">("idle")
+  const [queryStatus, setQueryStatus] = useState<"idle" | "loading" | "found" | "not_found">("idle")
   const [result, setResult] = useState<any>(null)
 
-  const runVerify = (rawId: string) => {
+  const runVerify = async (rawId: string) => {
     const cleanId = rawId.trim().toUpperCase()
     if (!cleanId) return
+
+    setQueryStatus("loading")
+    try {
+      const res = await fetch(`/api/certificates/verify?id=${encodeURIComponent(cleanId)}`, {
+        cache: "no-store",
+      })
+      if (res.ok) {
+        const data = await res.json()
+        if (data.found && data.certificate) {
+          setResult(data.certificate)
+          setQueryStatus("found")
+          return
+        }
+      }
+    } catch {
+      // Fall back to built-in demonstration registry below
+    }
 
     if (SAMPLE_REGISTRY[cleanId]) {
       setResult({ id: cleanId, ...SAMPLE_REGISTRY[cleanId] })
@@ -135,6 +152,12 @@ function VerifyCertificateContent() {
             </form>
 
             {/* Results Section */}
+            {queryStatus === "loading" && (
+              <div className="mt-6 p-6 bg-[#FAF9F6] border border-[#E2E6EB] rounded-xs text-center text-xs font-mono text-[#5A626A]">
+                Verifying credential against Wolvexis Registry...
+              </div>
+            )}
+
             {queryStatus === "found" && result && (
               <div className="mt-6 p-6 sm:p-8 bg-emerald-50/50 border-2 border-emerald-500/40 rounded-xs space-y-5 animate-in fade-in duration-300">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-emerald-200">

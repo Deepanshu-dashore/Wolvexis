@@ -84,6 +84,8 @@ const MailLogSchema: Schema = new Schema<IMailLog>(
   }
 )
 
+MailLogSchema.index({ createdAt: -1 })
+
 const MailLog: Model<IMailLog> =
   mongoose.models.MailLog || mongoose.model<IMailLog>("MailLog", MailLogSchema)
 
