@@ -10,12 +10,63 @@ export function Footer() {
       <div className="w-full h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
 
       <div className="site-container pt-16 pb-12 lg:pt-20 lg:pb-16">
-        {/* Brand Identity & Company Overview Header */}
-        {/*            
+        {/* Multi-Column Navigation & Platform Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 lg:gap-6">
+          {/* Column 1: NAVIGATION */}
+          <div className="space-y-4">
+            <span className="text-[11px] font-mono tracking-widest uppercase text-[#717886] font-semibold block">
+              NAVIGATION
+            </span>
+            <ul className="space-y-2.5 text-[13px] text-[#A1A7B5]">
+              <li>
+                <Link href="/" className="hover:text-white transition-colors block">
+                  Home
+                </Link>
+              </li>
+              <li>
+                <Link href="/what-we-do" className="hover:text-white transition-colors block">
+                  Capabilities
+                </Link>
+              </li>
+              <li>
+                <Link href="/how-we-work" className="hover:text-white transition-colors block">
+                  How We Work
+                </Link>
+              </li>
+              <li>
+                <Link href="/projects" className="hover:text-white transition-colors block">
+                  Projects
+                </Link>
+              </li>
+              <li>
+                <Link href="/industries" className="hover:text-white transition-colors block">
+                  Industries
+                </Link>
+              </li>
+              <li>
+                <Link href="/insights" className="hover:text-white transition-colors block">
+                  Insights
+                </Link>
+              </li>
+              <li>
+                <Link href="/careers" className="hover:text-white transition-colors block">
+                  Careers &amp; Internships
+                </Link>
+              </li>
+              <li>
+                <Link href="/about" className="hover:text-white transition-colors block">
+                  About Company
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="text-white font-medium hover:text-[#93C5FD] transition-colors block">
+                  Contact &amp; Advisory
+                </Link>
+              </li>
+            </ul>
+          </div>
 
-        {/* Multi-Column Grid matching Dovetail clean hierarchy */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 lg:gap-6 xl:gap-8">
-          {/* Column 1: PLATFORM & CAPABILITIES */}
+          {/* Column 2: PLATFORM & CAPABILITIES */}
           <div className="space-y-4">
             <span className="text-[11px] font-mono tracking-widest uppercase text-[#717886] font-semibold block">
               PLATFORM
@@ -47,57 +98,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/what-we-do" className="hover:text-white transition-colors block">
-                  Architecture Blueprints
-                </Link>
-              </li>
-              <li>
-                <Link href="/what-we-do" className="hover:text-white transition-colors block">
-                  API &amp; Integrations
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 2: USE CASES & ROLES */}
-          <div className="space-y-4">
-            <span className="text-[11px] font-mono tracking-widest uppercase text-[#717886] font-semibold block">
-              INDUSTRIES
-            </span>
-            <ul className="space-y-2.5 text-[13px] text-[#A1A7B5]">
-              <li>
-                <Link href="/industries#retail" className="hover:text-white transition-colors block">
-                  Retail &amp; Commerce
-                </Link>
-              </li>
-              <li>
-                <Link href="/industries#education" className="hover:text-white transition-colors block">
-                  Education &amp; Learning
-                </Link>
-              </li>
-              <li>
-                <Link href="/industries#agritech" className="hover:text-white transition-colors block">
-                  Agritech &amp; Supply Chain
-                </Link>
-              </li>
-              <li>
-                <Link href="/industries#culture" className="hover:text-white transition-colors block">
-                  Culture &amp; Publishing
-                </Link>
-              </li>
-              <li>
-                <Link href="/industries" className="hover:text-white transition-colors block">
-                  Enterprise POS Systems
-                </Link>
-              </li>
-              <li>
-                <Link href="/industries" className="hover:text-white transition-colors block">
-                  Resource Scheduling
-                </Link>
-              </li>
-              <li>
-                <Link href="/industries" className="hover:text-white transition-colors block">
-                  Inventory Automation
+                <Link href="/what-we-do#technology-consulting" className="hover:text-white transition-colors block">
+                  Architecture Advisory
                 </Link>
               </li>
             </ul>
@@ -137,12 +139,32 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Column 4: PROGRAMS & VERIFICATION */}
+          {/* Column 4: CAREERS & PORTAL */}
           <div className="space-y-4">
             <span className="text-[11px] font-mono tracking-widest uppercase text-[#717886] font-semibold block">
-              VERIFICATION &amp; TRUST
+              CAREERS &amp; PORTAL
             </span>
             <ul className="space-y-2.5 text-[13px] text-[#A1A7B5]">
+              <li>
+                <Link href="/careers#open-positions" className="hover:text-white transition-colors block">
+                  Open Roles &amp; Tracks
+                </Link>
+              </li>
+              <li>
+                <Link href="/careers/apply" className="hover:text-white transition-colors block">
+                  Apply for Role / Track
+                </Link>
+              </li>
+              <li>
+                <Link href="/careers/status" className="hover:text-white transition-colors block">
+                  Track Application Status
+                </Link>
+              </li>
+              <li>
+                <Link href="/careers#internships" className="hover:text-white transition-colors block">
+                  Student Internships
+                </Link>
+              </li>
               <li>
                 <Link
                   href="/verify-certificate"
@@ -151,11 +173,15 @@ export function Footer() {
                   Verify Certificate
                 </Link>
               </li>
-              <li>
-                <Link href="/careers#internships" className="hover:text-white transition-colors block">
-                  Student Internships
-                </Link>
-              </li>
+            </ul>
+          </div>
+
+          {/* Column 5: GOVERNANCE & TRUST */}
+          <div className="space-y-4">
+            <span className="text-[11px] font-mono tracking-widest uppercase text-[#717886] font-semibold block">
+              GOVERNANCE
+            </span>
+            <ul className="space-y-2.5 text-[13px] text-[#A1A7B5]">
               <li>
                 <Link href="/internship-policy" className="hover:text-white transition-colors block">
                   Internship Policy
@@ -176,38 +202,9 @@ export function Footer() {
                   Grievance Officer
                 </Link>
               </li>
-            </ul>
-          </div>
-
-          {/* Column 5: RESOURCES & INSIGHTS */}
-          <div className="space-y-4">
-            <span className="text-[11px] font-mono tracking-widest uppercase text-[#717886] font-semibold block">
-              RESOURCES
-            </span>
-            <ul className="space-y-2.5 text-[13px] text-[#A1A7B5]">
-              <li>
-                <Link href="/insights" className="hover:text-white transition-colors block">
-                  Technical Insights
-                </Link>
-              </li>
               <li>
                 <Link href="/insights/building-scalable-business-applications" className="hover:text-white transition-colors block">
                   Scalable Architecture
-                </Link>
-              </li>
-              <li>
-                <Link href="/how-we-work" className="hover:text-white transition-colors block">
-                  Engineering Standards
-                </Link>
-              </li>
-              <li>
-                <Link href="/what-we-do" className="hover:text-white transition-colors block">
-                  System Blueprints
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" className="hover:text-white transition-colors block">
-                  Architecture Principles
                 </Link>
               </li>
             </ul>
@@ -222,11 +219,6 @@ export function Footer() {
               <li>
                 <Link href="/contact" className="hover:text-white transition-colors block font-medium text-white">
                   Request Consultation
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" className="hover:text-white transition-colors block">
-                  About Wolvexis
                 </Link>
               </li>
               <li>
