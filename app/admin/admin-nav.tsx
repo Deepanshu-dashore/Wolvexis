@@ -9,6 +9,7 @@ import {
   MessageSquare,
   Users,
   Briefcase,
+  Mail,
   LogOut,
   ExternalLink,
 } from "lucide-react"
@@ -41,6 +42,7 @@ export function AdminNav({ authenticated, email }: AdminNavProps) {
     { href: "/admin/messages", label: "Inquiries & Messages", icon: MessageSquare },
     { href: "/admin/applications", label: "Candidate Applications", icon: Users },
     { href: "/admin/jobs", label: "Jobs & Internships", icon: Briefcase },
+    { href: "/admin/mail", label: "Compose Mail", icon: Mail },
   ]
 
   return (

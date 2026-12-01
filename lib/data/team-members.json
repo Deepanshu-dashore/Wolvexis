@@ -1,0 +1,65 @@
+[
+  {
+    "id": "raj-manotra",
+    "name": "Raj Manotra",
+    "designation": "Founder",
+    "category": "Founding & Executive",
+    "initials": "RM"
+  },
+  {
+    "id": "neha-mahotra",
+    "name": "Neha Mahotra",
+    "designation": "Co-Founder",
+    "category": "Founding & Executive",
+    "initials": "NM"
+  },
+  {
+    "id": "padhuman-patil",
+    "name": "Padhuman Patil",
+    "designation": "CEO",
+    "category": "Founding & Executive",
+    "initials": "PP"
+  },
+  {
+    "id": "devesh-joshi",
+    "name": "Devesh Joshi",
+    "designation": "CTO",
+    "category": "Technology & Finance",
+    "initials": "DJ"
+  },
+  {
+    "id": "rajesh-kukreja",
+    "name": "Rajesh Kukreja",
+    "designation": "CFO",
+    "category": "Technology & Finance",
+    "initials": "RK"
+  },
+  {
+    "id": "priyanshi-sharma",
+    "name": "Priyanshi Sharma",
+    "designation": "Marketing Head",
+    "category": "Growth & Strategy",
+    "initials": "PS"
+  },
+  {
+    "id": "siddharth-ray",
+    "name": "Siddharth Ray",
+    "designation": "Senior Mentor",
+    "category": "Engineering & Mentorship",
+    "initials": "SR"
+  },
+  {
+    "id": "abhishek-chauhan",
+    "name": "Abhishek Chauhan",
+    "designation": "Program Executive",
+    "category": "Operations & Programs",
+    "initials": "AC"
+  },
+  {
+    "id": "adarsh-raut",
+    "name": "Adarsh Raut",
+    "designation": "HR",
+    "category": "People & Culture",
+    "initials": "AR"
+  }
+]

@@ -10,6 +10,7 @@ import {
   renderInternalApplicationAlertEmail,
   renderOnboardingEmail,
   renderCertificateCompletionEmail,
+  renderAdminCustomEmail,
 } from "@/lib/email/templates"
 import { generateOfferLetterPdf } from "@/lib/pdf/offer-letter"
 
@@ -297,6 +298,98 @@ export async function sendCertificateEmail(payload: CertificateEmailPayload) {
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Unknown error"
     console.error("[Resend] Exception sending certificate email:", err)
+    return { success: false, error: message }
+  }
+}
+
+export interface AdminComposeAttachment {
+  filename: string
+  content: Buffer
+  contentType?: string
+}
+
+export interface AdminComposePayload {
+  from?: string
+  to: string[]
+  cc?: string[]
+  bcc?: string[]
+  replyTo?: string
+  subject: string
+  message: string
+  attachments?: AdminComposeAttachment[]
+}
+
+export async function sendAdminComposedEmail(payload: AdminComposePayload) {
+  const apiKey = process.env.RESEND_API_KEY
+  const fromAddress = payload.from || EMAIL_CONFIG.from
+
+  if (!apiKey) {
+    console.warn("[Resend] RESEND_API_KEY not set. Cannot send admin composed email.")
+    return {
+      success: false,
+      from: fromAddress,
+      error: "RESEND_API_KEY is not configured in environment variables",
+    }
+  }
+
+  try {
+    const senderLabel = fromAddress.split("<")[0]?.trim() || "Wolvexis Technologies"
+    const rendered = renderAdminCustomEmail({
+      subject: payload.subject,
+      message: payload.message,
+      senderLabel,
+    })
+
+    const emailParams: Parameters<typeof resend.emails.send>[0] = {
+      from: fromAddress,
+      to: payload.to,
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text,
+    }
+
+    if (payload.cc && payload.cc.length > 0) emailParams.cc = payload.cc
+    if (payload.bcc && payload.bcc.length > 0) emailParams.bcc = payload.bcc
+    if (payload.replyTo) emailParams.replyTo = payload.replyTo
+
+    if (payload.attachments && payload.attachments.length > 0) {
+      emailParams.attachments = payload.attachments.map((att) => ({
+        filename: att.filename,
+        content: att.content,
+        ...(att.contentType ? { contentType: att.contentType } : {}),
+      }))
+    }
+
+    const { data, error } = await resend.emails.send(emailParams)
+
+    if (error) {
+      console.error("[Resend] Admin composed email failed:", error)
+      return { success: false, from: fromAddress, error: error.message }
+    }
+
+    console.info("[Resend] Admin composed email sent:", data?.id)
+    return { success: true, from: fromAddress, id: data?.id }
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Unknown error"
+    console.error("[Resend] Exception sending admin composed email:", err)
+    return { success: false, from: fromAddress, error: message }
+  }
+}
+
+export async function getResendMailInfo(resendId: string) {
+  const apiKey = process.env.RESEND_API_KEY
+  if (!apiKey || !resendId) {
+    return { success: false, error: "RESEND_API_KEY or email ID unavailable" }
+  }
+
+  try {
+    const { data, error } = await resend.emails.get(resendId)
+    if (error) {
+      return { success: false, error: error.message }
+    }
+    return { success: true, data }
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Unknown error"
     return { success: false, error: message }
   }
 }

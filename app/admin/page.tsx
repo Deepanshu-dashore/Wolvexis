@@ -48,8 +48,15 @@ export default async function AdminDashboardPage() {
           </p>
         </div>
 
-        {/* Database Status Indicator */}
-        <div className="flex items-center gap-3">
+        {/* Database Status Indicator & Quick Compose */}
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/admin/mail"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#5227FF] hover:bg-[#4318FF] text-white text-xs font-bold uppercase tracking-wider shadow-xs transition-colors"
+          >
+            <Send className="w-3.5 h-3.5" />
+            <span>Compose Mail</span>
+          </Link>
           <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-mono font-semibold bg-[#F8FAFC] border-[#E2E8F0]">
             <Database className="w-4 h-4 text-[#2563EB]" />
             <span>

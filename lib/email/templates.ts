@@ -722,3 +722,70 @@ export function renderCertificateCompletionEmail(data: CertificateEmailPayload):
 `
   return { subject, html }
 }
+
+export interface AdminCustomEmailPayload {
+  subject: string
+  message: string
+  senderLabel?: string
+}
+
+function escapeHtml(input: string): string {
+  return input
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+}
+
+export function renderAdminCustomEmail(data: AdminCustomEmailPayload) {
+  const safeBody = escapeHtml(data.message).replace(/\r?\n/g, "<br>")
+  const senderLabel = escapeHtml(data.senderLabel || "Wolvexis Technologies")
+
+  const html = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>${escapeHtml(data.subject)}</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #F4F6F8; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #17191B;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #F4F6F8; padding: 36px 20px;">
+    <tr>
+      <td align="center">
+        <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 620px; background-color: #FFFFFF; border: 1px solid #E2E6EB; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);">
+          <tr>
+            <td style="background-color: #0B1F44; padding: 24px 32px; border-bottom: 3px solid #D4AF6A;">
+              <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: #D4AF6A; font-weight: 700;">
+                ${senderLabel}
+              </div>
+              <h1 style="margin: 6px 0 0 0; font-size: 18px; color: #FFFFFF; font-weight: 700;">
+                ${escapeHtml(data.subject)}
+              </h1>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 32px; font-size: 14px; line-height: 1.7; color: #334155;">
+              ${safeBody}
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: #F8FAFC; padding: 18px 32px; border-top: 1px solid #E2E6EB; font-size: 11px; color: #64748B;">
+              Wolvexis Technologies &bull; Independent Software &amp; Digital Engineering Company<br>
+              Indore, India &bull; <a href="https://wolvexistechnologies.com" style="color: #0B1F44; text-decoration: none;">wolvexistechnologies.com</a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+`
+
+  return {
+    subject: data.subject,
+    html,
+    text: data.message,
+  }
+}

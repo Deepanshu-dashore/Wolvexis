@@ -2,7 +2,8 @@ import { connectToDatabase } from "./mongodb"
 import Inquiry, { IInquiry } from "./models/inquiry"
 import Job, { IJob } from "./models/job"
 import Application, { IApplication } from "./models/application"
-import { fallbackStore, StoredInquiry, StoredJob, StoredApplication } from "./fallback-store"
+import MailLog from "./models/mail-log"
+import { fallbackStore, StoredInquiry, StoredJob, StoredApplication, StoredMailLog } from "./fallback-store"
 import { INITIAL_JOBS } from "./seed-data"
 
 export async function getInquiries(): Promise<StoredInquiry[]> {
@@ -304,4 +305,91 @@ export async function seedJobsToDatabase() {
     return { success: true, message: "Jobs already seeded", count: existing, mode: "mongodb" }
   }
   return { success: true, count: fallbackStore.jobs.length, mode: "memory" }
+}
+
+function formatMailLogDoc(item: any): StoredMailLog {
+  return {
+    _id: String(item._id),
+    resendId: item.resendId,
+    from: item.from,
+    to: item.to || [],
+    cc: item.cc || [],
+    bcc: item.bcc || [],
+    replyTo: item.replyTo,
+    subject: item.subject,
+    bodyPreview: item.bodyPreview,
+    attachments: (item.attachments || []).map((att: any) => ({
+      filename: att.filename,
+      size: att.size,
+      contentType: att.contentType,
+    })),
+    status: item.status || "sent",
+    error: item.error,
+    sentBy: item.sentBy,
+    createdAt: item.createdAt ? new Date(item.createdAt).toISOString() : new Date().toISOString(),
+    updatedAt: item.updatedAt ? new Date(item.updatedAt).toISOString() : new Date().toISOString(),
+  }
+}
+
+export async function getMailLogs(limit = 50): Promise<StoredMailLog[]> {
+  const db = await connectToDatabase()
+  if (db.isConnected) {
+    try {
+      const items = await MailLog.find().sort({ createdAt: -1 }).limit(limit).lean()
+      return items.map(formatMailLogDoc)
+    } catch (e) {
+      console.error("[DB Repo] Falling back to memory for mail logs:", e)
+    }
+  }
+  return (fallbackStore.mailLogs || []).slice(0, limit)
+}
+
+export async function getMailLogById(id: string): Promise<StoredMailLog | null> {
+  const db = await connectToDatabase()
+  if (db.isConnected) {
+    try {
+      const item = await MailLog.findOne({
+        $or: [{ resendId: id }, ...(id.match(/^[0-9a-fA-F]{24}$/) ? [{ _id: id }] : [])],
+      }).lean()
+      if (item) return formatMailLogDoc(item)
+    } catch (e) {
+      console.error("[DB Repo] Fallback getMailLogById:", e)
+    }
+  }
+  return (
+    (fallbackStore.mailLogs || []).find((m) => m._id === id || m.resendId === id) || null
+  )
+}
+
+export async function createMailLog(data: Partial<StoredMailLog>): Promise<StoredMailLog> {
+  const db = await connectToDatabase()
+  if (db.isConnected) {
+    try {
+      const doc = await MailLog.create(data)
+      return formatMailLogDoc(doc)
+    } catch (e) {
+      console.error("[DB Repo] Falling back to memory createMailLog:", e)
+    }
+  }
+  const now = new Date().toISOString()
+  const newLog: StoredMailLog = {
+    _id: `mail-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    resendId: data.resendId,
+    from: data.from || "",
+    to: data.to || [],
+    cc: data.cc || [],
+    bcc: data.bcc || [],
+    replyTo: data.replyTo,
+    subject: data.subject || "(No Subject)",
+    bodyPreview: data.bodyPreview || "",
+    attachments: data.attachments || [],
+    status: data.status || "sent",
+    error: data.error,
+    sentBy: data.sentBy,
+    createdAt: now,
+    updatedAt: now,
+  }
+  if (!fallbackStore.mailLogs) fallbackStore.mailLogs = []
+  fallbackStore.mailLogs.unshift(newLog)
+  return newLog
 }

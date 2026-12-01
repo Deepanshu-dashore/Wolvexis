@@ -42,6 +42,30 @@ export interface StoredApplication {
   updatedAt: string
 }
 
+export interface StoredMailAttachmentMeta {
+  filename: string
+  size: number
+  contentType?: string
+}
+
+export interface StoredMailLog {
+  _id: string
+  resendId?: string
+  from: string
+  to: string[]
+  cc?: string[]
+  bcc?: string[]
+  replyTo?: string
+  subject: string
+  bodyPreview: string
+  attachments: StoredMailAttachmentMeta[]
+  status: "sent" | "failed"
+  error?: string
+  sentBy?: string
+  createdAt: string
+  updatedAt: string
+}
+
 declare global {
   // eslint-disable-next-line no-var
   var __memoryStore:
@@ -49,6 +73,7 @@ declare global {
         inquiries: StoredInquiry[]
         jobs: StoredJob[]
         applications: StoredApplication[]
+        mailLogs?: StoredMailLog[]
       }
     | undefined
 }
@@ -93,7 +118,12 @@ if (!global.__memoryStore) {
         updatedAt: new Date(Date.now() - 3600000 * 5).toISOString(),
       },
     ],
+    mailLogs: [],
   }
+}
+
+if (!global.__memoryStore.mailLogs) {
+  global.__memoryStore.mailLogs = []
 }
 
 export const fallbackStore = global.__memoryStore

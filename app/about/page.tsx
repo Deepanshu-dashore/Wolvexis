@@ -4,6 +4,7 @@ import Link from "next/link"
 import { ArrowUpRight, Compass, ShieldCheck, HeartHandshake, Code2 } from "lucide-react"
 import { CtaBanner } from "@/components/sections/cta-banner"
 import { PageHero } from "@/components/layout/page-hero"
+import { TeamMembersSection } from "@/components/sections/team-members"
 
 export const metadata: Metadata = {
   title: "About Us — Engineering Tomorrow. Together.",
@@ -98,8 +99,11 @@ export default function AboutPage() {
         </div>
       </section>
 
+      {/* Leadership & Team Members */}
+      <TeamMembersSection />
+
       {/* Engineering Philosophy & Core Values */}
-      <section className="py-20 lg:py-32 bg-white border-b border-[#E2E6EB]">
+      <section className="py-20 lg:py-32 bg-[#F5F7FA] border-b border-[#E2E6EB]">
         <div className="site-container">
           <div className="max-w-2xl mb-16 space-y-4">
             <p className="text-xs font-semibold tracking-widest uppercase text-[#2563EB]">
@@ -114,7 +118,7 @@ export default function AboutPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="border border-[#E2E6EB] p-6 space-y-3 bg-[#F5F7FA]">
+            <div className="border border-[#E2E6EB] p-6 space-y-3 bg-white">
               <Compass className="w-5 h-5 text-[#0B1F44]" />
               <h4 className="text-lg font-heading font-semibold text-[#17191B]">
                 Innovation with Purpose
@@ -124,7 +128,7 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="border border-[#E2E6EB] p-6 space-y-3 bg-[#F5F7FA]">
+            <div className="border border-[#E2E6EB] p-6 space-y-3 bg-white">
               <ShieldCheck className="w-5 h-5 text-[#0B1F44]" />
               <h4 className="text-lg font-heading font-semibold text-[#17191B]">
                 Verifiable Quality
@@ -134,7 +138,7 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="border border-[#E2E6EB] p-6 space-y-3 bg-[#F5F7FA]">
+            <div className="border border-[#E2E6EB] p-6 space-y-3 bg-white">
               <HeartHandshake className="w-5 h-5 text-[#0B1F44]" />
               <h4 className="text-lg font-heading font-semibold text-[#17191B]">
                 Intellectual Honesty
@@ -144,7 +148,7 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="border border-[#E2E6EB] p-6 space-y-3 bg-[#F5F7FA]">
+            <div className="border border-[#E2E6EB] p-6 space-y-3 bg-white">
               <Code2 className="w-5 h-5 text-[#0B1F44]" />
               <h4 className="text-lg font-heading font-semibold text-[#17191B]">
                 Sustainable Growth
