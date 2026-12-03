@@ -169,8 +169,8 @@ export default function InternshipPolicyPage() {
         </p>
         <div className="p-5 bg-[#F5F7FA] border border-[#E2E6EB] text-xs space-y-2 font-mono text-[#0B1F44]">
           <p><strong>Desk:</strong> Engineering Internship &amp; Talent Development</p>
-          <p><strong>Email:</strong> internships@wolvexistechnologies.com / careers@wolvexistechnologies.com</p>
-          <p><strong>Certificate Verification:</strong> wolvexistechnologies.com/verify-certificate</p>
+          <p><strong>Email:</strong> internships@wolvexistechnologies.cloud / careers@wolvexistechnologies.cloud</p>
+          <p><strong>Certificate Verification:</strong> www.wolvexistechnologies.cloud/verify-certificate</p>
         </div>
       </section>
     </LegalPageLayout>

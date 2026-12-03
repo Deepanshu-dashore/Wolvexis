@@ -15,6 +15,7 @@ import {
 import { CAREER_ROLES, getRoleBySlug } from "@/lib/data/careers-content"
 import { PageHero } from "@/components/layout/page-hero"
 import { CtaBanner } from "@/components/sections/cta-banner"
+import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
 
 interface JobPageProps {
   params: Promise<{ slug: string }>
@@ -29,11 +30,27 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: JobPageProps): Promise<Metadata> {
   const { slug } = await params
   const role = getRoleBySlug(slug)
-  if (!role) return { title: "Role Not Found | Wolvexis Technologies" }
+  if (!role) return { title: "Role Not Found" }
+
+  const url = `${SITE_URL}/careers/${role.slug}`
 
   return {
-    title: `${role.title} — Careers & Internships | Wolvexis Technologies`,
+    title: `${role.title} — Careers & Internships`,
     description: role.description,
+    alternates: { canonical: url },
+    openGraph: {
+      title: `${role.title} | Wolvexis Technologies Careers`,
+      description: role.description,
+      url,
+      type: "website",
+      images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: `${role.title} at Wolvexis Technologies` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${role.title} — Wolvexis Technologies`,
+      description: role.description,
+      images: [DEFAULT_OG_IMAGE],
+    },
   }
 }
 
@@ -47,8 +64,36 @@ export default async function JobDetailPage({ params }: JobPageProps) {
 
   const isInternship = role.category === "internship"
 
+  const jobJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "JobPosting",
+    title: role.title,
+    description: role.description,
+    employmentType: isInternship ? "INTERN" : "FULL_TIME",
+    hiringOrganization: {
+      "@type": "Organization",
+      name: "Wolvexis Technologies",
+      sameAs: SITE_URL,
+      logo: `${SITE_URL}/company-logo.png`,
+    },
+    jobLocation: {
+      "@type": "Place",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Indore",
+        addressRegion: "Madhya Pradesh",
+        addressCountry: "IN",
+      },
+    },
+    url: `${SITE_URL}/careers/${role.slug}`,
+  }
+
   return (
     <div className="flex flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jobJsonLd) }}
+      />
       {/* Editorial Hero with Interactive GhostFibers Canvas Background */}
       <PageHero
         badge={

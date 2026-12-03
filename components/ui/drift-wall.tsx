@@ -310,7 +310,7 @@ export const DriftWall = ({
       <span className={innerClass}>
         <img
           src={item.image}
-          alt={item.title ?? ''}
+          alt={item.title || 'Wolvexis Technologies engineering showcase'}
           loading="lazy"
           decoding="async"
           draggable={false}

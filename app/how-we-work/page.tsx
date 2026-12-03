@@ -3,11 +3,27 @@ import { CheckCircle2, ArrowRight, ShieldCheck, Clock, Terminal } from "lucide-r
 import { METHODOLOGY_STAGES } from "@/lib/data/site-content"
 import { CtaBanner } from "@/components/sections/cta-banner"
 import { PageHero } from "@/components/layout/page-hero"
+import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
 
 export const metadata: Metadata = {
   title: "How We Work — Engineering Delivery Methodology",
   description:
-    "Learn about Wolvexis Technologies' disciplined 8-stage software delivery methodology: from discovery and architecture design to continuous deployment and support.",
+    "Learn about Wolvexis Technologies' disciplined 8-stage software delivery methodology: from discovery and system architecture design to CI/CD deployment and long-term support.",
+  alternates: {
+    canonical: `${SITE_URL}/how-we-work`,
+  },
+  openGraph: {
+    title: "How We Work — 8-Stage Delivery Methodology | Wolvexis Technologies",
+    description:
+      "Transparent, milestone-driven software engineering from technical discovery and system design to production deployment.",
+    url: `${SITE_URL}/how-we-work`,
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "Wolvexis Technologies Delivery Methodology" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "How We Work — Wolvexis Technologies",
+    images: [DEFAULT_OG_IMAGE],
+  },
 }
 
 export default function HowWeWorkPage() {

@@ -148,7 +148,7 @@ export default function DisclaimerPage() {
         <div className="p-5 bg-[#F5F7FA] border border-[#E2E6EB] text-xs space-y-2 font-mono text-[#0B1F44]">
           <p><strong>Entity:</strong> Wolvexis Technologies</p>
           <p><strong>Desk:</strong> Corporate Compliance &amp; Disclosure</p>
-          <p><strong>Email:</strong> compliance@wolvexistechnologies.com / legal@wolvexistechnologies.com</p>
+          <p><strong>Email:</strong> compliance@wolvexistechnologies.cloud / legal@wolvexistechnologies.cloud</p>
         </div>
       </section>
     </LegalPageLayout>

@@ -314,8 +314,8 @@ export default function ContactPage() {
                       <Mail className="w-4 h-4 shrink-0" />
                       <span>General &amp; Technical RFQs</span>
                     </div>
-                    <a href="mailto:contact@wolvexistechnologies.com" className="text-white hover:text-[#D4AF6A] underline block text-sm pt-1 break-all">
-                      contact@wolvexistechnologies.com
+                    <a href="mailto:contact@wolvexistechnologies.cloud" className="text-white hover:text-[#D4AF6A] underline block text-sm pt-1 break-all">
+                      contact@wolvexistechnologies.cloud
                     </a>
                     <p className="text-white/60 text-[11px] pt-1 leading-normal font-light">
                       Submit project requirements, architecture RFQs, or tender documents directly to our engineering practice.

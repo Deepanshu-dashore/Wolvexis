@@ -11,7 +11,7 @@ export function Footer() {
 
       <div className="site-container pt-16 pb-12 lg:pt-20 lg:pb-16">
         {/* Multi-Column Navigation & Platform Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 lg:gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7 gap-8 lg:gap-6">
           {/* Column 1: NAVIGATION */}
           <div className="space-y-4">
             <span className="text-[11px] font-mono tracking-widest uppercase text-[#717886] font-semibold block">
@@ -102,6 +102,60 @@ export function Footer() {
                   Architecture Advisory
                 </Link>
               </li>
+              <li>
+                <Link href="/what-we-do" className="hover:text-white transition-colors block">
+                  Architecture Blueprints
+                </Link>
+              </li>
+              <li>
+                <Link href="/what-we-do" className="hover:text-white transition-colors block">
+                  API &amp; Integrations
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 2: USE CASES & ROLES */}
+          <div className="space-y-4">
+            <span className="text-[11px] font-mono tracking-widest uppercase text-[#717886] font-semibold block">
+              INDUSTRIES
+            </span>
+            <ul className="space-y-2.5 text-[13px] text-[#A1A7B5]">
+              <li>
+                <Link href="/industries#retail-commerce" className="hover:text-white transition-colors block">
+                  Retail &amp; Commerce
+                </Link>
+              </li>
+              <li>
+                <Link href="/industries#education-learning" className="hover:text-white transition-colors block">
+                  Education &amp; Learning
+                </Link>
+              </li>
+              <li>
+                <Link href="/industries#agriculture-food" className="hover:text-white transition-colors block">
+                  Agritech &amp; Supply Chain
+                </Link>
+              </li>
+              <li>
+                <Link href="/industries#community-public-platforms" className="hover:text-white transition-colors block">
+                  Culture &amp; Publishing
+                </Link>
+              </li>
+              <li>
+                <Link href="/industries" className="hover:text-white transition-colors block">
+                  Enterprise POS Systems
+                </Link>
+              </li>
+              <li>
+                <Link href="/industries" className="hover:text-white transition-colors block">
+                  Resource Scheduling
+                </Link>
+              </li>
+              <li>
+                <Link href="/industries" className="hover:text-white transition-colors block">
+                  Inventory Automation
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -161,16 +215,16 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/careers#internships" className="hover:text-white transition-colors block">
-                  Student Internships
-                </Link>
-              </li>
-              <li>
                 <Link
                   href="/verify-certificate"
                   className="text-white font-medium hover:text-[#93C5FD] transition-colors block"
                 >
                   Verify Certificate
+                </Link>
+              </li>
+              <li>
+                <Link href="/careers#open-positions" className="hover:text-white transition-colors block">
+                  Student Internships
                 </Link>
               </li>
             </ul>

@@ -4,25 +4,36 @@ import { Users, Code2, Terminal } from "lucide-react"
 import { CtaBanner } from "@/components/sections/cta-banner"
 import { CareersPositionsTable } from "@/components/sections/careers-positions-table"
 import { TeamQuotesSection } from "@/components/sections/team-quotes-section"
+import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
 
 export const metadata: Metadata = {
-  title: "Careers & Internships — Wolvexis Technologies",
+  title: "Careers & Internships",
   description:
-    "Explore engineering opportunities, student internships (UI/UX, Frontend, Next.js, MERN, Full-Stack), and project-based professional development at Wolvexis Technologies.",
+    "Explore software engineering careers, student internships (UI/UX, Frontend, Next.js, MERN, Full-Stack), and project-based mentorship at Wolvexis Technologies.",
+  keywords: [
+    "Wolvexis Technologies careers",
+    "software engineering internships Indore",
+    "Next.js developer jobs India",
+    "MERN stack internship",
+    "full-stack engineering jobs",
+  ],
+  alternates: {
+    canonical: `${SITE_URL}/careers`,
+  },
   openGraph: {
     title: "Engineering Careers & Internships — Wolvexis Technologies",
     description:
-      "Join our engineering team in building distributed transaction pipelines, Next.js 16 core platforms, and enterprise cloud solutions. Apply for full-time engineering and practical mentorship internships.",
-    url: "https://wolvexistechnologies.cloud/careers",
+      "Join our engineering team in building distributed systems, Next.js platforms, and enterprise cloud solutions. Apply for full-time engineering roles and mentorship internships.",
+    url: `${SITE_URL}/careers`,
     siteName: "Wolvexis Technologies",
     locale: "en_US",
     type: "website",
     images: [
       {
-        url: "https://wolvexistechnologies.cloud/og-image.png",
+        url: DEFAULT_OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: "Careers at Wolvexis Technologies",
+        alt: "Careers & Internships at Wolvexis Technologies",
       },
     ],
   },
@@ -30,8 +41,8 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Careers & Internships — Wolvexis Technologies",
     description:
-      "Join our engineering team. Explore full-time roles and practical student mentorship internships in Indore, India.",
-    images: ["https://wolvexistechnologies.cloud/og-image.png"],
+      "Join our engineering team. Explore full-time roles and practical student mentorship internships at Wolvexis Technologies.",
+    images: [DEFAULT_OG_IMAGE],
   },
 }
 

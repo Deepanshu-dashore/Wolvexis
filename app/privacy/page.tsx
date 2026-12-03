@@ -38,7 +38,7 @@ export default function PrivacyPolicyPage() {
           <strong>Wolvexis Technologies</strong> (&quot;Company&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;) is an independent technology company focused on building software solutions, developing digital products, creating practical project opportunities, and supporting professional growth.
         </p>
         <p className="text-sm text-[#5A626A] leading-relaxed">
-          This Privacy Policy describes our practices concerning the collection, storage, use, disclosure, and protection of personal data collected through our website (<span className="font-mono text-xs text-[#0B1F44]">wolvexistechnologies.com</span>), project inquiry forms, customer communications, internship applications, and related digital touchpoints.
+          This Privacy Policy describes our practices concerning the collection, storage, use, disclosure, and protection of personal data collected through our website (<span className="font-mono text-xs text-[#0B1F44]">www.wolvexistechnologies.cloud</span>), project inquiry forms, customer communications, internship applications, and related digital touchpoints.
         </p>
         <div className="p-4 bg-[#F5F7FA] border-l-4 border-[#0B1F44] text-xs text-[#5A626A] space-y-1">
           <p className="font-semibold text-[#0B1F44]">Legal Entity Status Notice:</p>
@@ -194,7 +194,7 @@ export default function PrivacyPolicyPage() {
           9. Consent Management &amp; Withdrawal
         </h2>
         <p className="text-sm text-[#5A626A] leading-relaxed">
-          Where processing is grounded in your consent, you have the unconditional right to withdraw your consent at any time. To withdraw consent or request complete erasure of your submitted records, email <a href="mailto:privacy@wolvexistechnologies.com" className="text-[#2563EB] underline font-medium">privacy@wolvexistechnologies.com</a>. We will process your verified request within 30 days.
+          Where processing is grounded in your consent, you have the unconditional right to withdraw your consent at any time. To withdraw consent or request complete erasure of your submitted records, email <a href="mailto:privacy@wolvexistechnologies.cloud" className="text-[#2563EB] underline font-medium">privacy@wolvexistechnologies.cloud</a>. We will process your verified request within 30 days.
         </p>
       </section>
 
@@ -208,7 +208,7 @@ export default function PrivacyPolicyPage() {
         <div className="p-5 bg-[#F5F7FA] border border-[#E2E6EB] text-xs space-y-2 font-mono text-[#0B1F44]">
           <p><strong>Entity:</strong> Wolvexis Technologies (Independent Technology Company)</p>
           <p><strong>Compliance Desk:</strong> Privacy &amp; Data Protection</p>
-          <p><strong>Email:</strong> privacy@wolvexistechnologies.com / legal@wolvexistechnologies.com</p>
+          <p><strong>Email:</strong> privacy@wolvexistechnologies.cloud / legal@wolvexistechnologies.cloud</p>
           <p><strong>Response SLA:</strong> Official response within 48 to 72 business hours</p>
           <p><strong>Jurisdiction:</strong> Republic of India</p>
         </div>

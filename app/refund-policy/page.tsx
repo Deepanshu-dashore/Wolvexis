@@ -111,7 +111,7 @@ export default function RefundPolicyPage() {
           7. How to Submit a Refund or Cancellation Request
         </h2>
         <p className="text-sm text-[#5A626A] leading-relaxed">
-          To initiate a cancellation or refund request, submit an email to <a href="mailto:billing@wolvexistechnologies.com" className="text-[#2563EB] underline font-medium">billing@wolvexistechnologies.com</a> containing:
+          To initiate a cancellation or refund request, submit an email to <a href="mailto:billing@wolvexistechnologies.cloud" className="text-[#2563EB] underline font-medium">billing@wolvexistechnologies.cloud</a> containing:
         </p>
         <ul className="list-disc pl-5 space-y-1 text-xs text-[#5A626A]">
           <li>Full name and registered contact email.</li>
@@ -126,7 +126,7 @@ export default function RefundPolicyPage() {
         </h2>
         <div className="p-5 bg-[#F5F7FA] border border-[#E2E6EB] text-xs space-y-2 font-mono text-[#0B1F44]">
           <p><strong>Desk:</strong> Accounts &amp; Commercial Settlements</p>
-          <p><strong>Email:</strong> billing@wolvexistechnologies.com / contact@wolvexistechnologies.com</p>
+          <p><strong>Email:</strong> billing@wolvexistechnologies.cloud / contact@wolvexistechnologies.cloud</p>
           <p><strong>Acknowledgment SLA:</strong> Written acknowledgment within 24 business hours</p>
         </div>
       </section>

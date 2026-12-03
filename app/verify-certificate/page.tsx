@@ -219,7 +219,7 @@ function VerifyCertificateContent() {
                     <li>The certificate was issued prior to digital tracking or has been revoked for non-compliance.</li>
                   </ul>
                   <p className="pt-2">
-                    For manual verification requests by HR or institutional auditors, email <a href="mailto:certificates@wolvexistechnologies.com" className="text-[#0B1F44] font-semibold underline">certificates@wolvexistechnologies.com</a>.
+                    For manual verification requests by HR or institutional auditors, email <a href="mailto:certificates@wolvexistechnologies.cloud" className="text-[#0B1F44] font-semibold underline">certificates@wolvexistechnologies.cloud</a>.
                   </p>
                 </div>
               </div>

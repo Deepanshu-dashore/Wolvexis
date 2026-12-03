@@ -138,7 +138,7 @@ export default function CertificatePolicyPage() {
           6. Corrections &amp; Reissue Process
         </h2>
         <p className="text-sm text-[#5A626A] leading-relaxed">
-          If a certificate contains typographical errors (such as misspelled recipient name), the holder must submit a correction request within 30 days of issuance to <a href="mailto:certificates@wolvexistechnologies.com" className="text-[#2563EB] underline">certificates@wolvexistechnologies.com</a> along with supporting photo identification. Corrections are processed and re-issued within 5 business days free of charge.
+          If a certificate contains typographical errors (such as misspelled recipient name), the holder must submit a correction request within 30 days of issuance to <a href="mailto:certificates@wolvexistechnologies.cloud" className="text-[#2563EB] underline">certificates@wolvexistechnologies.cloud</a> along with supporting photo identification. Corrections are processed and re-issued within 5 business days free of charge.
         </p>
       </section>
 
@@ -161,8 +161,8 @@ export default function CertificatePolicyPage() {
         </h2>
         <div className="p-5 bg-[#F5F7FA] border border-[#E2E6EB] text-xs space-y-2 font-mono text-[#0B1F44]">
           <p><strong>Desk:</strong> Credential Integrity &amp; Verification Desk</p>
-          <p><strong>Email:</strong> certificates@wolvexistechnologies.com</p>
-          <p><strong>Lookup Portal:</strong> wolvexistechnologies.com/verify-certificate</p>
+          <p><strong>Email:</strong> certificates@wolvexistechnologies.cloud</p>
+          <p><strong>Lookup Portal:</strong> www.wolvexistechnologies.cloud/verify-certificate</p>
           <p><strong>Verification Response SLA:</strong> Instant online lookup / 24h manual audit response</p>
         </div>
       </section>

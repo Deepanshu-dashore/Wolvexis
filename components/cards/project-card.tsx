@@ -36,7 +36,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
       <div className="relative h-64 sm:h-72 w-full overflow-hidden bg-[#0A0D14]">
         <Image
           src={project.image}
-          alt={project.title}
+          alt={`${project.title} — ${project.category} software case study by Wolvexis Technologies`}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 50vw"
           className="object-cover opacity-90 transition-transform duration-700 ease-out group-hover:scale-105 group-hover:opacity-100"

@@ -13,7 +13,7 @@ export function InsightCard({ insight }: InsightCardProps) {
       <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-[#F5F7FA]">
         <Image
           src={insight.image}
-          alt={insight.title}
+          alt={`${insight.title} — Wolvexis Technologies engineering insight`}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"

@@ -5,11 +5,27 @@ import { ArrowUpRight, CheckCircle2, Layers, Cpu, Code2, Cloud, Workflow, Sparkl
 import { SERVICES, PROJECTS } from "@/lib/data/site-content"
 import { CtaBanner } from "@/components/sections/cta-banner"
 import { PageHero } from "@/components/layout/page-hero"
+import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
 
 export const metadata: Metadata = {
   title: "What We Do — Enterprise Engineering Capabilities",
   description:
-    "Explore Wolvexis Technologies' capabilities: Enterprise Software Development, Digital Product Engineering, Web & App Development, Cloud Architecture, Automation, and Technology Consulting.",
+    "Explore Wolvexis Technologies' capabilities: Enterprise Software Development, Digital Product Engineering, Web & App Development, Cloud Architecture, Business Process Automation, and Technology Consulting.",
+  alternates: {
+    canonical: `${SITE_URL}/what-we-do`,
+  },
+  openGraph: {
+    title: "What We Do — Enterprise Engineering Capabilities | Wolvexis Technologies",
+    description:
+      "Custom software platforms, SaaS product engineering, Next.js web applications, cloud-native backend systems, and automated workflows.",
+    url: `${SITE_URL}/what-we-do`,
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "Wolvexis Technologies Capabilities & Services" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "What We Do — Wolvexis Technologies",
+    images: [DEFAULT_OG_IMAGE],
+  },
 }
 
 export default function WhatWeDoPage() {
@@ -154,7 +170,7 @@ export default function WhatWeDoPage() {
                     <div className="relative aspect-4/3 w-full bg-[#F5F7FA] border border-[#E2E6EB] overflow-hidden shadow-sm group">
                       <Image
                         src={service.image}
-                        alt={service.title}
+                        alt={`${service.title} — enterprise software engineering by Wolvexis Technologies`}
                         fill
                         sizes="(max-width: 1024px) 100vw, 40vw"
                         className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"

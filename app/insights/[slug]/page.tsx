@@ -6,6 +6,7 @@ import { ArrowLeft, Clock, Calendar, User, ArrowUpRight } from "lucide-react"
 import { INSIGHTS } from "@/lib/data/site-content"
 import { CtaBanner } from "@/components/sections/cta-banner"
 import { PageHero } from "@/components/layout/page-hero"
+import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -27,9 +28,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
   }
 
+  const url = `${SITE_URL}/insights/${insight.id}`
+  const imageUrl = insight.image.startsWith("http") ? insight.image : `${SITE_URL}${insight.image}`
+
   return {
-    title: `${insight.title} — Insights | Wolvexis Technologies`,
+    title: `${insight.title} — Insights`,
     description: insight.summary,
+    alternates: { canonical: url },
+    openGraph: {
+      title: `${insight.title} | Wolvexis Technologies`,
+      description: insight.summary,
+      url,
+      type: "article",
+      authors: [insight.author.name],
+      images: [{ url: imageUrl || DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: insight.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: insight.title,
+      description: insight.summary,
+      images: [imageUrl || DEFAULT_OG_IMAGE],
+    },
   }
 }
 
@@ -43,8 +62,35 @@ export default async function InsightDetailPage({ params }: Props) {
 
   const relatedInsights = INSIGHTS.filter((i) => i.id !== insight.id)
 
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: insight.title,
+    description: insight.summary,
+    image: insight.image.startsWith("http") ? insight.image : `${SITE_URL}${insight.image}`,
+    datePublished: insight.publishedDate,
+    author: {
+      "@type": "Person",
+      name: insight.author.name,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Wolvexis Technologies",
+      url: SITE_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/company-logo.png`,
+      },
+    },
+    mainEntityOfPage: `${SITE_URL}/insights/${insight.id}`,
+  }
+
   return (
     <article className="flex flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
       {/* Editorial Article Header */}
       <PageHero
         badge={
@@ -91,7 +137,7 @@ export default async function InsightDetailPage({ params }: Props) {
               <div className="relative aspect-16/9 w-full bg-[#F5F7FA] border border-[#E2E6EB] overflow-hidden shadow-xs">
                 <Image
                   src={insight.image}
-                  alt={insight.title}
+                  alt={`${insight.title} — ${insight.category} article visual by Wolvexis Technologies`}
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 65vw"

@@ -15,7 +15,7 @@ export function CapabilityCard({ service }: CapabilityCardProps) {
       <div className="relative h-56 sm:h-64 w-full overflow-hidden bg-[#F5F7FA]">
         <Image
           src={service.image}
-          alt={service.title}
+          alt={`${service.title} capability at Wolvexis Technologies`}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"

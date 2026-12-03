@@ -51,8 +51,8 @@ export default function GrievancePage() {
           <div className="space-y-1.5 font-mono text-[12px]">
             <p><strong>Designation:</strong> Grievance Redressal &amp; Compliance Officer</p>
             <p><strong>Operating Entity:</strong> Wolvexis Technologies (Independent Technology Company)</p>
-            <p><strong>Official Email:</strong> <a href="mailto:grievance@wolvexistechnologies.com" className="text-[#2563EB] underline">grievance@wolvexistechnologies.com</a></p>
-            <p><strong>Alternate Legal Email:</strong> legal@wolvexistechnologies.com</p>
+            <p><strong>Official Email:</strong> <a href="mailto:grievance@wolvexistechnologies.cloud" className="text-[#2563EB] underline">grievance@wolvexistechnologies.cloud</a></p>
+            <p><strong>Alternate Legal Email:</strong> legal@wolvexistechnologies.cloud</p>
             <p><strong>Physical Address:</strong> [Registered Entity Address to be updated upon regulatory filing, India]</p>
             <p><strong>Operational Hours:</strong> Monday through Friday, 10:00 AM – 6:00 PM IST</p>
           </div>
@@ -126,22 +126,22 @@ export default function GrievancePage() {
             <tbody className="divide-y divide-[#E2E6EB] text-[#5A626A]">
               <tr>
                 <td className="p-3 font-semibold text-[#17191B]">General Inquiries &amp; Consultations</td>
-                <td className="p-3 font-mono">contact@wolvexistechnologies.com</td>
+                <td className="p-3 font-mono">contact@wolvexistechnologies.cloud</td>
                 <td className="p-3">24 business hours</td>
               </tr>
               <tr>
                 <td className="p-3 font-semibold text-[#17191B]">Data Protection &amp; Privacy Rights</td>
-                <td className="p-3 font-mono">privacy@wolvexistechnologies.com</td>
+                <td className="p-3 font-mono">privacy@wolvexistechnologies.cloud</td>
                 <td className="p-3">48 business hours</td>
               </tr>
               <tr>
                 <td className="p-3 font-semibold text-[#17191B]">Certificate Verification Inquiries</td>
-                <td className="p-3 font-mono">certificates@wolvexistechnologies.com</td>
+                <td className="p-3 font-mono">certificates@wolvexistechnologies.cloud</td>
                 <td className="p-3">24 business hours</td>
               </tr>
               <tr>
                 <td className="p-3 font-semibold text-[#17191B]">Legal, Copyright &amp; IP Notices</td>
-                <td className="p-3 font-mono">legal@wolvexistechnologies.com</td>
+                <td className="p-3 font-mono">legal@wolvexistechnologies.cloud</td>
                 <td className="p-3">48 business hours</td>
               </tr>
             </tbody>

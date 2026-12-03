@@ -9,6 +9,7 @@ import { Footer } from "@/components/layout/footer"
 import { IntroOverlay } from "@/components/ui/intro-overlay"
 import { ServiceOfferModal } from "@/components/ui/service-offer-modal"
 import { JsonLd } from "@/components/seo/json-ld"
+import { SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -31,13 +32,14 @@ const fontMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://wolvexistechnologies.cloud"),
+  metadataBase: new URL(SITE_URL),
   title: {
     template: "%s | Wolvexis Technologies",
     default: "Wolvexis Technologies — Engineering Tomorrow. Together.",
   },
   description:
     "Wolvexis Technologies is an independent software engineering company delivering enterprise point-of-sale systems, scalable cloud architectures, custom digital platforms, and disciplined engineering internship programs.",
+  applicationName: SITE_NAME,
   keywords: [
     "Wolvexis Technologies",
     "Wolvexis",
@@ -59,16 +61,16 @@ export const metadata: Metadata = {
     "MERN Stack Developer Internship",
     "Next.js Developer Internship",
   ],
-  authors: [{ name: "Wolvexis Technologies", url: "https://wolvexistechnologies.cloud" }],
-  creator: "Wolvexis Technologies",
-  publisher: "Wolvexis Technologies",
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
   formatDetection: {
     email: false,
     address: false,
     telephone: false,
   },
   alternates: {
-    canonical: "https://wolvexistechnologies.cloud",
+    canonical: SITE_URL,
   },
   robots: {
     index: true,
@@ -87,21 +89,14 @@ export const metadata: Metadata = {
     title: "Wolvexis Technologies — Engineering Tomorrow. Together.",
     description:
       "Independent software engineering company delivering enterprise point-of-sale systems, scalable cloud platforms, and practical engineering mentorship.",
-    url: "https://wolvexistechnologies.cloud",
-    siteName: "Wolvexis Technologies",
+    url: SITE_URL,
+    siteName: SITE_NAME,
     locale: "en_US",
     type: "website",
     images: [
       {
-        url: "https://wolvexistechnologies.cloud/og-image.png",
-        secureUrl: "https://wolvexistechnologies.cloud/og-image.png",
-        width: 1200,
-        height: 630,
-        type: "image/png",
-        alt: "Wolvexis Technologies — Engineering Tomorrow. Together.",
-      },
-      {
-        url: "/og-image.png",
+        url: DEFAULT_OG_IMAGE,
+        secureUrl: DEFAULT_OG_IMAGE,
         width: 1200,
         height: 630,
         type: "image/png",
@@ -116,18 +111,22 @@ export const metadata: Metadata = {
       "Independent software engineering company delivering enterprise point-of-sale systems, scalable cloud platforms, and practical engineering mentorship.",
     site: "@WolvexisTech",
     creator: "@WolvexisTech",
-    images: ["https://wolvexistechnologies.cloud/og-image.png"],
+    images: [DEFAULT_OG_IMAGE],
   },
   icons: {
-    icon: "/company-logo.png",
-    shortcut: "/company-logo.png",
-    apple: "/company-logo.png",
+    icon: [
+      { url: "/wolvexis-favicon-navy-512.png", type: "image/png", sizes: "512x512" },
+      { url: "/company-logo.png", type: "image/png" },
+    ],
+    shortcut: "/wolvexis-favicon-navy-512.png",
+    apple: "/wolvexis-favicon-navy-512.png",
   },
+  manifest: "/manifest.webmanifest",
   other: {
     "whatsapp:title": "Wolvexis Technologies — Engineering Tomorrow. Together.",
     "whatsapp:description":
       "Independent software engineering company delivering enterprise point-of-sale systems, scalable cloud architectures, and practical engineering mentorship.",
-    "whatsapp:image": "https://wolvexistechnologies.cloud/og-image.png",
+    "whatsapp:image": DEFAULT_OG_IMAGE,
   },
   category: "technology",
 }

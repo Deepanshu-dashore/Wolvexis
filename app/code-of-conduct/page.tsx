@@ -111,7 +111,7 @@ export default function CodeOfConductPage() {
         </h2>
         <div className="p-5 bg-[#F5F7FA] border border-[#E2E6EB] text-xs space-y-2 font-mono text-[#0B1F44]">
           <p><strong>Desk:</strong> Ethics &amp; Professional Conduct Committee</p>
-          <p><strong>Email:</strong> ethics@wolvexistechnologies.com / legal@wolvexistechnologies.com</p>
+          <p><strong>Email:</strong> ethics@wolvexistechnologies.cloud / legal@wolvexistechnologies.cloud</p>
           <p><strong>Investigation SLA:</strong> Initial review within 48 hours; formal report within 14 days</p>
         </div>
       </section>

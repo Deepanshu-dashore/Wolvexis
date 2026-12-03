@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import Image from "next/image"
 import {
@@ -30,6 +31,39 @@ import { StrokeText } from "@/components/ui/stroke-text"
 import { TypewriterText } from "@/components/ui/typing-text"
 import { ScrollVelocity } from "@/components/ui/scroll-velocity"
 import { StarBorder } from "@/components/ui/star-border"
+import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
+
+export const metadata: Metadata = {
+  title: "Wolvexis Technologies — Enterprise Software Engineering & Digital Solutions",
+  description:
+    "Wolvexis Technologies designs, builds, and modernizes enterprise software systems, scalable web platforms, cloud-native architectures, and intelligent automation worldwide.",
+  alternates: {
+    canonical: SITE_URL,
+  },
+  openGraph: {
+    title: "Wolvexis Technologies — Engineering Tomorrow. Together.",
+    description:
+      "Enterprise software development, digital product engineering, cloud-native backend systems, and technology consulting.",
+    url: SITE_URL,
+    siteName: "Wolvexis Technologies",
+    type: "website",
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: "Wolvexis Technologies — Engineering Tomorrow. Together.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Wolvexis Technologies — Engineering Tomorrow. Together.",
+    description:
+      "Enterprise software development, scalable web platforms, cloud architecture, and business automation.",
+    images: [DEFAULT_OG_IMAGE],
+  },
+}
 
 export default function HomePage() {
   const principleIcons = [

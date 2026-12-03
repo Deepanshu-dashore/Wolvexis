@@ -32,7 +32,7 @@ export default function CopyrightPolicyPage() {
           1. Ownership of Proprietary Assets
         </h2>
         <p className="text-sm text-[#5A626A] leading-relaxed">
-          Unless explicitly indicated otherwise, all content on <span className="font-mono text-xs text-[#0B1F44]">wolvexistechnologies.com</span>—including the corporate trade name &quot;Wolvexis Technologies&quot;, the &quot;W&quot; corporate monogram symbol, website UI layouts, editorial text, technical diagrams, software architecture documentation, and original graphics—is the intellectual property of Wolvexis Technologies, protected under the Indian Copyright Act, 1957, Trade Marks Act, 1999, and applicable international copyright treaties.
+          Unless explicitly indicated otherwise, all content on <span className="font-mono text-xs text-[#0B1F44]">www.wolvexistechnologies.cloud</span>—including the corporate trade name &quot;Wolvexis Technologies&quot;, the &quot;W&quot; corporate monogram symbol, website UI layouts, editorial text, technical diagrams, software architecture documentation, and original graphics—is the intellectual property of Wolvexis Technologies, protected under the Indian Copyright Act, 1957, Trade Marks Act, 1999, and applicable international copyright treaties.
         </p>
       </section>
 
@@ -103,7 +103,7 @@ export default function CopyrightPolicyPage() {
         </h2>
         <div className="p-5 bg-[#F5F7FA] border border-[#E2E6EB] text-xs space-y-2 font-mono text-[#0B1F44]">
           <p><strong>Desk:</strong> Intellectual Property &amp; Copyright Compliance</p>
-          <p><strong>Email:</strong> legal@wolvexistechnologies.com / copyright@wolvexistechnologies.com</p>
+          <p><strong>Email:</strong> legal@wolvexistechnologies.cloud / copyright@wolvexistechnologies.cloud</p>
           <p><strong>Takedown SLA:</strong> Initial review and acknowledgment within 48 business hours</p>
         </div>
       </section>

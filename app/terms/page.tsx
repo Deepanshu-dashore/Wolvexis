@@ -142,7 +142,7 @@ export default function TermsPage() {
         <div className="p-5 bg-[#F5F7FA] border border-[#E2E6EB] text-xs space-y-2 font-mono text-[#0B1F44]">
           <p><strong>Entity:</strong> Wolvexis Technologies</p>
           <p><strong>Legal Desk:</strong> Terms &amp; Commercial Compliance</p>
-          <p><strong>Email:</strong> legal@wolvexistechnologies.com / contact@wolvexistechnologies.com</p>
+          <p><strong>Email:</strong> legal@wolvexistechnologies.cloud / contact@wolvexistechnologies.cloud</p>
           <p><strong>Jurisdiction:</strong> Republic of India</p>
         </div>
       </section>

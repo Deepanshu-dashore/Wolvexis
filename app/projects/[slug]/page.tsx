@@ -25,6 +25,7 @@ import {
 import { PROJECTS } from "@/lib/data/site-content"
 import { SectionBadge } from "@/components/ui/section-badge"
 import { ProjectTechLoop } from "@/components/sections/project-tech-loop"
+import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -46,9 +47,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
   }
 
+  const url = `${SITE_URL}/projects/${project.id}`
+  const imageUrl = project.image.startsWith("http") ? project.image : `${SITE_URL}${project.image}`
+
   return {
-    title: `${project.title} — Case Study | Wolvexis Technologies`,
+    title: `${project.title} — Case Study`,
     description: project.summary,
+    alternates: { canonical: url },
+    openGraph: {
+      title: `${project.title} — Case Study | Wolvexis Technologies`,
+      description: project.summary,
+      url,
+      type: "article",
+      images: [{ url: imageUrl || DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: `${project.title} case study` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${project.title} — Wolvexis Technologies`,
+      description: project.summary,
+      images: [imageUrl || DEFAULT_OG_IMAGE],
+    },
   }
 }
 
@@ -65,8 +83,27 @@ export default async function ProjectDetailPage({ params }: Props) {
   const heroImageSrc = project.image
   const mobileImageSrc = isOmniPOS ? "/images/projects/omnipos-mobile.png" : project.image
 
+  const projectJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    name: project.title,
+    description: project.summary,
+    genre: project.category,
+    image: project.image.startsWith("http") ? project.image : `${SITE_URL}${project.image}`,
+    url: `${SITE_URL}/projects/${project.id}`,
+    creator: {
+      "@type": "Organization",
+      name: "Wolvexis Technologies",
+      url: SITE_URL,
+    },
+  }
+
   return (
     <div className="flex flex-col bg-white text-[#17191B]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(projectJsonLd) }}
+      />
       {/* ========================================================
           1. CLEAN WHITE HERO (MATCHING KITCHEN.CO REFERENCE)
       ======================================================== */}
@@ -128,7 +165,7 @@ export default async function ProjectDetailPage({ params }: Props) {
               <div className="relative w-full aspect-16/10 max-w-[560px] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl border border-slate-200/90 bg-[#F8FAFC] group flex items-center justify-center p-2">
                 <Image
                   src={heroImageSrc}
-                  alt={project.title}
+                  alt={`${project.title} — ${project.category} case study showcase by Wolvexis Technologies`}
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 560px"
@@ -477,7 +514,7 @@ export default async function ProjectDetailPage({ params }: Props) {
                 <div className="relative w-full max-w-[340px] aspect-3/4 rounded-3xl overflow-hidden shadow-2xl border border-white/15 bg-white/5 backdrop-blur-md group">
                   <Image
                     src={mobileImageSrc}
-                    alt="Mobile Command Center"
+                    alt={`${project.title} Mobile Command Center interface`}
                     fill
                     sizes="(max-width: 1024px) 100vw, 340px"
                     className="object-contain p-2 transition-transform duration-500 group-hover:scale-105"
@@ -499,7 +536,7 @@ export default async function ProjectDetailPage({ params }: Props) {
             <div className="relative w-48 h-36 sm:w-56 sm:h-44">
               <Image
                 src="/images/illustration-cta.svg"
-                alt="Get Started with Wolvexis Technologies"
+                alt="Start a custom enterprise software engineering project with Wolvexis Technologies"
                 fill
                 priority
                 className="object-contain"

@@ -141,7 +141,7 @@ const ItemCard: React.FC<{ item: CardSwapItem }> = ({ item }) => (
       )}
       {item.image && (
         <div className="card-swap-media">
-          <img src={item.image} alt={item.alt ?? item.title ?? ''} draggable={false} />
+          <img src={item.image} alt={item.alt || item.title || 'Wolvexis Technologies platform preview'} draggable={false} />
         </div>
       )}
     </div>

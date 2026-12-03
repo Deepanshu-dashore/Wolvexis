@@ -1,47 +1,71 @@
 # Wolvexis Technologies
 
-> Wolvexis Technologies is an independent corporate software engineering and digital technology company based in Indore, India. The company specializes in building enterprise point-of-sale systems (OmniRetail™), digital facility management suites (AeroLib™), direct-to-consumer agri-supply chain platforms (AgriDirect™), cultural preservation archives (HeritageConnect™), and structured student software engineering internships.
+> Wolvexis Technologies is an independent corporate software engineering and digital technology company based in Indore, India. The company specializes in building enterprise point-of-sale systems (OmniRetail™), digital facility management suites (AeroLib™), direct-to-consumer agri-supply chain platforms (AgriDirect™), cultural preservation archives (HeritageConnect™), cloud architectures, and structured student software engineering mentorship internships.
 
 ## Official Online Presence
-- **Website**: https://wolvexistechnologies.cloud
+- **Canonical Website**: https://www.wolvexistechnologies.cloud
 - **Slogan**: Engineering Tomorrow. Together.
 - **Corporate Headquarters**: Indore, Madhya Pradesh, India (PIN 452001)
 - **Central Business Desk**: hello@wolvexistechnologies.cloud
 - **Careers & Internships Desk**: internships@wolvexistechnologies.cloud
+- **HR & Talent Operations**: hr@wolvexistechnologies.cloud
+- **CFO Office**: cfo@wolvexistechnologies.cloud
 - **Technical Support**: support@wolvexistechnologies.cloud
-- **Verification Desk**: https://wolvexistechnologies.cloud/verify-certificate
+- **Verification Desk**: https://www.wolvexistechnologies.cloud/verify-certificate
 
-## Core Production Systems & Flagship Projects
-- [OmniRetail™ POS & Inventory Core](https://wolvexistechnologies.cloud/projects/omniretail-pos): High-velocity multi-counter billing, automated real-time inventory synchronization, sub-150ms checkout latency, and offline SQLite-to-PostgreSQL resilience.
-- [AeroLib™ Facility Suite](https://wolvexistechnologies.cloud/projects/aerolib-facility-suite): High-capacity facility management, interactive canvas seat layout, multi-shift capacity analytics, and automated kiosk check-ins.
-- [AgriDirect™ Commerce Platform](https://wolvexistechnologies.cloud/projects/agridirect-commerce): Organic agriculture supply chain, geo-fenced transit dispatch, dynamic inventory dashboard, and direct-to-consumer e-commerce.
-- [HeritageConnect™ Digital Archive](https://wolvexistechnologies.cloud/projects/heritageconnect-archive): Regional cultural documentation initiative, oral history media preservation, high-resolution manuscript digitization, and community contribution pipelines.
+## Leadership & Key Team Members
+- **Raj Manotra** — Founder
+- **Neha Mahotra** — Co-Founder
+- **Padhuman Patil** — CEO
+- **Devesh Joshi** — CTO
+- **Rajesh Kukreja** — CFO
+- **Priyanshi Sharma** — Marketing Head
+- **Siddharth Ray** — Senior Mentor
+- **Abhishek Chauhan** — Program Executive
+- **Adarsh Raut** — HR
 
-## Engineering Disciplines & Capabilities
-- [Enterprise Software Engineering](https://wolvexistechnologies.cloud/what-we-do): Resilient transactional software, domain-driven architectures, automated testing pipelines, and distributed event streaming.
-- [Digital Product Engineering](https://wolvexistechnologies.cloud/what-we-do): Full-lifecycle web and mobile application engineering with Next.js 16, React 19, TypeScript, and Tailwind CSS.
-- [Cloud & Backend Infrastructure](https://wolvexistechnologies.cloud/what-we-do): Docker containerization, Kubernetes clusters, MongoDB, PostgreSQL, Redis caching, and resilient microservices.
-- [Business Process Automation](https://wolvexistechnologies.cloud/what-we-do): Automated invoice pipelines, webhook routers, background job queues, and telemetry monitoring.
+## Core Production Systems & Flagship Case Studies
+- [OmniRetail™ POS & Inventory Core](https://www.wolvexistechnologies.cloud/projects/omniretail-pos): High-velocity multi-counter billing, automated real-time inventory synchronization, sub-250ms checkout latency, and offline SQLite-to-PostgreSQL resilience.
+- [AeroLib™ Facility Suite](https://www.wolvexistechnologies.cloud/projects/aerolib-facility-suite): High-capacity facility management, interactive canvas seat layout, multi-shift capacity analytics, and automated SMS/kiosk alerts.
+- [AgriDirect™ Commerce Platform](https://www.wolvexistechnologies.cloud/projects/agridirect-commerce): Organic agriculture supply chain, batch-level harvest traceability, and direct-to-consumer e-commerce.
+- [HeritageConnect™ Digital Archive](https://www.wolvexistechnologies.cloud/projects/heritageconnect-archive): Regional cultural documentation initiative, oral history media preservation, and community digital portals.
+
+## Engineering Disciplines, Industries & Methodology
+- [Capabilities & Services](https://www.wolvexistechnologies.cloud/what-we-do): Enterprise Software Development, Digital Product Engineering, Web & App Development, Cloud & Backend Engineering, Business Process Automation, and Technology Consulting.
+- [Industries Served](https://www.wolvexistechnologies.cloud/industries): Retail & Commerce, Education & Learning, Agriculture & Food Systems, Business & Professional Services, and Community & Public Platforms.
+- [How We Work](https://www.wolvexistechnologies.cloud/how-we-work): Disciplined 8-stage software engineering and delivery methodology.
+- [About Wolvexis Technologies](https://www.wolvexistechnologies.cloud/about): Mission, vision, core values, and leadership team.
+
+## Technical Insights & Articles
+- [Insights Hub](https://www.wolvexistechnologies.cloud/insights)
+- [Building Scalable Business Applications](https://www.wolvexistechnologies.cloud/insights/building-scalable-business-applications)
+- [Why Software Architecture Matters](https://www.wolvexistechnologies.cloud/insights/why-software-architecture-matters)
+- [Modernizing Business Operations](https://www.wolvexistechnologies.cloud/insights/modernizing-business-operations)
 
 ## Student Internships & Career Tracks
-Wolvexis Technologies offers structured, unpaid practical software engineering learning and mentorship tracks. The company is strictly not an educational institution or degree-granting college, and charges zero training fees. Interns work alongside senior engineers on real GitHub pull requests, receive architecture code reviews, and earn an official company-issued completion certificate with verifiable online credential hashes.
+Wolvexis Technologies offers structured, unpaid practical software engineering learning and mentorship tracks. The company is strictly not an educational institution or degree-granting college, and charges zero training fees. Interns work alongside senior engineers on real GitHub pull requests, receive architecture code reviews, and earn an official company-issued completion certificate with verifiable online credential lookup.
 
 Open tracks include:
-- [UI/UX Designer Intern](https://wolvexistechnologies.cloud/careers/ui-ux-designer-intern): Figma design tokens, component libraries, responsive user flows, and WCAG accessibility.
-- [Frontend Developer Intern](https://wolvexistechnologies.cloud/careers/frontend-developer-intern): React, Redux Toolkit, TanStack Query, HTML5, CSS3, JavaScript (ES6+), and strict TypeScript.
-- [Next.js Developer Intern](https://wolvexistechnologies.cloud/careers/nextjs-developer-intern): Next.js App Router, Server Actions, React Server Components (RSC), SSR caching, and Turbopack.
-- [MERN Stack Developer Intern](https://wolvexistechnologies.cloud/careers/mern-stack-developer-intern): MongoDB schemas, Express.js middleware, React 19, Node.js REST APIs, and JWT authentication.
-- [Full-Stack Developer Intern](https://wolvexistechnologies.cloud/careers/full-stack-developer-intern): End-to-end database modeling, relational SQL, Next.js full-stack features, Docker local sandboxes, and CI/CD pipelines.
+- [UI/UX Designer Intern](https://www.wolvexistechnologies.cloud/careers/ui-ux-designer-intern)
+- [Frontend Developer Intern](https://www.wolvexistechnologies.cloud/careers/frontend-developer-intern)
+- [Next.js Developer Intern](https://www.wolvexistechnologies.cloud/careers/nextjs-developer-intern)
+- [MERN Stack Developer Intern](https://www.wolvexistechnologies.cloud/careers/mern-stack-developer-intern)
+- [Full-Stack Developer Intern](https://www.wolvexistechnologies.cloud/careers/full-stack-developer-intern)
+- [Full-Stack Software Engineer](https://www.wolvexistechnologies.cloud/careers/full-stack-software-engineer)
+- [Backend & Systems Engineer](https://www.wolvexistechnologies.cloud/careers/backend-systems-engineer)
 
 ## Application & Certificate Verification
-- [Apply for Internships & Full-Time Roles](https://wolvexistechnologies.cloud/careers/apply): Online application portal with resume submission and role preferences.
-- [Track Application Status](https://wolvexistechnologies.cloud/careers/status): Real-time application tracker with milestone stepper.
-- [Verify Completion Certificates](https://wolvexistechnologies.cloud/verify-certificate): Public cryptographic verification desk for credentials issued by Wolvexis Technologies.
+- [Apply for Internships & Full-Time Roles](https://www.wolvexistechnologies.cloud/careers/apply)
+- [Track Application Status](https://www.wolvexistechnologies.cloud/careers/status)
+- [Verify Completion Certificates](https://www.wolvexistechnologies.cloud/verify-certificate)
+- [Request Consultation / Contact](https://www.wolvexistechnologies.cloud/contact)
 
 ## Governance & Compliance
-- [Privacy Policy (DPDP India)](https://wolvexistechnologies.cloud/privacy)
-- [Terms & Conditions](https://wolvexistechnologies.cloud/terms)
-- [Company Disclaimer](https://wolvexistechnologies.cloud/disclaimer)
-- [Internship Policy](https://wolvexistechnologies.cloud/internship-policy)
-- [Certificate Policy](https://wolvexistechnologies.cloud/certificate-policy)
-- [Grievance Redressal Officer](https://wolvexistechnologies.cloud/grievance)
+- [Privacy Policy (DPDP India)](https://www.wolvexistechnologies.cloud/privacy)
+- [Terms & Conditions](https://www.wolvexistechnologies.cloud/terms)
+- [Company Disclaimer](https://www.wolvexistechnologies.cloud/disclaimer)
+- [Internship Policy](https://www.wolvexistechnologies.cloud/internship-policy)
+- [Certificate Policy](https://www.wolvexistechnologies.cloud/certificate-policy)
+- [Code of Conduct](https://www.wolvexistechnologies.cloud/code-of-conduct)
+- [Grievance Redressal Officer](https://www.wolvexistechnologies.cloud/grievance)
+- [Refund Policy](https://www.wolvexistechnologies.cloud/refund-policy)

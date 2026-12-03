@@ -5,11 +5,27 @@ import { ArrowUpRight, CheckCircle2, AlertCircle } from "lucide-react"
 import { INDUSTRIES, PROJECTS } from "@/lib/data/site-content"
 import { CtaBanner } from "@/components/sections/cta-banner"
 import { PageHero } from "@/components/layout/page-hero"
+import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
 
 export const metadata: Metadata = {
   title: "Industries Served — Pragmatic Sector Solutions",
   description:
-    "Explore how Wolvexis Technologies addresses real-world operational challenges across Retail & Commerce, Education, Agriculture, Professional Services, and Public Platforms.",
+    "Explore how Wolvexis Technologies addresses real-world operational challenges across Retail & Commerce, Education, Agriculture, Business Services, and Community & Public Platforms.",
+  alternates: {
+    canonical: `${SITE_URL}/industries`,
+  },
+  openGraph: {
+    title: "Industries Served | Wolvexis Technologies",
+    description:
+      "Domain-focused software platforms for retail, education, agritech, professional services, and community publishing.",
+    url: `${SITE_URL}/industries`,
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "Industries Served by Wolvexis Technologies" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Industries Served — Wolvexis Technologies",
+    images: [DEFAULT_OG_IMAGE],
+  },
 }
 
 export default function IndustriesPage() {
@@ -116,7 +132,7 @@ export default function IndustriesPage() {
                     <div className="relative aspect-4/3 w-full bg-[#F5F7FA] border border-[#E2E6EB] overflow-hidden shadow-sm">
                       <Image
                         src={industry.image}
-                        alt={industry.title}
+                        alt={`${industry.title} — industry software solutions by Wolvexis Technologies`}
                         fill
                         sizes="(max-width: 1024px) 100vw, 40vw"
                         className="object-cover"

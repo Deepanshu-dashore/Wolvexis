@@ -7,6 +7,10 @@ import { AdminNav } from "./admin-nav"
 export const metadata = {
   title: "Admin Console | Wolvexis Technologies",
   description: "Executive operations, inquiries management, and candidate onboarding dashboard.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 }
 
 export default async function AdminLayout({

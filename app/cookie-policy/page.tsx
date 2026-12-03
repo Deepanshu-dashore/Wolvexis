@@ -121,8 +121,8 @@ export default function CookiePolicyPage() {
         </h2>
         <div className="p-5 bg-[#F5F7FA] border border-[#E2E6EB] text-xs space-y-2 font-mono text-[#0B1F44]">
           <p><strong>Desk:</strong> Data Protection &amp; Technical Privacy</p>
-          <p><strong>Email:</strong> privacy@wolvexistechnologies.com</p>
-          <p><strong>Corporate Portal:</strong> wolvexistechnologies.com</p>
+          <p><strong>Email:</strong> privacy@wolvexistechnologies.cloud</p>
+          <p><strong>Corporate Portal:</strong> www.wolvexistechnologies.cloud</p>
         </div>
       </section>
     </LegalPageLayout>

@@ -36,7 +36,7 @@ export function AccordionGallery({ items, className = "" }: AccordionGalleryProp
               {/* Background Project Image */}
               <Image
                 src={item.image}
-                alt={item.title}
+                alt={`${item.title} — Wolvexis Technologies visual showcase`}
                 fill
                 sizes="(max-width: 1200px) 75vw, 60vw"
                 className={`object-cover transition-all duration-700 ease-out ${
@@ -116,7 +116,7 @@ export function AccordionGallery({ items, className = "" }: AccordionGalleryProp
               {/* Background Image */}
               <Image
                 src={item.image}
-                alt={item.title}
+                alt={`${item.title} — Wolvexis Technologies visual showcase`}
                 fill
                 sizes="100vw"
                 className={`object-cover transition-transform duration-500 ${

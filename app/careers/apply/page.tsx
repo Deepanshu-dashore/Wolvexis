@@ -375,7 +375,7 @@ function ApplyForm() {
                       <div className="relative w-36 h-28 lg:w-44 lg:h-32 rounded-2xl overflow-hidden shadow-xs border border-slate-100 bg-slate-50">
                         <Image
                           src="/images/join-us-card.jpg"
-                          alt="Engineering at Wolvexis"
+                          alt="Software engineering collaboration and mentorship at Wolvexis Technologies"
                           fill
                           className="object-cover"
                         />

@@ -154,11 +154,11 @@ export function LegalPageLayout({
                 For DPDP rights, certificate queries, or legal notices, contact our compliance team.
               </p>
               <a
-                href="mailto:legal@wolvexistechnologies.com"
+                href="mailto:legal@wolvexistechnologies.cloud"
                 className="inline-flex items-center gap-1 text-[#2563EB] hover:text-[#1D4ED8] font-mono text-[11px] underline pt-1"
               >
                 <Mail className="w-3 h-3" />
-                <span>legal@wolvexistechnologies.com</span>
+                <span>legal@wolvexistechnologies.cloud</span>
               </a>
             </div>
           </aside>
