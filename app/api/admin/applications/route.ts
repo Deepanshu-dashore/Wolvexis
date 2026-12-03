@@ -104,6 +104,8 @@ export async function POST(request: Request) {
     const {
       candidateName,
       candidateEmail,
+      candidatePhone,
+      candidateAddress,
       roleTitle,
       type = "internship",
       internshipId,
@@ -112,12 +114,15 @@ export async function POST(request: Request) {
       endDate,
       duration,
       workMode,
+      workLocation,
       workSchedule,
+      compensation,
       reportingManager,
       mentorName,
       mentorEmail,
       submissionDeadline,
       joiningLetterUrl,
+      attachAutoOfferLetter = true,
     } = body
 
     if (!candidateName || !candidateEmail || !roleTitle) {
@@ -130,6 +135,8 @@ export async function POST(request: Request) {
     const emailResult = await sendCandidateOnboardingEmail({
       candidateName,
       candidateEmail,
+      candidatePhone,
+      candidateAddress,
       roleTitle,
       type,
       internshipId,
@@ -138,12 +145,15 @@ export async function POST(request: Request) {
       endDate,
       duration,
       workMode,
+      workLocation,
       workSchedule,
+      compensation,
       reportingManager,
       mentorName,
       mentorEmail,
       submissionDeadline,
       joiningLetterUrl,
+      attachAutoOfferLetter,
     })
 
     return NextResponse.json({

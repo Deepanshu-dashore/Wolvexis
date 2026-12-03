@@ -220,8 +220,8 @@ export async function sendCandidateOnboardingEmail(payload: OnboardingEmailPaylo
       html: onboarding.html,
     }
 
-    // Attach Joining Letter document: either admin-provided URL or dynamically generated PDF
-    if (payload.joiningLetterUrl) {
+    // Attach Joining Letter document: use custom URL if provided (and auto-generate isn't forced), otherwise dynamically generate 2-page PDF
+    if (payload.joiningLetterUrl && !payload.attachAutoOfferLetter) {
       emailParams.attachments = [
         {
           filename: `Wolvexis_Internship_Joining_Letter_${(payload.internshipId || "2026").replace(/[^a-zA-Z0-9]/g, "_")}.pdf`,
@@ -234,16 +234,21 @@ export async function sendCandidateOnboardingEmail(payload: OnboardingEmailPaylo
           referenceId: payload.internshipId || "WOL-INT-2026-001",
           candidateName: payload.candidateName,
           candidateEmail: payload.candidateEmail,
+          candidatePhone: payload.candidatePhone,
+          candidateAddress: payload.candidateAddress,
           roleTitle: payload.roleTitle,
           startDate: payload.startDate,
           endDate: payload.endDate,
           duration: payload.duration,
           workMode: payload.workMode,
+          workLocation: payload.workLocation,
+          compensation: payload.compensation,
           submissionDeadline: payload.submissionDeadline,
         })
+        const sanitizedCandidate = payload.candidateName.replace(/[^a-zA-Z0-9]/g, "_")
         emailParams.attachments = [
           {
-            filename: `Wolvexis_Internship_Joining_Letter_${(payload.internshipId || "2026").replace(/[^a-zA-Z0-9]/g, "_")}.pdf`,
+            filename: `Wolvexis_Offer_Letter_${sanitizedCandidate}.pdf`,
             content: Buffer.from(pdfBytes),
           },
         ]

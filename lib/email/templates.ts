@@ -380,6 +380,8 @@ export function renderInternalApplicationAlertEmail(data: CandidateApplicationEm
 export interface OnboardingEmailPayload {
   candidateName: string
   candidateEmail: string
+  candidatePhone?: string
+  candidateAddress?: string
   roleTitle: string
   type: "internship" | "full-time" | "job"
   internshipId?: string
@@ -388,12 +390,15 @@ export interface OnboardingEmailPayload {
   endDate?: string
   duration?: string
   workMode?: string
+  workLocation?: string
   workSchedule?: string
+  compensation?: string
   reportingManager?: string
   mentorName?: string
   mentorEmail?: string
   submissionDeadline?: string
   joiningLetterUrl?: string
+  attachAutoOfferLetter?: boolean
 }
 
 /**
