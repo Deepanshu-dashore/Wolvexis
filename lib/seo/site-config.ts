@@ -4,4 +4,5 @@ export const SITE_URL = (
 
 export const SITE_NAME = "Wolvexis Technologies"
 export const SITE_SLOGAN = "Engineering Tomorrow. Together."
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/opengraph-image`
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`
+export const COMPANY_LOGO_IMAGE = `${SITE_URL}/company-logo.png`

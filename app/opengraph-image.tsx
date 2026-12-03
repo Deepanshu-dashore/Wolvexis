@@ -1,4 +1,6 @@
 import { ImageResponse } from "next/og"
+import fs from "fs"
+import path from "path"
 
 export const alt = "Wolvexis Technologies — Engineering Tomorrow. Together."
 export const size = {
@@ -7,7 +9,24 @@ export const size = {
 }
 export const contentType = "image/png"
 
+function getLogoDataUri(): string | null {
+  try {
+    const logoPath = path.join(
+      process.cwd(),
+      "public",
+      "Comapny logo",
+      "01_primary_horizontal_transparent.png"
+    )
+    const buffer = fs.readFileSync(logoPath)
+    return `data:image/png;base64,${buffer.toString("base64")}`
+  } catch {
+    return null
+  }
+}
+
 export default function OpenGraphImage() {
+  const logoSrc = getLogoDataUri()
+
   return new ImageResponse(
     (
       <div
@@ -23,34 +42,31 @@ export default function OpenGraphImage() {
           fontFamily: "sans-serif",
         }}
       >
-        {/* Top Tag */}
+        {/* Top Tag & Real Company Logo */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "14px",
+              justifyContent: "center",
+              background: "#FFFFFF",
+              borderRadius: "20px",
+              padding: "16px 28px",
             }}
           >
-            <div
-              style={{
-                width: "44px",
-                height: "44px",
-                borderRadius: "10px",
-                background: "#5227FF",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontWeight: 800,
-                fontSize: "22px",
-                color: "#FFFFFF",
-              }}
-            >
-              W
-            </div>
-            <div style={{ fontSize: "22px", fontWeight: 700, letterSpacing: "0.04em" }}>
-              WOLVEXIS TECHNOLOGIES
-            </div>
+            {logoSrc ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={logoSrc}
+                alt="Wolvexis Technologies"
+                height={76}
+                style={{ objectFit: "contain" }}
+              />
+            ) : (
+              <div style={{ fontSize: "24px", fontWeight: 800, color: "#0B1F44" }}>
+                WOLVEXIS TECHNOLOGIES
+              </div>
+            )}
           </div>
 
           <div
