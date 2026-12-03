@@ -204,10 +204,10 @@ export function TeamQuotesSection() {
                     {item.avatarInitials}
                   </div>
                   <div className="min-w-0">
-                    <h4 className="font-heading font-bold text-xs sm:text-[13px] text-[#17191B] truncate">
+                    <h4 className="font-heading font-bold text-xs sm:text-[13px] text-[#17191B] leading-snug">
                       {item.name}
                     </h4>
-                    <p className="text-[11px] text-[#64748B] truncate">{item.role}</p>
+                    <p className="text-[11px] text-[#64748B] leading-snug">{item.role}</p>
                   </div>
                 </div>
 

@@ -214,22 +214,27 @@ export function TeamMembersSection() {
               </div>
 
               {/* Profile Details */}
-              <div className="p-6 flex-1 flex flex-col justify-between space-y-3.5 bg-white">
-                <div className="flex items-center justify-between gap-2.5">
-                  <h3 className="text-base sm:text-lg font-heading font-bold text-[#17191B] truncate">
+              <div className="p-6 flex-1 flex flex-col justify-between gap-4 bg-white">
+                <div className="space-y-2">
+                  <h3 className="text-lg font-heading font-bold text-[#17191B] leading-snug">
                     {member.name}
                   </h3>
 
-                  {/* Inline Highlighted Role Badge (no color change on hover) */}
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#5227FF]/[0.08] border border-[#5227FF]/20 text-[#5227FF] text-[10.5px] font-semibold uppercase tracking-wider shrink-0">
+                  <p className="text-xs text-[#5A626A] leading-relaxed font-light">
+                    {member.description}
+                  </p>
+                </div>
+
+                {/* Role shown cleanly in card footer so it never crowds or hides the member's name */}
+                <div className="pt-3.5 border-t border-[#F1F5F9] flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-[#94A3B8]">
+                    Role
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#5227FF]/[0.08] border border-[#5227FF]/20 text-[#5227FF] text-[10.5px] font-semibold uppercase tracking-wider">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#5227FF]" />
                     <span>{member.designation}</span>
                   </span>
                 </div>
-
-                <p className="text-xs text-[#5A626A] leading-relaxed font-light pt-3 border-t border-[#F1F5F9]">
-                  {member.description}
-                </p>
               </div>
             </article>
           ))}
