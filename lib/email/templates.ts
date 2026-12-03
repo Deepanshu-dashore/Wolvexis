@@ -385,6 +385,7 @@ export interface OnboardingEmailPayload {
   roleTitle: string
   type: "internship" | "full-time" | "job"
   internshipId?: string
+  issueDate?: string
   department?: string
   startDate?: string
   endDate?: string

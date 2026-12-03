@@ -232,6 +232,7 @@ export async function sendCandidateOnboardingEmail(payload: OnboardingEmailPaylo
       try {
         const pdfBytes = await generateOfferLetterPdf({
           referenceId: payload.internshipId || "WOL-INT-2026-001",
+          issueDate: payload.issueDate,
           candidateName: payload.candidateName,
           candidateEmail: payload.candidateEmail,
           candidatePhone: payload.candidatePhone,

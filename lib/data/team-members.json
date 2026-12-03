@@ -1,20 +1,20 @@
 [
   {
-    "id": "raj-manotra",
-    "name": "Raj Manotra",
+    "id": "ray-manotra",
+    "name": "Ray Manotra",
     "designation": "Founder",
     "category": "Founding & Executive",
-    "initials": "RM",
-    "icon": "user-lock-corner-bulk-sharp",
+    "initials": "AM",
+    "icon": "solar:flag-bold-duotone",
     "description": "Architect of Wolvexis Technologies' long-term vision, engineering standards, and mission to build dependable digital systems."
   },
   {
-    "id": "neha-mahotra",
-    "name": "Neha Mahotra",
+    "id": "neha-malhotra",
+    "name": "Neha Malhotra",
     "designation": "Co-Founder",
     "category": "Founding & Executive",
     "initials": "NM",
-    "icon": "user-lock-corner-duocolor",
+    "icon": "solar:users-group-rounded-bold-duotone",
     "description": "Co-directing strategic partnerships, organizational culture, and sustainable growth initiatives across core business verticals."
   },
   {
@@ -23,16 +23,16 @@
     "designation": "CEO",
     "category": "Executive Leadership",
     "initials": "PP",
-    "icon": "user-lock-corner-bulk-sharp",
+    "icon": "solar:chart-square-bold-duotone",
     "description": "Leading company-wide execution, client delivery governance, and strategic expansion into enterprise software markets."
   },
   {
-    "id": "devesh-joshi",
-    "name": "Devesh Joshi",
+    "id": "deven-joshi",
+    "name": "Deven Joshi",
     "designation": "CTO",
     "category": "Technology & Architecture",
     "initials": "DJ",
-    "icon": "user-edit-corner-bulk-sharp",
+    "icon": "solar:code-square-bold-duotone",
     "description": "Overseeing technical architecture, distributed infrastructure resilience, security practices, and engineering R&D."
   },
   {
@@ -41,7 +41,7 @@
     "designation": "CFO",
     "category": "Finance & Governance",
     "initials": "RK",
-    "icon": "user-lock-corner-duocolor",
+    "icon": "solar:wallet-money-bold-duotone",
     "description": "Managing financial strategy, operational sustainability, compliance frameworks, and capital allocation."
   },
   {
@@ -50,16 +50,16 @@
     "designation": "Marketing Head",
     "category": "Growth & Brand",
     "initials": "PS",
-    "icon": "user-phone-corner-duotone-round",
+    "icon": "solar:chart-2-bold-duotone",
     "description": "Driving brand positioning, client outreach strategy, and clear technical storytelling across digital channels."
   },
   {
-    "id": "siddharth-ray",
-    "name": "Siddharth Ray",
+    "id": "siddharth-roy",
+    "name": "Siddharth Roy",
     "designation": "Senior Mentor",
     "category": "Engineering & Mentorship",
     "initials": "SR",
-    "icon": "user-edit-corner-bulk-sharp",
+    "icon": "solar:lightbulb-bold-duotone",
     "description": "Guiding engineers and internship cohorts through production code reviews, system design, and real-world workflows."
   },
   {
@@ -68,7 +68,7 @@
     "designation": "Program Executive",
     "category": "Operations & Programs",
     "initials": "AC",
-    "icon": "user-phone-corner-duotone-round",
+    "icon": "solar:clipboard-list-bold-duotone",
     "description": "Coordinating structured internship tracks, delivery milestones, and seamless communication across project teams."
   },
   {
@@ -77,7 +77,7 @@
     "designation": "HR",
     "category": "People & Culture",
     "initials": "AR",
-    "icon": "user-phone-corner-duotone-round",
+    "icon": "solar:user-id-bold-duotone",
     "description": "Leading talent acquisition, candidate onboarding, and transparent people-first practices across the organization."
   }
 ]

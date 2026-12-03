@@ -18,6 +18,7 @@ import {
   UserCheck,
   Award,
   Download,
+  Eye,
 } from "lucide-react"
 
 interface ApplicationItem {
@@ -49,6 +50,7 @@ export default function AdminApplicationsPage() {
   // Onboarding Modal state
   const [onboardingCandidate, setOnboardingCandidate] = useState<ApplicationItem | null>(null)
   const [internshipId, setInternshipId] = useState("")
+  const [issueDate, setIssueDate] = useState("")
   const [department, setDepartment] = useState("Software Engineering & Product Development")
   const [workMode, setWorkMode] = useState("Remote [India]")
   const [workLocation, setWorkLocation] = useState("Remote / Indore Engineering Hub")
@@ -84,6 +86,13 @@ export default function AdminApplicationsPage() {
     setOnboardingCandidate(app)
     const suffix = app.referenceId ? app.referenceId.replace(/[^0-9]/g, "").slice(-4) : Math.random().toString(36).substring(2, 6).toUpperCase()
     setInternshipId(`WOL-INT-2026-${suffix || "0101"}`)
+    setIssueDate(
+      new Date().toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      })
+    )
     setDepartment(app.type === "internship" ? "Software Engineering & Product Development" : "Core Systems Engineering")
     setWorkMode("Remote [India]")
     setWorkLocation("Remote / Indore Engineering Hub")
@@ -111,6 +120,7 @@ export default function AdminApplicationsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           referenceId: internshipId,
+          issueDate,
           candidateName: onboardingCandidate.name,
           candidateEmail: onboardingCandidate.email,
           candidatePhone: onboardingCandidate.phone || "+91 98765 43210",
@@ -182,6 +192,57 @@ export default function AdminApplicationsPage() {
   const [sendingCert, setSendingCert] = useState(false)
   const [certSuccessMessage, setCertSuccessMessage] = useState("")
 
+  // View Application Details Modal state
+  const [viewingCandidate, setViewingCandidate] = useState<ApplicationItem | null>(null)
+  const [detailMentor, setDetailMentor] = useState("")
+  const [detailNotes, setDetailNotes] = useState("")
+  const [savingDetails, setSavingDetails] = useState(false)
+  const [detailsSavedMsg, setDetailsSavedMsg] = useState("")
+
+  const openDetailsModal = (app: ApplicationItem) => {
+    setViewingCandidate(app)
+    setDetailMentor(app.mentorAssigned || "")
+    setDetailNotes(app.internalNotes || "")
+    setDetailsSavedMsg("")
+  }
+
+  const handleSaveDetails = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!viewingCandidate) return
+    setSavingDetails(true)
+    setDetailsSavedMsg("")
+    try {
+      const res = await fetch("/api/admin/applications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: viewingCandidate._id,
+          status: viewingCandidate.status,
+          mentorAssigned: detailMentor,
+          internalNotes: detailNotes,
+        }),
+      })
+      if (res.ok) {
+        const updated = {
+          ...viewingCandidate,
+          mentorAssigned: detailMentor,
+          internalNotes: detailNotes,
+        }
+        setViewingCandidate(updated)
+        setApplications((prev) =>
+          prev.map((item) =>
+            item._id === viewingCandidate._id ? updated : item
+          )
+        )
+        setDetailsSavedMsg("Details & mentor notes saved.")
+      }
+    } catch (err) {
+      console.error(err)
+    } finally {
+      setSavingDetails(false)
+    }
+  }
+
   const fetchApplications = async () => {
     setLoading(true)
     try {
@@ -240,6 +301,7 @@ export default function AdminApplicationsPage() {
           roleTitle: onboardingCandidate.roleTitle,
           type: onboardingCandidate.type,
           internshipId,
+          issueDate,
           department,
           startDate,
           endDate,
@@ -534,7 +596,17 @@ export default function AdminApplicationsPage() {
               </div>
 
               {/* Action Buttons Row */}
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {/* View Application Details Button */}
+                <button
+                  type="button"
+                  onClick={() => openDetailsModal(app)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] border border-[#CBD5E1] text-xs font-semibold rounded-xl transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
+                >
+                  <Eye className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <span>View Details</span>
+                </button>
+
                 {/* Onboarding Email Trigger Button */}
                 <button
                   type="button"
@@ -566,466 +638,720 @@ export default function AdminApplicationsPage() {
         )}
       </div>
 
-      {/* Onboarding Welcome Email Modal */}
+      {/* Onboarding Welcome Email Modal (Stretched 2-to-3 Column Layout) */}
       {onboardingCandidate && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 space-y-6 shadow-2xl relative border border-[#E2E8F0]">
-              <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
-                <div>
-                    <span className="text-[11px] font-mono text-emerald-600 font-bold uppercase tracking-wider">
-                      Candidate Acceptance &amp; Onboarding
-                    </span>
-                    <h2 className="text-xl font-bold font-heading text-[#0F172A]">
-                      Dispatch Onboarding Welcome Email
-                    </h2>
-                </div>
-                <button
-                  onClick={closeOnboardingModal}
-                  className="text-[#64748B] hover:text-[#0F172A] font-bold text-xl p-1 cursor-pointer"
-                >
-                  &times;
-                </button>
+          <div className="bg-white rounded-3xl max-w-4xl lg:max-w-5xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 space-y-5 shadow-2xl relative border border-[#E2E8F0]">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
+              <div>
+                <span className="text-[11px] font-mono text-emerald-600 font-bold uppercase tracking-wider">
+                  Candidate Acceptance &amp; Onboarding
+                </span>
+                <h2 className="text-xl font-bold font-heading text-[#0F172A]">
+                  Dispatch Onboarding Welcome Email
+                </h2>
               </div>
+              <button
+                onClick={closeOnboardingModal}
+                className="text-[#64748B] hover:text-[#0F172A] font-bold text-xl p-1 cursor-pointer"
+              >
+                &times;
+              </button>
+            </div>
 
-              {onboardingSuccessMessage ? (
-                <div className="p-6 bg-emerald-50 border border-emerald-200 rounded-2xl text-center space-y-2">
-                  <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
-                  <p className="text-sm font-bold text-emerald-900">{onboardingSuccessMessage}</p>
+            {onboardingSuccessMessage ? (
+              <div className="p-6 bg-emerald-50 border border-emerald-200 rounded-2xl text-center space-y-2">
+                <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
+                <p className="text-sm font-bold text-emerald-900">{onboardingSuccessMessage}</p>
+              </div>
+            ) : (
+              <form onSubmit={handleSendOnboarding} className="space-y-4 text-xs">
+                {/* Candidate Summary Card (3-column strip on desktop) */}
+                <div className="bg-[#F8FAFC] p-4 rounded-2xl border border-[#E2E8F0] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <div>
+                    <span className="text-[10px] font-mono text-[#64748B] block">CANDIDATE</span>
+                    <strong className="text-sm text-[#0F172A]">{onboardingCandidate.name}</strong>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-mono text-[#64748B] block">EMAIL</span>
+                    <span className="text-[#2563EB] font-mono font-medium break-all">{onboardingCandidate.email}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-mono text-[#64748B] block">ROLE / TYPE</span>
+                    <span className="text-[#0F172A] font-semibold">
+                      {onboardingCandidate.roleTitle} ({onboardingCandidate.type})
+                    </span>
+                  </div>
                 </div>
-              ) : (
-                <form onSubmit={handleSendOnboarding} className="space-y-4 text-xs">
-                    {/* Candidate Summary Card */}
-                    <div className="bg-[#F8FAFC] p-4 rounded-2xl border border-[#E2E8F0] space-y-1.5">
-                      <div className="flex justify-between">
-                        <span className="text-[#64748B]">CANDIDATE:</span>
-                        <strong className="text-[#0F172A]">{onboardingCandidate.name}</strong>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-[#64748B]">EMAIL:</span>
-                        <span className="text-[#2563EB] font-mono font-medium">{onboardingCandidate.email}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-[#64748B]">ROLE / TYPE:</span>
-                        <span className="text-[#0F172A] font-semibold">
-                          {onboardingCandidate.roleTitle} ({onboardingCandidate.type})
+
+                {/* Grid of Fields (2 columns on tablet, 3 columns on desktop) */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  <div className="space-y-1">
+                    <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                      Internship / Track ID *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={internshipId}
+                      onChange={(e) => setInternshipId(e.target.value)}
+                      placeholder="WOL-INT-2026-XXXX"
+                      className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] font-mono focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                      Letter Issue Date *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={issueDate}
+                      onChange={(e) => setIssueDate(e.target.value)}
+                      placeholder="DD/MM/YYYY"
+                      className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] font-mono focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                      Department *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={department}
+                      onChange={(e) => setDepartment(e.target.value)}
+                      placeholder="Software Engineering & Product Development"
+                      className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                      Start Date *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={startDate}
+                      onChange={(e) => setStartDate(e.target.value)}
+                      placeholder="e.g. Next Monday / June 1, 2026"
+                      className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                      End Date / Duration *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={endDate}
+                      onChange={(e) => setEndDate(e.target.value)}
+                      placeholder="e.g. August 31, 2026 (3 Months)"
+                      className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                      Duration *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={duration}
+                      onChange={(e) => setDuration(e.target.value)}
+                      placeholder="e.g. 12 Weeks (3 Months)"
+                      className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                      Working Mode *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={workMode}
+                      onChange={(e) => setWorkMode(e.target.value)}
+                      placeholder="Remote / On-site / Hybrid"
+                      className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                      Work Location *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={workLocation}
+                      onChange={(e) => setWorkLocation(e.target.value)}
+                      placeholder="Remote / Indore Engineering Hub"
+                      className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                      Compensation / Stipend *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={compensation}
+                      onChange={(e) => setCompensation(e.target.value)}
+                      placeholder="Unpaid Practical Mentorship Track"
+                      className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                      Working Schedule *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={workSchedule}
+                      onChange={(e) => setWorkSchedule(e.target.value)}
+                      placeholder="Monday – Friday, 10:00 AM – 6:00 PM IST"
+                      className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                      Reporting Manager / Lead *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={reportingManager}
+                      onChange={(e) => setReportingManager(e.target.value)}
+                      placeholder="Siddharth Roy (Senior Engineering Lead)"
+                      className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                      Agreement Submission Deadline *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={submissionDeadline}
+                      onChange={(e) => setSubmissionDeadline(e.target.value)}
+                      placeholder="e.g. Within 3 business days / Friday 6 PM"
+                      className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                    />
+                  </div>
+                </div>
+
+                {/* Auto-Generate & Attach Dynamic Offer Letter Section */}
+                <div className="space-y-3 pt-3 border-t border-[#E2E8F0]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                      Offer / Joining Letter Attachment (PDF)
+                    </label>
+                    <span
+                      className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full border ${attachAutoOfferLetter
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : joiningLetterUrl
+                            ? "bg-blue-50 text-blue-700 border-blue-200"
+                            : "bg-slate-100 text-slate-600 border-slate-200"
+                        }`}
+                    >
+                      {attachAutoOfferLetter
+                        ? "Auto-Generated PDF Attached"
+                        : joiningLetterUrl
+                          ? "Custom PDF Attached"
+                          : "No File Attached"}
+                    </span>
+                  </div>
+
+                  {/* Primary Action Buttons: Auto-Generate Dynamic Letter + Preview/Download + Upload Custom */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleGenerateOfferLetter}
+                      disabled={generatingLetter}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0B1F44] hover:bg-[#132D5E] disabled:opacity-60 text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer"
+                    >
+                      {generatingLetter ? (
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#D4AF6A]" />
+                      ) : (
+                        <Sparkles className="w-3.5 h-3.5 text-[#D4AF6A]" />
+                      )}
+                      <span>
+                        {generatingLetter
+                          ? "Generating Letter..."
+                          : generatedPreviewUrl
+                            ? "Regenerate & Attach Letter"
+                            : "Auto-Generate & Attach Offer Letter"}
+                      </span>
+                    </button>
+
+                    <a
+                      href={
+                        generatedPreviewUrl ||
+                        `/api/admin/offer-letter?name=${encodeURIComponent(onboardingCandidate.name)}&email=${encodeURIComponent(onboardingCandidate.email)}&phone=${encodeURIComponent(onboardingCandidate.phone || "+91 98765 43210")}&role=${encodeURIComponent(onboardingCandidate.roleTitle)}&referenceId=${encodeURIComponent(internshipId)}&issueDate=${encodeURIComponent(issueDate)}&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}&duration=${encodeURIComponent(duration)}&workMode=${encodeURIComponent(workMode)}&workLocation=${encodeURIComponent(workLocation)}&compensation=${encodeURIComponent(compensation)}&deadline=${encodeURIComponent(submissionDeadline)}`
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#EFF6FF] hover:bg-blue-100 text-[#1D4ED8] border border-blue-200 text-xs font-semibold rounded-xl transition-colors"
+                    >
+                      <span>Preview PDF</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+
+                    {generatedPreviewUrl && (
+                      <a
+                        href={generatedPreviewUrl}
+                        download={`Wolvexis_Offer_Letter_${onboardingCandidate.name.replace(/[^a-zA-Z0-9]/g, "_")}.pdf`}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold rounded-xl transition-colors"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>Download</span>
+                      </a>
+                    )}
+
+                    <label className="px-3 py-2 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] text-xs font-semibold rounded-xl border border-[#CBD5E1] cursor-pointer inline-flex items-center gap-1.5 shrink-0 shadow-2xs">
+                      <FileText className="w-3.5 h-3.5 text-[#64748B]" />
+                      <span>{uploadingLetter ? "Uploading..." : "Upload Custom PDF"}</span>
+                      <input
+                        type="file"
+                        accept=".pdf,.doc,.docx"
+                        className="hidden"
+                        onChange={(e) => {
+                          if (e.target.files && e.target.files[0]) {
+                            handleJoiningLetterUpload(e.target.files[0])
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+
+                  {/* Custom URL Fallback / Status Feedback */}
+                  {attachAutoOfferLetter ? (
+                    <div className="p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl flex items-center justify-between gap-2 text-[11px] text-emerald-900">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                        <span className="truncate font-medium">
+                          Dynamic 2-page Offer Letter &amp; Terms PDF ({internshipId}) will be generated and attached automatically on send.
                         </span>
                       </div>
                     </div>
-
-                    {/* Grid of Fields */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                      <div className="space-y-1">
-                        <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
-                          Internship / Track ID *
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={internshipId}
-                          onChange={(e) => setInternshipId(e.target.value)}
-                          placeholder="WOL-INT-2026-XXXX"
-                          className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] font-mono focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                        />
-                      </div>
-
-                        <div className="space-y-1">
-                          <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
-                            Department *
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            value={department}
-                            onChange={(e) => setDepartment(e.target.value)}
-                            placeholder="Software Engineering & Product Development"
-                            className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                          />
-                        </div>
-
-                        <div className="space-y-1">
-                          <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
-                            Start Date *
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            value={startDate}
-                            onChange={(e) => setStartDate(e.target.value)}
-                            placeholder="e.g. Next Monday / June 1, 2026"
-                            className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                          />
-                        </div>
-
-                        <div className="space-y-1">
-                          <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
-                            End Date / Duration *
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            value={endDate}
-                            onChange={(e) => setEndDate(e.target.value)}
-                            placeholder="e.g. August 31, 2026 (3 Months)"
-                            className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                          />
-                        </div>
-
-                        <div className="space-y-1">
-                          <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
-                            Duration *
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            value={duration}
-                            onChange={(e) => setDuration(e.target.value)}
-                            placeholder="e.g. 12 Weeks (3 Months)"
-                            className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                          />
-                        </div>
-
-                        <div className="space-y-1">
-                          <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
-                            Working Mode *
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            value={workMode}
-                            onChange={(e) => setWorkMode(e.target.value)}
-                            placeholder="Remote / On-site / Hybrid"
-                            className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                          />
-                        </div>
-
-                        <div className="space-y-1">
-                          <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
-                            Work Location *
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            value={workLocation}
-                            onChange={(e) => setWorkLocation(e.target.value)}
-                            placeholder="Remote / Indore Engineering Hub"
-                            className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                          />
-                        </div>
-
-                        <div className="space-y-1">
-                          <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
-                            Compensation / Stipend *
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            value={compensation}
-                            onChange={(e) => setCompensation(e.target.value)}
-                            placeholder="Unpaid Practical Mentorship Track"
-                            className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                          />
-                        </div>
-
-                        <div className="space-y-1">
-                          <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
-                            Working Schedule *
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            value={workSchedule}
-                            onChange={(e) => setWorkSchedule(e.target.value)}
-                            placeholder="Monday – Friday, 10:00 AM – 6:00 PM IST"
-                            className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                          />
-                        </div>
-
-                        <div className="space-y-1">
-                          <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
-                            Reporting Manager / Lead *
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            value={reportingManager}
-                            onChange={(e) => setReportingManager(e.target.value)}
-                            placeholder="Siddharth Roy (Senior Engineering Lead)"
-                            className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                          />
-                        </div>
-
-                        <div className="space-y-1 sm:col-span-2">
-                          <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
-                            Agreement Submission Deadline *
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            value={submissionDeadline}
-                            onChange={(e) => setSubmissionDeadline(e.target.value)}
-                            placeholder="e.g. Within 3 business days / Friday 6 PM"
-                            className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                          />
-                        </div>
-                      </div>
-
-                        {/* Auto-Generate & Attach Dynamic Offer Letter Section */}
-                        <div className="space-y-3 pt-3 border-t border-[#E2E8F0]">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
-                              Offer / Joining Letter Attachment (PDF)
-                            </label>
-                            <span
-                              className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full border ${
-                                attachAutoOfferLetter
-                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                  : joiningLetterUrl
-                                  ? "bg-blue-50 text-blue-700 border-blue-200"
-                                  : "bg-slate-100 text-slate-600 border-slate-200"
-                              }`}
-                            >
-                              {attachAutoOfferLetter
-                                ? "Auto-Generated PDF Attached"
-                                : joiningLetterUrl
-                                ? "Custom PDF Attached"
-                                : "No File Attached"}
-                            </span>
-                          </div>
-
-                          {/* Primary Action Buttons: Auto-Generate Dynamic Letter + Preview/Download + Upload Custom */}
-                          <div className="flex flex-wrap items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={handleGenerateOfferLetter}
-                              disabled={generatingLetter}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0B1F44] hover:bg-[#132D5E] disabled:opacity-60 text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer"
-                            >
-                              {generatingLetter ? (
-                                <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#D4AF6A]" />
-                              ) : (
-                                <Sparkles className="w-3.5 h-3.5 text-[#D4AF6A]" />
-                              )}
-                              <span>
-                                {generatingLetter
-                                  ? "Generating Letter..."
-                                  : generatedPreviewUrl
-                                  ? "Regenerate & Attach Letter"
-                                  : "Auto-Generate & Attach Offer Letter"}
-                              </span>
-                            </button>
-
-                            <a
-                              href={
-                                generatedPreviewUrl ||
-                                `/api/admin/offer-letter?name=${encodeURIComponent(onboardingCandidate.name)}&email=${encodeURIComponent(onboardingCandidate.email)}&phone=${encodeURIComponent(onboardingCandidate.phone || "+91 98765 43210")}&role=${encodeURIComponent(onboardingCandidate.roleTitle)}&referenceId=${encodeURIComponent(internshipId)}&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}&duration=${encodeURIComponent(duration)}&workMode=${encodeURIComponent(workMode)}&workLocation=${encodeURIComponent(workLocation)}&compensation=${encodeURIComponent(compensation)}&deadline=${encodeURIComponent(submissionDeadline)}`
-                              }
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#EFF6FF] hover:bg-blue-100 text-[#1D4ED8] border border-blue-200 text-xs font-semibold rounded-xl transition-colors"
-                            >
-                              <span>Preview PDF</span>
-                              <ExternalLink className="w-3 h-3" />
-                            </a>
-
-                            {generatedPreviewUrl && (
-                              <a
-                                href={generatedPreviewUrl}
-                                download={`Wolvexis_Offer_Letter_${onboardingCandidate.name.replace(/[^a-zA-Z0-9]/g, "_")}.pdf`}
-                                className="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold rounded-xl transition-colors"
-                              >
-                                <Download className="w-3.5 h-3.5" />
-                                <span>Download</span>
-                              </a>
-                            )}
-
-                            <label className="px-3 py-2 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] text-xs font-semibold rounded-xl border border-[#CBD5E1] cursor-pointer inline-flex items-center gap-1.5 shrink-0 shadow-2xs">
-                              <FileText className="w-3.5 h-3.5 text-[#64748B]" />
-                              <span>{uploadingLetter ? "Uploading..." : "Upload Custom PDF"}</span>
-                              <input
-                                type="file"
-                                accept=".pdf,.doc,.docx"
-                                className="hidden"
-                                onChange={(e) => {
-                                  if (e.target.files && e.target.files[0]) {
-                                    handleJoiningLetterUpload(e.target.files[0])
-                                  }
-                                }}
-                              />
-                            </label>
-                          </div>
-
-                          {/* Custom URL Fallback / Status Feedback */}
-                          {attachAutoOfferLetter ? (
-                            <div className="p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl flex items-center justify-between gap-2 text-[11px] text-emerald-900">
-                              <div className="flex items-center gap-2 min-w-0">
-                                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                                <span className="truncate font-medium">
-                                  Dynamic 2-page Offer Letter &amp; Terms PDF ({internshipId}) will be generated and attached automatically on send.
-                                </span>
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="space-y-1.5">
-                              <input
-                                type="url"
-                                placeholder="Custom PDF URL (or click Auto-Generate Offer Letter above)"
-                                value={joiningLetterUrl}
-                                onChange={(e) => {
-                                  setJoiningLetterUrl(e.target.value)
-                                  setAttachAutoOfferLetter(!e.target.value.trim())
-                                }}
-                                className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] font-mono focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                              />
-                              {joiningLetterFileName && (
-                                <p className="text-[11px] text-emerald-700 flex items-center gap-1">
-                                  <CheckCircle2 className="w-3.5 h-3.5" />
-                                  <span>Custom file attached: {joiningLetterFileName}</span>
-                                </p>
-                              )}
-                            </div>
-                          )}
-                        </div>
-
-                        <p className="text-[11px] text-[#64748B] leading-relaxed pt-1">
-                          Clicking below will dispatch the official Wolvexis Onboarding Welcome Email with attached Offer Letter &amp; Agreement PDF to <strong className="text-[#0F172A]">{onboardingCandidate.email}</strong>, automatically updating their status to &quot;Accepted&quot;.
+                  ) : (
+                    <div className="space-y-1.5">
+                      <input
+                        type="url"
+                        placeholder="Custom PDF URL (or click Auto-Generate Offer Letter above)"
+                        value={joiningLetterUrl}
+                        onChange={(e) => {
+                          setJoiningLetterUrl(e.target.value)
+                          setAttachAutoOfferLetter(!e.target.value.trim())
+                        }}
+                        className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] font-mono focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                      />
+                      {joiningLetterFileName && (
+                        <p className="text-[11px] text-emerald-700 flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>Custom file attached: {joiningLetterFileName}</span>
                         </p>
-
-                        <div className="flex items-center justify-between pt-4 border-t border-[#E2E8F0]">
-                          <button
-                            type="button"
-                            onClick={closeOnboardingModal}
-                            className="px-4 py-2 text-xs font-semibold text-[#64748B] hover:text-[#0F172A] cursor-pointer"
-                          >
-                            Cancel
-                          </button>
-                          <button
-                            type="submit"
-                            disabled={sendingOnboarding || generatingLetter}
-                            className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs inline-flex items-center gap-2 cursor-pointer transition-colors"
-                          >
-                            {sendingOnboarding
-                              ? "Generating PDF & Sending..."
-                              : "Send Onboarding Email + Offer Letter"}
-                            <Send className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </form>
-            )}
-                    </div>
-                  </div>
-      )}
-
-                  {/* Certificate of Completion Modal */}
-                  {certificateCandidate && (
-                    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-                      <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl relative border border-[#E2E8F0]">
-                        <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
-                          <div>
-                            <span className="text-[11px] font-mono text-[#D4AF6A] font-bold uppercase">
-                              Official Completion Credential
-                            </span>
-                            <h2 className="text-xl font-bold font-heading text-[#0F172A]">
-                              Award &amp; Email Certificate
-                            </h2>
-                          </div>
-                          <button
-                            onClick={() => setCertificateCandidate(null)}
-                            className="text-[#64748B] hover:text-[#0F172A] font-bold text-lg p-1"
-                          >
-                            &times;
-                          </button>
-                        </div>
-
-                        {certSuccessMessage ? (
-                          <div className="p-6 bg-emerald-50 border border-emerald-200 rounded-2xl text-center space-y-2">
-                            <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
-                            <p className="text-sm font-bold text-emerald-900">{certSuccessMessage}</p>
-                          </div>
-                        ) : (
-                          <form onSubmit={handleSendCertificate} className="space-y-4 text-xs">
-                            <div className="bg-[#F8FAFC] p-4 rounded-xl border border-[#E2E8F0] space-y-2">
-                              <div className="flex justify-between">
-                                <span className="text-[#64748B]">RECIPIENT:</span>
-                                <strong className="text-[#0F172A]">{certificateCandidate.name}</strong>
-                              </div>
-                              <div className="flex justify-between">
-                                <span className="text-[#64748B]">EMAIL:</span>
-                                <span className="text-[#2563EB] font-mono">{certificateCandidate.email}</span>
-                              </div>
-                              <div className="flex justify-between">
-                                <span className="text-[#64748B]">TRACK:</span>
-                                <span className="text-[#0F172A] font-semibold">
-                                  {certificateCandidate.roleTitle}
-                                </span>
-                              </div>
-                            </div>
-
-                            <div className="space-y-1.5">
-                              <label className="font-mono font-semibold uppercase text-[#334155] block">
-                                Certificate Verification ID *
-                              </label>
-                              <input
-                                type="text"
-                                required
-                                value={certId}
-                                onChange={(e) => setCertId(e.target.value)}
-                                className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs font-mono font-bold text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                              />
-                            </div>
-
-                            <div className="space-y-1.5">
-                              <label className="font-mono font-semibold uppercase text-[#334155] block">
-                                Supervising Mentor
-                              </label>
-                              <input
-                                type="text"
-                                required
-                                value={certMentor}
-                                onChange={(e) => setCertMentor(e.target.value)}
-                                className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                              />
-                            </div>
-
-                            <div className="space-y-1.5">
-                              <label className="font-mono font-semibold uppercase text-[#334155] block">
-                                Verified Competencies &amp; Skills
-                              </label>
-                              <input
-                                type="text"
-                                required
-                                value={certSkills}
-                                onChange={(e) => setCertSkills(e.target.value)}
-                                className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                              />
-                            </div>
-
-                            <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900 leading-relaxed">
-                              Candidate will receive the formal Wolvexis Certificate of Completion with a direct verification link to: <br />
-                              <span className="font-mono text-emerald-800 font-bold">/verify-certificate?id={certId}</span>
-                            </div>
-
-                            <div className="flex items-center justify-between pt-4 border-t border-[#E2E8F0]">
-                              <button
-                                type="button"
-                                onClick={() => setCertificateCandidate(null)}
-                                className="px-4 py-2 text-xs font-semibold text-[#64748B] hover:text-[#0F172A]"
-                              >
-                                Cancel
-                              </button>
-                              <button
-                                type="submit"
-                                disabled={sendingCert}
-                                className="px-6 py-2.5 bg-[#0B1F44] hover:bg-[#153268] disabled:bg-slate-400 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs inline-flex items-center gap-2 cursor-pointer"
-                              >
-                                {sendingCert ? "Sending Certificate..." : "Dispatch Certificate"}
-                                <Award className="w-3.5 h-3.5 text-[#D4AF6A]" />
-                              </button>
-                            </div>
-                          </form>
-                        )}
-                      </div>
+                      )}
                     </div>
                   )}
                 </div>
-              )
-              }
+
+                <p className="text-[11px] text-[#64748B] leading-relaxed pt-1">
+                  Clicking below will dispatch the official Wolvexis Onboarding Welcome Email with attached Offer Letter &amp; Agreement PDF to <strong className="text-[#0F172A]">{onboardingCandidate.email}</strong>, automatically updating their status to &quot;Accepted&quot;.
+                </p>
+
+                <div className="flex items-center justify-between pt-4 border-t border-[#E2E8F0]">
+                  <button
+                    type="button"
+                    onClick={closeOnboardingModal}
+                    className="px-4 py-2 text-xs font-semibold text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={sendingOnboarding || generatingLetter}
+                    className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs inline-flex items-center gap-2 cursor-pointer transition-colors"
+                  >
+                    {sendingOnboarding
+                      ? "Generating PDF & Sending..."
+                      : "Send Onboarding Email + Offer Letter"}
+                    <Send className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Certificate of Completion Modal */}
+      {certificateCandidate && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl relative border border-[#E2E8F0]">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
+              <div>
+                <span className="text-[11px] font-mono text-[#D4AF6A] font-bold uppercase">
+                  Official Completion Credential
+                </span>
+                <h2 className="text-xl font-bold font-heading text-[#0F172A]">
+                  Award &amp; Email Certificate
+                </h2>
+              </div>
+              <button
+                onClick={() => setCertificateCandidate(null)}
+                className="text-[#64748B] hover:text-[#0F172A] font-bold text-lg p-1"
+              >
+                &times;
+              </button>
+            </div>
+
+            {certSuccessMessage ? (
+              <div className="p-6 bg-emerald-50 border border-emerald-200 rounded-2xl text-center space-y-2">
+                <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
+                <p className="text-sm font-bold text-emerald-900">{certSuccessMessage}</p>
+              </div>
+            ) : (
+              <form onSubmit={handleSendCertificate} className="space-y-4 text-xs">
+                <div className="bg-[#F8FAFC] p-4 rounded-xl border border-[#E2E8F0] space-y-2">
+                  <div className="flex justify-between">
+                    <span className="text-[#64748B]">RECIPIENT:</span>
+                    <strong className="text-[#0F172A]">{certificateCandidate.name}</strong>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-[#64748B]">EMAIL:</span>
+                    <span className="text-[#2563EB] font-mono">{certificateCandidate.email}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-[#64748B]">TRACK:</span>
+                    <span className="text-[#0F172A] font-semibold">
+                      {certificateCandidate.roleTitle}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block">
+                    Certificate Verification ID *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={certId}
+                    onChange={(e) => setCertId(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs font-mono font-bold text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block">
+                    Supervising Mentor
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={certMentor}
+                    onChange={(e) => setCertMentor(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block">
+                    Verified Competencies &amp; Skills
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={certSkills}
+                    onChange={(e) => setCertSkills(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900 leading-relaxed">
+                  Candidate will receive the formal Wolvexis Certificate of Completion with a direct verification link to: <br />
+                  <span className="font-mono text-emerald-800 font-bold">/verify-certificate?id={certId}</span>
+                </div>
+
+                <div className="flex items-center justify-between pt-4 border-t border-[#E2E8F0]">
+                  <button
+                    type="button"
+                    onClick={() => setCertificateCandidate(null)}
+                    className="px-4 py-2 text-xs font-semibold text-[#64748B] hover:text-[#0F172A]"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={sendingCert}
+                    className="px-6 py-2.5 bg-[#0B1F44] hover:bg-[#153268] disabled:bg-slate-400 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs inline-flex items-center gap-2 cursor-pointer"
+                  >
+                    {sendingCert ? "Sending Certificate..." : "Dispatch Certificate"}
+                    <Award className="w-3.5 h-3.5 text-[#D4AF6A]" />
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* View Application Details Modal */}
+      {viewingCandidate && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setViewingCandidate(null)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 space-y-6 shadow-2xl relative border border-[#E2E8F0]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] font-mono font-bold text-[#2563EB] bg-blue-50 px-2.5 py-0.5 rounded">
+                    {viewingCandidate.referenceId}
+                  </span>
+                  <span
+                    className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded ${viewingCandidate.type === "internship"
+                        ? "bg-amber-50 text-amber-800 border border-amber-200"
+                        : "bg-purple-50 text-purple-800 border border-purple-200"
+                      }`}
+                  >
+                    {viewingCandidate.type}
+                  </span>
+                  <span className="text-[11px] font-mono text-[#64748B]">
+                    Applied: {new Date(viewingCandidate.createdAt).toLocaleString()}
+                  </span>
+                </div>
+                <h2 className="text-xl sm:text-2xl font-bold font-heading text-[#0F172A]">
+                  {viewingCandidate.name}
+                </h2>
+                <p className="text-xs font-semibold text-[#475569]">
+                  {viewingCandidate.roleTitle}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewingCandidate(null)}
+                className="text-[#64748B] hover:text-[#0F172A] font-bold text-xl p-1 cursor-pointer"
+              >
+                &times;
+              </button>
+            </div>
+
+            {/* Contact & Status Summary Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#F8FAFC] p-4 rounded-2xl border border-[#E2E8F0] text-xs">
+              <div>
+                <span className="text-[10px] font-mono text-[#64748B] block">EMAIL</span>
+                <a
+                  href={`mailto:${viewingCandidate.email}`}
+                  className="font-mono font-semibold text-[#2563EB] hover:underline break-all"
+                >
+                  {viewingCandidate.email}
+                </a>
+              </div>
+              <div>
+                <span className="text-[10px] font-mono text-[#64748B] block">PHONE</span>
+                <span className="font-mono font-semibold text-[#0F172A]">
+                  {viewingCandidate.phone || "Not provided"}
+                </span>
+              </div>
+              <div>
+                <span className="text-[10px] font-mono text-[#64748B] block mb-1">CURRENT STATUS</span>
+                <select
+                  value={viewingCandidate.status}
+                  onChange={(e) => {
+                    const nextStatus = e.target.value as ApplicationItem["status"]
+                    setViewingCandidate({ ...viewingCandidate, status: nextStatus })
+                    handleUpdateStatus(viewingCandidate._id, nextStatus)
+                  }}
+                  className="w-full text-xs font-mono font-bold uppercase px-2.5 py-1 rounded-lg border border-[#CBD5E1] bg-white text-[#0F172A] cursor-pointer focus:outline-none"
+                >
+                  <option value="submitted">Submitted</option>
+                  <option value="under_review">Under Review</option>
+                  <option value="interview">Interview</option>
+                  <option value="accepted">Accepted</option>
+                  <option value="rejected">Rejected</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Candidate Links Bar */}
+            <div className="space-y-2">
+              <span className="text-[11px] font-mono font-bold uppercase text-[#334155] block">
+                Resume &amp; Profile Links
+              </span>
+              <div className="flex flex-wrap items-center gap-2.5 text-xs">
+                {viewingCandidate.resumeUrl && (
+                  <a
+                    href={viewingCandidate.resumeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-semibold rounded-xl transition-colors"
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    <span>Open Resume / CV</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+                {viewingCandidate.githubUrl && (
+                  <a
+                    href={viewingCandidate.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#334155] font-medium rounded-xl"
+                  >
+                    <span>GitHub Profile</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+                {viewingCandidate.linkedinUrl && (
+                  <a
+                    href={viewingCandidate.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#334155] font-medium rounded-xl"
+                  >
+                    <span>LinkedIn</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+                {viewingCandidate.portfolioUrl && (
+                  <a
+                    href={viewingCandidate.portfolioUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#334155] font-medium rounded-xl"
+                  >
+                    <span>Portfolio / Live Work</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+                <a
+                  href={`/careers/status?id=${encodeURIComponent(viewingCandidate.referenceId)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#0F172A] font-mono font-medium rounded-xl"
+                >
+                  <span>Public Status Page</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+
+            {/* Full Motivation / Cover Letter */}
+            <div className="space-y-2">
+              <span className="text-[11px] font-mono font-bold uppercase text-[#334155] block">
+                Problem Solving &amp; Motivation Note
+              </span>
+              <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl text-xs text-[#334155] leading-relaxed whitespace-pre-wrap">
+                {viewingCandidate.coverLetter || "No motivation or project note was provided by the candidate."}
+              </div>
+            </div>
+
+            {/* Mentor Assignment & Internal Notes Editor */}
+            <form onSubmit={handleSaveDetails} className="space-y-3.5 pt-2 border-t border-[#E2E8F0] text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="space-y-1">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    Assigned Mentor / Lead
+                  </label>
+                  <input
+                    type="text"
+                    value={detailMentor}
+                    onChange={(e) => setDetailMentor(e.target.value)}
+                    placeholder="e.g. Siddharth Roy (Senior Systems Lead)"
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    Internal Recruiter Notes
+                  </label>
+                  <input
+                    type="text"
+                    value={detailNotes}
+                    onChange={(e) => setDetailNotes(e.target.value)}
+                    placeholder="Evaluation notes, GitHub review, shortlist comments..."
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+              </div>
+
+              {detailsSavedMsg && (
+                <p className="text-xs font-semibold text-emerald-700 flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>{detailsSavedMsg}</span>
+                </p>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E2E8F0]">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = viewingCandidate
+                      setViewingCandidate(null)
+                      openOnboardingModal(target)
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0B1F44] hover:bg-[#153268] text-white text-xs font-semibold rounded-xl cursor-pointer"
+                  >
+                    <Send className="w-3 h-3 text-[#D4AF6A]" />
+                    <span>Open Onboarding Modal</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = viewingCandidate
+                      setViewingCandidate(null)
+                      openCertificateModal(target)
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-xl cursor-pointer"
+                  >
+                    <Award className="w-3.5 h-3.5 text-[#FDE68A]" />
+                    <span>Send Certificate</span>
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setViewingCandidate(null)}
+                    className="px-4 py-2 text-xs font-semibold text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+                  >
+                    Close
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingDetails}
+                    className="px-5 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-xl cursor-pointer"
+                  >
+                    {savingDetails ? "Saving..." : "Save Notes"}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
