@@ -3,6 +3,7 @@
 import React from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
+import { DbCheckButton } from "@/components/admin/db-check-button"
 import {
   ShieldCheck,
   LayoutDashboard,
@@ -91,7 +92,8 @@ export function AdminNav({ authenticated, email }: AdminNavProps) {
           </div>
 
           {/* Right Action Items */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            {authenticated && <DbCheckButton variant="navbar" />}
             <Link
               href="/"
               target="_blank"

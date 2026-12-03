@@ -160,7 +160,7 @@ function ApplyForm() {
     }
   }
 
-  const handleFileDrop = (e: React.DragEvent<HTMLDivElement>) => {
+  const handleFileDrop = (e: React.DragEvent<HTMLElement>) => {
     e.preventDefault()
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       handleFileUpload(e.dataTransfer.files[0])
@@ -556,42 +556,48 @@ function ApplyForm() {
                                   </div>
                                   ) : (
                                   /* Ready / Uploading State - Single Line Input Height */
-                                  <div
+                                  <label
+                                    htmlFor="resume-file-input"
                                     onDragOver={(e) => e.preventDefault()}
                                     onDrop={handleFileDrop}
-                                  className={`w-full h-11 px-3.5 bg-[#F8FAFC] border rounded-xl flex items-center justify-between gap-3 text-xs cursor-pointer transition-all shadow-2xs ${uploadingResume
-                                        ? "border-[#2563EB] bg-[#EFF6FF]/50 cursor-wait"
-                                        : "border-[#CBD5E1] hover:border-[#2563EB] hover:bg-white"
+                                    className={`w-full h-11 px-3.5 bg-[#F8FAFC] border rounded-xl flex items-center justify-between gap-3 text-xs transition-all shadow-2xs ${
+                                      uploadingResume
+                                        ? "border-[#2563EB] bg-[#EFF6FF]/50 cursor-wait pointer-events-none"
+                                        : "border-[#CBD5E1] hover:border-[#2563EB] hover:bg-white cursor-pointer"
                                     }`}
-                >
-                                  <input
-                                    ref={fileInputRef}
-                                    type="file"
-                                    accept=".pdf,.doc,.docx"
-                                    className="hidden"
-                                    onChange={(e) => {
-                                      if (e.target.files && e.target.files[0]) {
-                                        handleFileUpload(e.target.files[0])
-                                      }
-                                    }}
-                                  />
+                                  >
+                                    <input
+                                      id="resume-file-input"
+                                      ref={fileInputRef}
+                                      type="file"
+                                      accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                                      disabled={uploadingResume}
+                                      className="sr-only"
+                                      onChange={(e) => {
+                                        const selectedFile = e.target.files?.[0]
+                                        if (selectedFile) {
+                                          handleFileUpload(selectedFile)
+                                        }
+                                        e.currentTarget.value = ""
+                                      }}
+                                    />
 
-                                  {uploadingResume ? (
+                                    {uploadingResume ? (
                                       <div className="flex items-center gap-2 text-[#2563EB] font-medium min-w-0">
                                         <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                                         <span className="truncate">Uploading document to Cloudinary secure vault...</span>
                                       </div>
-                                      ) : (
-                                        <div className="flex items-center gap-2 text-[#64748B] min-w-0">
-                                          <FileText className="w-4 h-4 text-[#94A3B8] shrink-0" />
-                                          <span className="truncate">Choose resume (PDF, DOC, DOCX - max 10MB)</span>
-                                        </div>
-                  )}
-
-                                        <span className="shrink-0 px-3 py-1 bg-white border border-[#CBD5E1] text-[#0F172A] font-semibold text-[11px] rounded-lg shadow-2xs hover:bg-[#F8FAFC] transition-colors">
-                                          Browse File
-                                        </span>
+                                    ) : (
+                                      <div className="flex items-center gap-2 text-[#64748B] min-w-0">
+                                        <FileText className="w-4 h-4 text-[#94A3B8] shrink-0" />
+                                        <span className="truncate">Choose resume (PDF, DOC, DOCX - max 10MB)</span>
                                       </div>
+                                    )}
+
+                                    <span className="shrink-0 px-3 py-1 bg-white border border-[#CBD5E1] text-[#0F172A] font-semibold text-[11px] rounded-lg shadow-2xs hover:bg-[#F8FAFC] transition-colors">
+                                      Browse File
+                                    </span>
+                                  </label>
               )}
 
                                       {uploadError && (

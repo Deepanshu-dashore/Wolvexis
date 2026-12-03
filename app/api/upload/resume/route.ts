@@ -49,14 +49,18 @@ export async function POST(req: NextRequest) {
 
     const buffer = Buffer.from(await file.arrayBuffer())
     const sanitizedBase = lowerName.replace(/\.[^/.]+$/, "").replace(/[^a-z0-9_-]/g, "_")
-    const publicId = `resume_${Date.now()}_${sanitizedBase}`
+    const ext = lowerName.slice(lowerName.lastIndexOf("."))
+    const isPdf = ext === ".pdf"
+    const publicId = isPdf
+      ? `resume_${Date.now()}_${sanitizedBase}`
+      : `resume_${Date.now()}_${sanitizedBase}${ext}`
 
     const uploadResult = await new Promise<{ secure_url: string; bytes?: number }>(
       (resolve, reject) => {
         const stream = cloudinary.uploader.upload_stream(
           {
             folder: "wolvexis/resumes",
-            resource_type: "auto",
+            resource_type: isPdf ? "auto" : "raw",
             public_id: publicId,
           },
           (error, result) => {

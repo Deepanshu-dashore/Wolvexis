@@ -3,16 +3,13 @@ import { redirect } from "next/navigation"
 import Link from "next/link"
 import { getInquiries, getApplications, getJobs } from "@/lib/db/repo"
 import { connectToDatabase } from "@/lib/db/mongodb"
+import { DbCheckButton } from "@/components/admin/db-check-button"
 import {
   MessageSquare,
   Users,
   Briefcase,
   CheckCircle2,
-  Clock,
-  ArrowUpRight,
-  Database,
   Send,
-  AlertCircle,
   ExternalLink,
 } from "lucide-react"
 
@@ -57,18 +54,11 @@ export default async function AdminDashboardPage() {
             <Send className="w-3.5 h-3.5" />
             <span>Compose Mail</span>
           </Link>
-          <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-mono font-semibold bg-[#F8FAFC] border-[#E2E8F0]">
-            <Database className="w-4 h-4 text-[#2563EB]" />
-            <span>
-              {dbStatus.isConnected ? (
-                <span className="text-emerald-700">MongoDB Atlas Connected</span>
-              ) : dbStatus.isPlaceholder ? (
-                <span className="text-amber-700">Fallback Store (Placeholder in .env)</span>
-              ) : (
-                <span className="text-slate-600">Local Repository Active</span>
-              )}
-            </span>
-          </div>
+          <DbCheckButton
+            initialConnected={dbStatus.isConnected}
+            initialIsPlaceholder={dbStatus.isPlaceholder}
+            variant="dashboard"
+          />
         </div>
       </div>
 
