@@ -521,7 +521,7 @@ export function renderOnboardingEmail(data: OnboardingEmailPayload): {
                 </ol>
 
                 ${data.joiningLetterUrl ? `
-                <div style="margin-top: 16px; pt: 12px; border-top: 1px dashed #BFDBFE;">
+                <div style="margin-top: 16px; padding-top: 12px; border-top: 1px dashed #BFDBFE;">
                   <a href="${data.joiningLetterUrl}" target="_blank" style="display: inline-block; padding: 10px 20px; background-color: #2563EB; color: #FFFFFF; font-size: 12px; font-weight: 700; border-radius: 6px; text-decoration: none;">
                     Download Attached Joining Letter &amp; Agreement &rarr;
                   </a>
@@ -608,9 +608,19 @@ export function renderCertificateCompletionEmail(data: CertificateEmailPayload):
   subject: string
   html: string
 } {
-  const dateStr = data.issueDate || new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
-  const verificationLink = data.certificateUrl || `https://www.wolvexistechnologies.cloud/verify-certificate?id=${encodeURIComponent(data.certificateId)}`
-  const subject = `Official Certificate of Completion: ${data.trackTitle} [ID: ${data.certificateId}] — Wolvexis Technologies`
+  const dateStr =
+    data.issueDate ||
+    new Date().toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    })
+  const verificationLink =
+    data.certificateUrl ||
+    `https://www.wolvexistechnologies.cloud/verify-certificate?id=${encodeURIComponent(
+      data.certificateId
+    )}`
+  const subject = `Certificate of Completion Awarded: ${data.trackTitle} [ID: ${data.certificateId}] — Wolvexis Technologies`
 
   const html = `
 <!DOCTYPE html>
@@ -623,22 +633,17 @@ export function renderCertificateCompletionEmail(data: CertificateEmailPayload):
   <table width="100%" border="0" cellspacing="0" cellpadding="0" style="padding: 36px 12px;">
     <tr>
       <td align="center">
-        <table width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; background-color: #FFFFFF; border: 1px solid #E2E6EB; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px rgba(11, 31, 68, 0.05);">
-          <!-- Header with Gold Accent -->
+        <table width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 620px; background-color: #FFFFFF; border: 1px solid #E2E6EB; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 14px rgba(11, 31, 68, 0.05);">
+          <!-- Header with White Background & Company Logo -->
           <tr>
-            <td style="background-color: #0B1F44; padding: 28px 32px; border-bottom: 3px solid #D4AF6A;">
+            <td style="background-color: #FFFFFF; padding: 24px 32px; border-bottom: 2px solid #E2E8F0;">
               <table width="100%" border="0" cellspacing="0" cellpadding="0">
                 <tr>
                   <td>
-                    <div style="font-size: 20px; font-weight: 700; color: #FFFFFF; text-transform: uppercase;">
-                      Wolvexis<span style="color: #D4AF6A;"> Technologies</span>
-                    </div>
-                    <div style="font-size: 11px; color: rgba(255, 255, 255, 0.7); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4px; font-family: monospace;">
-                      Engineering Verification Authority
-                    </div>
+                    <img src="https://wolvexistechnologies.cloud/company-logo.png" alt="Wolvexis Technologies" width="220" style="display: block; max-width: 220px; height: auto;" />
                   </td>
                   <td align="right">
-                    <span style="display: inline-block; padding: 4px 10px; background-color: rgba(212, 175, 106, 0.15); border: 1px solid rgba(212, 175, 106, 0.4); border-radius: 4px; color: #D4AF6A; font-size: 11px; font-family: monospace; font-weight: 700;">
+                    <span style="display: inline-block; padding: 4px 10px; background-color: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 6px; color: #065F46; font-size: 11px; font-family: monospace; font-weight: 700;">
                       ${data.certificateId}
                     </span>
                   </td>
@@ -649,27 +654,36 @@ export function renderCertificateCompletionEmail(data: CertificateEmailPayload):
 
           <!-- Main Content -->
           <tr>
-            <td style="padding: 36px;">
-              <h1 style="font-size: 21px; font-weight: 700; color: #0B1F44; margin: 0 0 16px 0;">
-                Certificate of Completion Awarded
-              </h1>
+            <td style="padding: 32px 36px;">
+              <div style="margin: 0 0 18px 0;">
+                <span style="display: inline-block; font-size: 10.5px; font-family: monospace; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #B45309; background-color: #FFFBEB; border: 1px solid #FDE68A; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;">
+                  Official Credential Issued
+                </span>
+                <h1 style="font-size: 21px; font-weight: 700; color: #0B1F44; margin: 0;">
+                  Certificate of Completion Awarded
+                </h1>
+              </div>
 
-              <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0 0 16px 0;">
-                Dear ${data.candidateName},
+              <p style="font-size: 15px; line-height: 1.6; color: #0F172A; margin: 0 0 14px 0;">
+                Dear <strong>${data.candidateName}</strong>,
+              </p>
+
+              <p style="font-size: 14px; line-height: 1.6; color: #059669; font-weight: 600; margin: 0 0 14px 0;">
+                Congratulations on successfully completing your ${data.trackTitle} at Wolvexis Technologies!
               </p>
 
               <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0 0 24px 0;">
-                Congratulations on successfully completing your engineering internship track: <strong>${data.trackTitle}</strong> at Wolvexis Technologies. Your disciplined code contributions, architecture reviews, and team standup participation have met our engineering standards.
+                We are pleased to recognize your practical engineering contributions, task execution, code reviews, and commitment to technical excellence throughout your engagement with our team.
               </p>
 
-              <!-- Certificate Verification Card -->
-              <div style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 22px; margin-bottom: 24px;">
-                <div style="font-size: 12px; font-weight: 700; color: #0B1F44; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px;">
+              <!-- Credential Verification Record Card -->
+              <div style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 20px 22px; margin-bottom: 24px;">
+                <div style="font-size: 11px; font-family: monospace; font-weight: 700; color: #0B1F44; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; border-bottom: 1px solid #E2E8F0; padding-bottom: 8px;">
                   Official Credential Verification Record
                 </div>
                 <table width="100%" border="0" cellspacing="0" cellpadding="0" style="font-size: 13px;">
                   <tr>
-                    <td style="padding: 6px 0; color: #64748B; width: 40%;">Recipient Name:</td>
+                    <td style="padding: 6px 0; color: #64748B; width: 38%;">Recipient Name:</td>
                     <td style="padding: 6px 0; color: #0F172A; font-weight: 700;">${data.candidateName}</td>
                   </tr>
                   <tr>
@@ -683,17 +697,17 @@ export function renderCertificateCompletionEmail(data: CertificateEmailPayload):
                   </tr>
                   ` : ""}
                   <tr>
-                    <td style="padding: 6px 0; color: #64748B;">Verification ID:</td>
+                    <td style="padding: 6px 0; color: #64748B;">Credential ID:</td>
                     <td style="padding: 6px 0; color: #0F172A; font-family: monospace; font-weight: 700;">${data.certificateId}</td>
                   </tr>
                   <tr>
-                    <td style="padding: 6px 0; color: #64748B;">Date of Issuance:</td>
+                    <td style="padding: 6px 0; color: #64748B;">Date of Issue:</td>
                     <td style="padding: 6px 0; color: #0F172A;">${dateStr}</td>
                   </tr>
                   ${data.mentorName ? `
                   <tr>
                     <td style="padding: 6px 0; color: #64748B;">Supervising Mentor:</td>
-                    <td style="padding: 6px 0; color: #0F172A;">${data.mentorName}</td>
+                    <td style="padding: 6px 0; color: #0F172A; font-weight: 600;">${data.mentorName}</td>
                   </tr>
                   ` : ""}
                   ${data.skillsVerified ? `
@@ -705,26 +719,45 @@ export function renderCertificateCompletionEmail(data: CertificateEmailPayload):
                 </table>
               </div>
 
-              <!-- Online Verification Link -->
-              <div style="text-align: center; margin-bottom: 24px;">
-                <a href="${verificationLink}" style="display: inline-block; padding: 12px 28px; background-color: #0B1F44; color: #FFFFFF; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; border-radius: 6px; text-decoration: none;">
-                  Verify &amp; Download Certificate Online &rarr;
-                </a>
+              <!-- Attached Certificate & Online Verification Box -->
+              <div style="background-color: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; padding: 20px 22px; margin-bottom: 24px;">
+                <div style="font-size: 12px; font-weight: 700; color: #1E40AF; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">
+                  Certificate Attachment &amp; Online Verification
+                </div>
+                <p style="font-size: 13px; line-height: 1.6; color: #1E3A8A; margin: 0 0 14px 0;">
+                  Your personalized <strong>Internship Completion Certificate (PDF)</strong> is attached directly to this email. Recruiters and institutions can also verify this credential globally at any time using your Verification ID: <strong style="font-family: monospace;">${data.certificateId}</strong>.
+                </p>
+
+                <div style="padding-top: 4px;">
+                  <a href="${verificationLink}" target="_blank" style="display: inline-block; padding: 11px 22px; background-color: #2563EB; color: #FFFFFF; font-size: 12px; font-weight: 700; border-radius: 999px; text-decoration: none;">
+                    Verify Credential Online &rarr;
+                  </a>
+                </div>
               </div>
 
-              <p style="font-size: 12px; line-height: 1.6; color: #64748B; margin: 0;">
-                <strong>Authenticity Note:</strong> This certificate represents verified participation and code contributions on practical software engineering modules at Wolvexis Technologies. It can be verified globally anytime via our online portal using ID: <code style="font-family: monospace; color: #0B1F44;">${data.certificateId}</code>.
+              <p style="font-size: 12px; line-height: 1.6; color: #64748B; margin: 0 0 22px 0;">
+                <strong>Authenticity Note:</strong> This certificate acknowledges verified hands-on participation and deliverables completed at Wolvexis Technologies. Keep this email and the attached PDF for your career portfolio and LinkedIn credentials.
               </p>
+
+              <!-- Sign-off matching onboarding template -->
+              <div style="border-top: 1px solid #E2E8F0; padding-top: 18px; font-size: 13px; line-height: 1.6; color: #334155;">
+                <p style="margin: 0 0 4px 0; font-weight: 600; color: #0F172A;">Best Regards,</p>
+                <p style="margin: 0; font-weight: 700; color: #0B1F44;">Human Resources &amp; Internship Coordination Team</p>
+                <p style="margin: 0; color: #475569;">Wolvexis Technologies</p>
+                <p style="margin: 4px 0 0 0;">
+                  <a href="mailto:hello@wolvexistechnologies.cloud" style="color: #2563EB;">hello@wolvexistechnologies.cloud</a> &bull;
+                  <a href="https://www.wolvexistechnologies.cloud" style="color: #2563EB;">www.wolvexistechnologies.cloud</a>
+                </p>
+              </div>
             </td>
           </tr>
 
-          <!-- Footer -->
+          <!-- Footer Note -->
           <tr>
-            <td style="background-color: #0B1F44; padding: 20px 36px; border-top: 1px solid rgba(255, 255, 255, 0.1); color: #FFFFFF;">
-              <div style="font-size: 11px; color: rgba(255, 255, 255, 0.65); line-height: 1.5;">
-                Wolvexis Technologies &bull; Independent Software &amp; Digital Engineering Company<br>
-                Verification Desk: internships@wolvexistechnologies.cloud &bull; Indore, India
-              </div>
+            <td style="background-color: #F8FAFC; padding: 16px 36px; border-top: 1px solid #E2E8F0; text-align: center;">
+              <p style="font-size: 11px; line-height: 1.5; color: #64748B; margin: 0;">
+                Wolvexis Technologies &bull; Independent Software &amp; Digital Engineering Company &bull; Indore, India
+              </p>
             </td>
           </tr>
         </table>
