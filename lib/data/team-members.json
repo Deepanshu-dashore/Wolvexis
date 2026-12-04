@@ -1,7 +1,7 @@
 [
   {
-    "id": "ray-manotra",
-    "name": "Ray Manotra",
+    "id": "raj-malhotra",
+    "name": "Raj Malhotra",
     "designation": "Founder",
     "category": "Founding & Executive",
     "initials": "AM",
@@ -19,7 +19,7 @@
   },
   {
     "id": "padhuman-patil",
-    "name": "Padhuman Patil",
+    "name": "Pradhyuman Patil",
     "designation": "CEO",
     "category": "Executive Leadership",
     "initials": "PP",
@@ -63,8 +63,8 @@
     "description": "Guiding engineers and internship cohorts through production code reviews, system design, and real-world workflows."
   },
   {
-    "id": "abhishek-chauhan",
-    "name": "Abhishek Chauhan",
+    "id": "abhishek-chohan",
+    "name": "Abhishek Chohan",
     "designation": "Program Executive",
     "category": "Operations & Programs",
     "initials": "AC",
