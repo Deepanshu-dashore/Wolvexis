@@ -593,10 +593,12 @@ export interface CertificateEmailPayload {
   candidateEmail: string
   certificateId: string
   trackTitle: string
+  internshipPeriod?: string
   issueDate?: string
   mentorName?: string
   skillsVerified?: string
   certificateUrl?: string
+  attachCertificatePdf?: boolean
 }
 
 /**
@@ -674,6 +676,12 @@ export function renderCertificateCompletionEmail(data: CertificateEmailPayload):
                     <td style="padding: 6px 0; color: #64748B;">Awarded Track:</td>
                     <td style="padding: 6px 0; color: #2563EB; font-weight: 600;">${data.trackTitle}</td>
                   </tr>
+                  ${data.internshipPeriod ? `
+                  <tr>
+                    <td style="padding: 6px 0; color: #64748B;">Internship Period:</td>
+                    <td style="padding: 6px 0; color: #0F172A; font-weight: 500;">${data.internshipPeriod}</td>
+                  </tr>
+                  ` : ""}
                   <tr>
                     <td style="padding: 6px 0; color: #64748B;">Verification ID:</td>
                     <td style="padding: 6px 0; color: #0F172A; font-family: monospace; font-weight: 700;">${data.certificateId}</td>

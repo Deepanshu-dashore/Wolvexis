@@ -187,10 +187,23 @@ export default function AdminApplicationsPage() {
   // Certificate Modal state
   const [certificateCandidate, setCertificateCandidate] = useState<ApplicationItem | null>(null)
   const [certId, setCertId] = useState("")
+  const [certPeriod, setCertPeriod] = useState("")
+  const [certIssueDate, setCertIssueDate] = useState("")
   const [certMentor, setCertMentor] = useState("Siddharth Roy (Senior Systems Lead)")
   const [certSkills, setCertSkills] = useState("TypeScript, React, Architecture Review, Git Workflows")
+  const [attachCertPdf, setAttachCertPdf] = useState(true)
+  const [generatingCertPdf, setGeneratingCertPdf] = useState(false)
+  const [certPreviewUrl, setCertPreviewUrl] = useState("")
   const [sendingCert, setSendingCert] = useState(false)
   const [certSuccessMessage, setCertSuccessMessage] = useState("")
+
+  const closeCertificateModal = () => {
+    if (certPreviewUrl) {
+      URL.revokeObjectURL(certPreviewUrl)
+    }
+    setCertPreviewUrl("")
+    setCertificateCandidate(null)
+  }
 
   // View Application Details Modal state
   const [viewingCandidate, setViewingCandidate] = useState<ApplicationItem | null>(null)
@@ -341,16 +354,65 @@ export default function AdminApplicationsPage() {
   }
 
   const openCertificateModal = (app: ApplicationItem) => {
+    if (certPreviewUrl) {
+      URL.revokeObjectURL(certPreviewUrl)
+    }
     const generatedId = `WVX-2026-${app.referenceId.replace(/[^a-zA-Z0-9]/g, "").slice(-6).toUpperCase()}`
+    const todayFormatted = new Date().toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    })
+    const startFormatted = new Date(app.createdAt).toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    })
     setCertId(generatedId)
+    setCertPeriod(`${startFormatted} to ${todayFormatted}`)
+    setCertIssueDate(todayFormatted)
     setCertMentor(app.mentorAssigned || "Siddharth Roy (Senior Systems Lead)")
     setCertSkills(
       app.roleTitle.toLowerCase().includes("designer")
         ? "Figma, Design Tokens, User Journey Mapping, Design Systems"
         : "TypeScript, Full-Stack Architecture, Code Review, Git Sprints"
     )
+    setAttachCertPdf(true)
+    setCertPreviewUrl("")
     setCertificateCandidate(app)
     setCertSuccessMessage("")
+  }
+
+  const handleGenerateCertificatePdf = async () => {
+    if (!certificateCandidate) return
+    setGeneratingCertPdf(true)
+    try {
+      const res = await fetch("/api/admin/certificate-pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          certificateId: certId,
+          candidateName: certificateCandidate.name,
+          trackTitle: certificateCandidate.roleTitle,
+          internshipPeriod: certPeriod,
+          issueDate: certIssueDate,
+        }),
+      })
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}))
+        throw new Error(errData.error || "Failed to generate certificate PDF.")
+      }
+      const blob = await res.blob()
+      if (certPreviewUrl) {
+        URL.revokeObjectURL(certPreviewUrl)
+      }
+      setCertPreviewUrl(URL.createObjectURL(blob))
+      setAttachCertPdf(true)
+    } catch (e: any) {
+      alert(e.message || "Error generating certificate PDF")
+    } finally {
+      setGeneratingCertPdf(false)
+    }
   }
 
   const handleSendCertificate = async (e: React.FormEvent) => {
@@ -369,9 +431,11 @@ export default function AdminApplicationsPage() {
           candidateEmail: certificateCandidate.email,
           certificateId: certId,
           trackTitle: certificateCandidate.roleTitle,
+          internshipPeriod: certPeriod,
           mentorName: certMentor,
           skillsVerified: certSkills,
-          issueDate: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+          issueDate: certIssueDate,
+          attachCertificatePdf: attachCertPdf,
         }),
       })
 
@@ -381,7 +445,7 @@ export default function AdminApplicationsPage() {
           `Official Certificate of Completion [${certId}] successfully sent to ${certificateCandidate.email}!`
         )
         setTimeout(() => {
-          setCertificateCandidate(null)
+          closeCertificateModal()
           setCertSuccessMessage("")
         }, 3500)
       } else {
@@ -415,15 +479,14 @@ export default function AdminApplicationsPage() {
           <h1 className="text-2xl font-bold font-heading text-[#0F172A]">
             Candidate &amp; Intern Applications
           </h1>
-          <p className="text-xs text-[#64748B]">
-            Review code repositories, update application milestones, and send onboarding emails.
-            Review code repositories, update milestones, and dispatch onboarding or completion certificates.
+          <p className="text-xs text-[#64748B] mt-0.5">
+            Review resumes and code repositories, update milestones, and dispatch onboarding letters or certificates.
           </p>
         </div>
 
         <button
           onClick={fetchApplications}
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-[#CBD5E1] rounded-xl text-xs font-semibold text-[#334155] hover:bg-[#F8FAFC] cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-[#CBD5E1] rounded-full text-xs font-semibold text-[#334155] hover:bg-[#F8FAFC] cursor-pointer shadow-2xs self-start sm:self-auto"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
           <span>Refresh</span>
@@ -431,18 +494,20 @@ export default function AdminApplicationsPage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-[#E2E8F0] shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+      <div className="bg-white p-4 rounded-2xl border border-[#E2E8F0] shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           {/* Type filter */}
           <div className="flex items-center gap-1 bg-[#F1F5F9] p-1 rounded-xl">
             {["all", "internship", "job"].map((t) => (
               <button
                 key={t}
+                type="button"
                 onClick={() => setTypeFilter(t)}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold capitalize transition-colors ${typeFilter === t
-                  ? "bg-white text-[#0F172A] shadow-xs"
-                  : "text-[#64748B] hover:text-[#0F172A]"
-                  }`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors cursor-pointer ${
+                  typeFilter === t
+                    ? "bg-white text-[#0F172A] shadow-xs"
+                    : "text-[#64748B] hover:text-[#0F172A]"
+                }`}
               >
                 {t === "all" ? "All Tracks" : t + "s"}
               </button>
@@ -453,7 +518,7 @@ export default function AdminApplicationsPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-1.5 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs font-semibold text-[#334155]"
+            className="px-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs font-semibold text-[#334155] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
           >
             <option value="all">All Statuses</option>
             <option value="submitted">Submitted</option>
@@ -464,178 +529,383 @@ export default function AdminApplicationsPage() {
           </select>
         </div>
 
-        <div className="relative w-full md:w-64">
-          <Search className="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
+        <div className="relative w-full lg:w-72">
+          <Search className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search candidate name, email, ref..."
+            placeholder="Search name, email, role, or ref ID..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+            className="w-full pl-9 pr-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
           />
         </div>
       </div>
 
-      {/* Applications List */}
-      <div className="space-y-4">
-        {filtered.map((app) => (
-          <div
-            key={app._id}
-            className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6 hover:border-[#2563EB]/40 transition-colors"
-          >
-            {/* Candidate Info */}
-            <div className="space-y-2 max-w-2xl">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="font-bold text-base text-[#0F172A]">{app.name}</span>
-                <span className="text-[11px] font-mono text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded font-semibold">
-                  {app.referenceId}
-                </span>
-                <span
-                  className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded ${app.type === "internship"
-                    ? "bg-amber-50 text-amber-800 border border-amber-200"
-                    : "bg-purple-50 text-purple-800 border border-purple-200"
-                    }`}
+      {/* Clean Candidate Table Container */}
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+        {/* Table Title & Quick Pipeline Counts */}
+        <div className="bg-[#F8FAFC] px-5 sm:px-6 py-3.5 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Users className="w-4 h-4 text-[#2563EB]" />
+            <h2 className="text-sm font-heading font-bold text-[#0F172A]">
+              Candidate Pipeline
+            </h2>
+            <span className="text-xs font-mono text-[#64748B] bg-white border border-[#E2E8F0] px-2 py-0.5 rounded-full">
+              {filtered.length}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+            {[
+              { key: "submitted", label: "Submitted", cls: "text-amber-700 bg-amber-50 border-amber-200" },
+              { key: "under_review", label: "Review", cls: "text-blue-700 bg-blue-50 border-blue-200" },
+              { key: "interview", label: "Interview", cls: "text-purple-700 bg-purple-50 border-purple-200" },
+              { key: "accepted", label: "Accepted", cls: "text-emerald-700 bg-emerald-50 border-emerald-200" },
+            ].map((pill) => {
+              const count = applications.filter((a) => a.status === pill.key).length
+              const isSelected = statusFilter === pill.key
+              return (
+                <button
+                  key={pill.key}
+                  type="button"
+                  onClick={() => setStatusFilter(isSelected ? "all" : pill.key)}
+                  className={`px-2.5 py-0.5 rounded-full border transition-all cursor-pointer ${pill.cls} ${
+                    isSelected ? "ring-2 ring-[#2563EB]/40 font-bold" : "opacity-85 hover:opacity-100"
+                  }`}
                 >
-                  {app.type.toUpperCase()}
-                </span>
-              </div>
+                  {pill.label}: {count}
+                </button>
+              )
+            })}
+          </div>
+        </div>
 
-              <div className="text-xs font-semibold text-[#0F172A] flex items-center gap-2">
-                <span>{app.roleTitle}</span>
-                <span className="text-[#CBD5E1]">&bull;</span>
-                <a href={`mailto:${app.email}`} className="text-[#2563EB] hover:underline">
-                  {app.email}
-                </a>
-                {app.phone && <span className="text-[#64748B]">&bull; {app.phone}</span>}
-              </div>
-
-              {/* Links strip */}
-              <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
-                {app.resumeUrl && (
-                  <a
-                    href={app.resumeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-semibold rounded-lg text-xs transition-colors shadow-2xs"
+        {/* Desktop Clean Table */}
+        <div className="hidden lg:block overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-[#F1F5F9]/70 border-b border-[#E2E8F0] text-[11px] font-mono uppercase tracking-wider text-[#64748B]">
+                <th className="py-3 pl-6 pr-3 w-12">#</th>
+                <th className="py-3 px-3">Candidate</th>
+                <th className="py-3 px-3">Role &amp; Track</th>
+                <th className="py-3 px-3">Contact &amp; Links</th>
+                <th className="py-3 px-3 w-40">Status</th>
+                <th className="py-3 pl-3 pr-6 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E2E8F0] text-xs">
+              {loading && applications.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-12 text-center font-mono text-[#64748B]">
+                    Loading candidate applications...
+                  </td>
+                </tr>
+              ) : filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-12 text-center space-y-2">
+                    <p className="font-mono text-[#64748B]">No candidate applications match the selected criteria.</p>
+                    {(typeFilter !== "all" || statusFilter !== "all" || search) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTypeFilter("all")
+                          setStatusFilter("all")
+                          setSearch("")
+                        }}
+                        className="text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer"
+                      >
+                        Reset all filters
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ) : (
+                filtered.map((app, idx) => (
+                  <tr
+                    key={app._id}
+                    className="hover:bg-[#F8FAFC]/90 transition-colors group"
                   >
-                    <FileText className="w-3.5 h-3.5 text-blue-600" />
-                    <span>Open Resume / CV</span>
-                    <ExternalLink className="w-3 h-3 text-blue-500" />
-                  </a>
-                )}
+                    {/* Index */}
+                    <td className="py-4 pl-6 pr-3 font-mono text-[#94A3B8] tabular-nums align-middle">
+                      {String(idx + 1).padStart(2, "0")}
+                    </td>
 
-                {app.githubUrl && (
-                  <a
-                    href={app.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#475569] hover:text-[#0F172A] inline-flex items-center gap-1 bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-1 rounded-lg"
-                  >
-                    <span>GitHub</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
+                    {/* Candidate Name & Ref */}
+                    <td className="py-4 px-3 align-middle">
+                      <div className="space-y-1">
+                        <button
+                          type="button"
+                          onClick={() => openDetailsModal(app)}
+                          className="font-bold text-sm text-[#0F172A] hover:text-[#2563EB] transition-colors text-left cursor-pointer block"
+                        >
+                          {app.name}
+                        </button>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10.5px] font-mono text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded font-semibold">
+                            {app.referenceId}
+                          </span>
+                          <span className="text-[10.5px] font-mono text-[#94A3B8]">
+                            {new Date(app.createdAt).toLocaleDateString("en-GB", {
+                              day: "2-digit",
+                              month: "short",
+                            })}
+                          </span>
+                        </div>
+                      </div>
+                    </td>
 
-                {app.linkedinUrl && (
-                  <a
-                    href={app.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#475569] hover:text-[#0F172A] inline-flex items-center gap-1 bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-1 rounded-lg"
-                  >
-                    <span>LinkedIn</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
+                    {/* Role & Type */}
+                    <td className="py-4 px-3 align-middle">
+                      <div className="space-y-1">
+                        <div className="font-semibold text-[#0F172A] leading-snug">
+                          {app.roleTitle}
+                        </div>
+                        <span
+                          className={`inline-block text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded ${
+                            app.type === "internship"
+                              ? "bg-amber-50 text-amber-800 border border-amber-200"
+                              : "bg-purple-50 text-purple-800 border border-purple-200"
+                          }`}
+                        >
+                          {app.type}
+                        </span>
+                      </div>
+                    </td>
 
-                {app.portfolioUrl && (
-                  <a
-                    href={app.portfolioUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#475569] hover:text-[#0F172A] inline-flex items-center gap-1 bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-1 rounded-lg"
-                  >
-                    <span>Portfolio</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
-              </div>
+                    {/* Contact & Quick Links */}
+                    <td className="py-4 px-3 align-middle">
+                      <div className="space-y-1.5">
+                        <div className="flex flex-col">
+                          <a
+                            href={`mailto:${app.email}`}
+                            className="text-[#2563EB] hover:underline font-mono text-[11px] truncate max-w-[210px]"
+                          >
+                            {app.email}
+                          </a>
+                          {app.phone && (
+                            <span className="text-[11px] font-mono text-[#64748B]">
+                              {app.phone}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {app.resumeUrl && (
+                            <a
+                              href={app.resumeUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-semibold rounded-md text-[11px] transition-colors"
+                              title="Open Candidate Resume / CV"
+                            >
+                              <FileText className="w-3 h-3" />
+                              <span>Resume</span>
+                              <ExternalLink className="w-2.5 h-2.5" />
+                            </a>
+                          )}
+                          {app.githubUrl && (
+                            <a
+                              href={app.githubUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-2 py-0.5 bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#475569] rounded-md text-[11px] font-medium"
+                            >
+                              GitHub ↗
+                            </a>
+                          )}
+                          {app.linkedinUrl && (
+                            <a
+                              href={app.linkedinUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-2 py-0.5 bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#475569] rounded-md text-[11px] font-medium"
+                            >
+                              LinkedIn ↗
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </td>
 
-              {app.coverLetter && (
-                <div className="text-xs text-[#64748B] bg-[#F8FAFC] p-3 rounded-xl border border-[#E2E8F0] line-clamp-2 mt-2">
-                  <strong className="text-[#334155]">Applicant Note:</strong> {app.coverLetter}
-                </div>
+                    {/* Inline Status Select */}
+                    <td className="py-4 px-3 align-middle">
+                      <select
+                        value={app.status}
+                        onChange={(e) => handleUpdateStatus(app._id, e.target.value)}
+                        className={`w-full text-[11px] font-mono font-bold uppercase px-2.5 py-1.5 rounded-full border cursor-pointer focus:outline-none ${
+                          app.status === "accepted"
+                            ? "bg-emerald-50 text-emerald-800 border-emerald-300"
+                            : app.status === "under_review"
+                            ? "bg-blue-50 text-blue-800 border-blue-300"
+                            : app.status === "interview"
+                            ? "bg-purple-50 text-purple-800 border-purple-300"
+                            : app.status === "rejected"
+                            ? "bg-slate-100 text-slate-700 border-slate-300"
+                            : "bg-amber-50 text-amber-800 border-amber-300"
+                        }`}
+                      >
+                        <option value="submitted">Submitted</option>
+                        <option value="under_review">Under Review</option>
+                        <option value="interview">Interview</option>
+                        <option value="accepted">Accepted</option>
+                        <option value="rejected">Rejected</option>
+                      </select>
+                    </td>
+
+                    {/* Quick Action Buttons */}
+                    <td className="py-4 pl-3 pr-6 align-middle text-right">
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => openDetailsModal(app)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-white hover:bg-[#F1F5F9] text-[#0F172A] border border-[#CBD5E1] text-[11px] font-semibold rounded-full transition-colors cursor-pointer whitespace-nowrap shadow-2xs"
+                          title="View full application & notes"
+                        >
+                          <Eye className="w-3 h-3 text-[#2563EB]" />
+                          <span>Details</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => openOnboardingModal(app)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#0B1F44] hover:bg-[#153268] text-white text-[11px] font-semibold rounded-full transition-colors cursor-pointer whitespace-nowrap shadow-xs"
+                          title="Send onboarding email + dynamic offer letter"
+                        >
+                          <Send className="w-3 h-3 text-[#D4AF6A]" />
+                          <span>Onboard</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => openCertificateModal(app)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold rounded-full transition-colors cursor-pointer whitespace-nowrap shadow-xs"
+                          title="Award & send completion certificate"
+                        >
+                          <Award className="w-3 h-3 text-[#FDE68A]" />
+                          <span>Cert</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
               )}
-            </div>
+            </tbody>
+          </table>
+        </div>
 
-            {/* Actions & Status Dropdown */}
-            <div className="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-3 shrink-0">
-              {/* Status Select */}
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-mono text-[#64748B]">STATUS:</span>
-                <select
-                  value={app.status}
-                  onChange={(e) => handleUpdateStatus(app._id, e.target.value)}
-                  className={`text-xs font-mono font-bold uppercase px-3 py-1.5 rounded-xl border cursor-pointer focus:outline-none ${app.status === "accepted"
-                    ? "bg-emerald-50 text-emerald-800 border-emerald-300"
-                    : app.status === "under_review"
-                      ? "bg-blue-50 text-blue-800 border-blue-300"
-                      : app.status === "interview"
+        {/* Mobile & Tablet Clean Compact Rows */}
+        <div className="lg:hidden divide-y divide-[#E2E8F0]">
+          {filtered.length === 0 ? (
+            <div className="p-10 text-center text-[#94A3B8] font-mono text-xs">
+              {loading ? "Loading candidate applications..." : "No candidate applications match the selected criteria."}
+            </div>
+          ) : (
+            filtered.map((app) => (
+              <div key={app._id} className="p-4 sm:p-5 space-y-3 hover:bg-[#F8FAFC] transition-colors">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openDetailsModal(app)}
+                        className="font-bold text-sm text-[#0F172A] hover:text-[#2563EB] text-left cursor-pointer"
+                      >
+                        {app.name}
+                      </button>
+                      <span className="text-[10px] font-mono text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded font-semibold">
+                        {app.referenceId}
+                      </span>
+                    </div>
+                    <p className="text-xs font-semibold text-[#334155]">
+                      {app.roleTitle} &bull;{" "}
+                      <span className="uppercase font-mono text-[10px] text-[#64748B]">
+                        {app.type}
+                      </span>
+                    </p>
+                    <p className="text-[11px] font-mono text-[#64748B] truncate">
+                      {app.email} {app.phone ? `• ${app.phone}` : ""}
+                    </p>
+                  </div>
+
+                  <select
+                    value={app.status}
+                    onChange={(e) => handleUpdateStatus(app._id, e.target.value)}
+                    className={`shrink-0 text-[10px] font-mono font-bold uppercase px-2.5 py-1 rounded-full border cursor-pointer focus:outline-none ${
+                      app.status === "accepted"
+                        ? "bg-emerald-50 text-emerald-800 border-emerald-300"
+                        : app.status === "under_review"
+                        ? "bg-blue-50 text-blue-800 border-blue-300"
+                        : app.status === "interview"
                         ? "bg-purple-50 text-purple-800 border-purple-300"
                         : app.status === "rejected"
-                          ? "bg-slate-100 text-slate-700 border-slate-300"
-                          : "bg-amber-50 text-amber-800 border-amber-300"
+                        ? "bg-slate-100 text-slate-700 border-slate-300"
+                        : "bg-amber-50 text-amber-800 border-amber-300"
                     }`}
-                >
-                  <option value="submitted">Submitted</option>
-                  <option value="under_review">Under Review</option>
-                  <option value="interview">Interview</option>
-                  <option value="accepted">Accepted</option>
-                  <option value="rejected">Rejected</option>
-                </select>
+                  >
+                    <option value="submitted">Submitted</option>
+                    <option value="under_review">Review</option>
+                    <option value="interview">Interview</option>
+                    <option value="accepted">Accepted</option>
+                    <option value="rejected">Rejected</option>
+                  </select>
+                </div>
+
+                {/* Quick Links & Actions */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F1F5F9]">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    {app.resumeUrl && (
+                      <a
+                        href={app.resumeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 border border-blue-200 text-blue-700 font-semibold rounded-lg"
+                      >
+                        <FileText className="w-3 h-3" />
+                        <span>Resume ↗</span>
+                      </a>
+                    )}
+                    {app.githubUrl && (
+                      <a
+                        href={app.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2 py-1 bg-[#F8FAFC] border border-[#E2E8F0] text-[#475569] rounded-lg"
+                      >
+                        GitHub ↗
+                      </a>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openDetailsModal(app)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#F1F5F9] border border-[#CBD5E1] text-[#0F172A] text-[11px] font-semibold rounded-full cursor-pointer"
+                    >
+                      <Eye className="w-3 h-3 text-[#2563EB]" />
+                      <span>Details</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openOnboardingModal(app)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#0B1F44] text-white text-[11px] font-semibold rounded-full cursor-pointer"
+                    >
+                      <Send className="w-3 h-3 text-[#D4AF6A]" />
+                      <span>Onboard</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openCertificateModal(app)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-700 text-white text-[11px] font-semibold rounded-full cursor-pointer"
+                    >
+                      <Award className="w-3 h-3 text-[#FDE68A]" />
+                      <span>Cert</span>
+                    </button>
+                  </div>
+                </div>
               </div>
-
-              {/* Action Buttons Row */}
-              <div className="flex flex-wrap items-center gap-2">
-                {/* View Application Details Button */}
-                <button
-                  type="button"
-                  onClick={() => openDetailsModal(app)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] border border-[#CBD5E1] text-xs font-semibold rounded-xl transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
-                >
-                  <Eye className="w-3.5 h-3.5 text-[#2563EB]" />
-                  <span>View Details</span>
-                </button>
-
-                {/* Onboarding Email Trigger Button */}
-                <button
-                  type="button"
-                  onClick={() => openOnboardingModal(app)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0B1F44] hover:bg-[#153268] text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer shadow-xs whitespace-nowrap"
-                >
-                  <Send className="w-3 h-3 text-[#D4AF6A]" />
-                  <span>Onboarding Email</span>
-                </button>
-
-                {/* Certificate of Completion Trigger Button */}
-                <button
-                  type="button"
-                  onClick={() => openCertificateModal(app)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer shadow-xs whitespace-nowrap"
-                >
-                  <Award className="w-3.5 h-3.5 text-[#FDE68A]" />
-                  <span>Send Certificate</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
-
-        {filtered.length === 0 && (
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] p-12 text-center text-[#94A3B8] font-mono text-xs">
-            No candidate applications match the selected criteria.
-          </div>
-        )}
+            ))
+          )}
+        </div>
       </div>
 
       {/* Onboarding Welcome Email Modal (Stretched 2-to-3 Column Layout) */}
@@ -1000,10 +1270,10 @@ export default function AdminApplicationsPage() {
         </div>
       )}
 
-      {/* Certificate of Completion Modal */}
+      {/* Certificate of Completion Modal (2-Column Wide Layout + Dynamic PDF Generator) */}
       {certificateCandidate && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl relative border border-[#E2E8F0]">
+          <div className="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 space-y-5 shadow-2xl relative border border-[#E2E8F0]">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
               <div>
                 <span className="text-[11px] font-mono text-[#D4AF6A] font-bold uppercase">
@@ -1014,8 +1284,8 @@ export default function AdminApplicationsPage() {
                 </h2>
               </div>
               <button
-                onClick={() => setCertificateCandidate(null)}
-                className="text-[#64748B] hover:text-[#0F172A] font-bold text-lg p-1"
+                onClick={closeCertificateModal}
+                className="text-[#64748B] hover:text-[#0F172A] font-bold text-xl p-1 cursor-pointer"
               >
                 &times;
               </button>
@@ -1028,81 +1298,183 @@ export default function AdminApplicationsPage() {
               </div>
             ) : (
               <form onSubmit={handleSendCertificate} className="space-y-4 text-xs">
-                <div className="bg-[#F8FAFC] p-4 rounded-xl border border-[#E2E8F0] space-y-2">
-                  <div className="flex justify-between">
-                    <span className="text-[#64748B]">RECIPIENT:</span>
-                    <strong className="text-[#0F172A]">{certificateCandidate.name}</strong>
+                <div className="bg-[#F8FAFC] p-4 rounded-2xl border border-[#E2E8F0] grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <span className="text-[10px] font-mono text-[#64748B] block">RECIPIENT</span>
+                    <strong className="text-sm text-[#0F172A]">{certificateCandidate.name}</strong>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-[#64748B]">EMAIL:</span>
-                    <span className="text-[#2563EB] font-mono">{certificateCandidate.email}</span>
+                  <div>
+                    <span className="text-[10px] font-mono text-[#64748B] block">EMAIL</span>
+                    <span className="text-[#2563EB] font-mono break-all">{certificateCandidate.email}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-[#64748B]">TRACK:</span>
+                  <div>
+                    <span className="text-[10px] font-mono text-[#64748B] block">TRACK</span>
                     <span className="text-[#0F172A] font-semibold">
                       {certificateCandidate.roleTitle}
                     </span>
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="font-mono font-semibold uppercase text-[#334155] block">
-                    Certificate Verification ID *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={certId}
-                    onChange={(e) => setCertId(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs font-mono font-bold text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="space-y-1">
+                    <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                      Certificate Verification ID *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={certId}
+                      onChange={(e) => setCertId(e.target.value)}
+                      className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs font-mono font-bold text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                      Date of Issue *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={certIssueDate}
+                      onChange={(e) => setCertIssueDate(e.target.value)}
+                      placeholder="02 October 2026"
+                      className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs font-mono text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                    />
+                  </div>
+
+                  <div className="space-y-1 sm:col-span-2">
+                    <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                      Internship Period *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={certPeriod}
+                      onChange={(e) => setCertPeriod(e.target.value)}
+                      placeholder="02 September 2026 to 02 October 2026"
+                      className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                      Supervising Mentor *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={certMentor}
+                      onChange={(e) => setCertMentor(e.target.value)}
+                      className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                      Verified Competencies &amp; Skills *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={certSkills}
+                      onChange={(e) => setCertSkills(e.target.value)}
+                      className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                    />
+                  </div>
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="font-mono font-semibold uppercase text-[#334155] block">
-                    Supervising Mentor
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={certMentor}
-                    onChange={(e) => setCertMentor(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                  />
-                </div>
+                {/* Auto-Generate & Attach Dynamic Certificate PDF Section */}
+                <div className="space-y-3 pt-3 border-t border-[#E2E8F0]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                      Certificate PDF Attachment (Internship Certificate.pdf)
+                    </label>
+                    <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={attachCertPdf}
+                        onChange={(e) => setAttachCertPdf(e.target.checked)}
+                        className="rounded border-[#CBD5E1] text-[#0B1F44]"
+                      />
+                      <span>Auto-Attach Generated PDF to Email</span>
+                    </label>
+                  </div>
 
-                <div className="space-y-1.5">
-                  <label className="font-mono font-semibold uppercase text-[#334155] block">
-                    Verified Competencies &amp; Skills
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={certSkills}
-                    onChange={(e) => setCertSkills(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                  />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleGenerateCertificatePdf}
+                      disabled={generatingCertPdf}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0B1F44] hover:bg-[#132D5E] disabled:opacity-60 text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer"
+                    >
+                      {generatingCertPdf ? (
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#D4AF6A]" />
+                      ) : (
+                        <Sparkles className="w-3.5 h-3.5 text-[#D4AF6A]" />
+                      )}
+                      <span>
+                        {generatingCertPdf
+                          ? "Generating Certificate..."
+                          : certPreviewUrl
+                          ? "Regenerate Certificate PDF"
+                          : "Auto-Generate Certificate PDF"}
+                      </span>
+                    </button>
+
+                    <a
+                      href={
+                        certPreviewUrl ||
+                        `/api/admin/certificate-pdf?certificateId=${encodeURIComponent(certId)}&name=${encodeURIComponent(certificateCandidate.name)}&trackTitle=${encodeURIComponent(certificateCandidate.roleTitle)}&period=${encodeURIComponent(certPeriod)}&issueDate=${encodeURIComponent(certIssueDate)}`
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#EFF6FF] hover:bg-blue-100 text-[#1D4ED8] border border-blue-200 text-xs font-semibold rounded-xl transition-colors"
+                    >
+                      <span>Preview Certificate PDF</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+
+                    {certPreviewUrl && (
+                      <a
+                        href={certPreviewUrl}
+                        download={`Wolvexis_Certificate_${certificateCandidate.name.replace(/[^a-zA-Z0-9]/g, "_")}.pdf`}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold rounded-xl transition-colors"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>Download PDF</span>
+                      </a>
+                    )}
+                  </div>
+
+                  {attachCertPdf && (
+                    <div className="p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl flex items-center gap-2 text-[11px] text-emerald-900">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span className="font-medium">
+                        Personalized Certificate PDF for <strong>{certificateCandidate.name}</strong> ({certPeriod}) will be generated and attached automatically.
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900 leading-relaxed">
-                  Candidate will receive the formal Wolvexis Certificate of Completion with a direct verification link to: <br />
-                  <span className="font-mono text-emerald-800 font-bold">/verify-certificate?id={certId}</span>
+                  Online verification URL included in email &amp; PDF: <span className="font-mono text-emerald-800 font-bold">/verify-certificate?id={certId}</span>
                 </div>
 
                 <div className="flex items-center justify-between pt-4 border-t border-[#E2E8F0]">
                   <button
                     type="button"
-                    onClick={() => setCertificateCandidate(null)}
-                    className="px-4 py-2 text-xs font-semibold text-[#64748B] hover:text-[#0F172A]"
+                    onClick={closeCertificateModal}
+                    className="px-4 py-2 text-xs font-semibold text-[#64748B] hover:text-[#0F172A] cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    disabled={sendingCert}
+                    disabled={sendingCert || generatingCertPdf}
                     className="px-6 py-2.5 bg-[#0B1F44] hover:bg-[#153268] disabled:bg-slate-400 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs inline-flex items-center gap-2 cursor-pointer"
                   >
-                    {sendingCert ? "Sending Certificate..." : "Dispatch Certificate"}
+                    {sendingCert ? "Generating PDF & Sending..." : "Dispatch Certificate + Attach PDF"}
                     <Award className="w-3.5 h-3.5 text-[#D4AF6A]" />
                   </button>
                 </div>

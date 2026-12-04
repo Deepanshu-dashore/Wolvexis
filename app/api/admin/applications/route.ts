@@ -49,9 +49,11 @@ export async function POST(request: Request) {
         candidateEmail,
         certificateId,
         trackTitle,
+        internshipPeriod,
         mentorName,
         skillsVerified,
         issueDate,
+        attachCertificatePdf = true,
       } = body
 
       if (!candidateName || !candidateEmail || !certificateId || !trackTitle) {
@@ -63,10 +65,10 @@ export async function POST(request: Request) {
 
       const issuedOnDate =
         issueDate ||
-        new Date().toLocaleDateString("en-US", {
-          year: "numeric",
+        new Date().toLocaleDateString("en-GB", {
+          day: "2-digit",
           month: "long",
-          day: "numeric",
+          year: "numeric",
         })
 
       // Persist credential record to MongoDB before dispatching certificate email
@@ -87,9 +89,11 @@ export async function POST(request: Request) {
         candidateEmail,
         certificateId,
         trackTitle,
+        internshipPeriod,
         mentorName,
         skillsVerified,
         issueDate: issuedOnDate,
+        attachCertificatePdf,
       })
 
       return NextResponse.json({

@@ -13,6 +13,7 @@ import {
   renderAdminCustomEmail,
 } from "@/lib/email/templates"
 import { generateOfferLetterPdf } from "@/lib/pdf/offer-letter"
+import { generateInternshipCertificatePdf } from "@/lib/pdf/internship-certificate"
 
 export interface SendInquiryResult {
   internalSent: boolean
@@ -286,13 +287,36 @@ export async function sendCertificateEmail(payload: CertificateEmailPayload) {
 
   try {
     const certificateEmail = renderCertificateCompletionEmail(payload)
-    const { data, error } = await resend.emails.send({
+    const emailParams: any = {
       from: EMAIL_CONFIG.internships,
       to: [payload.candidateEmail],
       replyTo: "internships@wolvexistechnologies.cloud",
       subject: certificateEmail.subject,
       html: certificateEmail.html,
-    })
+    }
+
+    if (payload.attachCertificatePdf !== false) {
+      try {
+        const pdfBytes = await generateInternshipCertificatePdf({
+          certificateId: payload.certificateId,
+          candidateName: payload.candidateName,
+          trackTitle: payload.trackTitle,
+          internshipPeriod: payload.internshipPeriod,
+          issueDate: payload.issueDate,
+        })
+        const sanitizedCandidate = payload.candidateName.replace(/[^a-zA-Z0-9]/g, "_")
+        emailParams.attachments = [
+          {
+            filename: `Wolvexis_Internship_Certificate_${sanitizedCandidate}.pdf`,
+            content: Buffer.from(pdfBytes),
+          },
+        ]
+      } catch (pdfErr) {
+        console.warn("[PDF] Could not attach dynamically generated internship certificate:", pdfErr)
+      }
+    }
+
+    const { data, error } = await resend.emails.send(emailParams)
 
     if (error) {
       console.error("[Resend] Certificate email dispatch failed:", error)
