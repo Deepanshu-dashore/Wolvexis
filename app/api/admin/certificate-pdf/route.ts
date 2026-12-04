@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server"
+import { getAdminSession } from "@/lib/auth/admin-auth"
+import { createCertificate } from "@/lib/db/repo"
 import {
   generateInternshipCertificatePdf,
   InternshipCertificateData,
@@ -50,6 +52,28 @@ export async function POST(request: Request) {
   try {
     const body = await request.json()
     const pdfBytes = await generateInternshipCertificatePdf(body)
+
+    if (body.registerInDb && body.candidateEmail && body.certificateId) {
+      const session = await getAdminSession()
+      if (session.authenticated) {
+        await createCertificate({
+          certificateId: body.certificateId,
+          candidateName: body.candidateName,
+          candidateEmail: body.candidateEmail,
+          type: "Internship Completion Certificate",
+          trackTitle: body.trackTitle || "Full-Stack Developer Internship",
+          mentorName: body.mentorName || "Siddharth Roy (Senior Systems Lead)",
+          issuedOn:
+            body.issueDate ||
+            new Date().toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "long",
+              year: "numeric",
+            }),
+          status: "Verified Authentic",
+        })
+      }
+    }
 
     const sanitizedName = (body.candidateName || "Candidate").replace(
       /[^a-zA-Z0-9]/g,

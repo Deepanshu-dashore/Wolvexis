@@ -26,6 +26,9 @@ import {
   FileText,
   Inbox,
   Reply,
+  Award,
+  Sparkles,
+  ExternalLink,
 } from "lucide-react"
 
 interface SenderOption {
@@ -177,6 +180,17 @@ export default function AdminMailPage() {
   const [message, setMessage] = useState("")
   const [files, setFiles] = useState<File[]>([])
   const [sending, setSending] = useState(false)
+
+  // Dynamic Certificate Generator & Attach Popup State
+  const [certBuilderOpen, setCertBuilderOpen] = useState(false)
+  const [certCandidateName, setCertCandidateName] = useState("")
+  const [certTrackTitle, setCertTrackTitle] = useState("Full-Stack Developer Internship")
+  const [certPeriod, setCertPeriod] = useState("02 September 2026 to 02 October 2026")
+  const [certIssueDate, setCertIssueDate] = useState("")
+  const [certCredentialId, setCertCredentialId] = useState("")
+  const [certRegisterInDb, setCertRegisterInDb] = useState(true)
+  const [certPrefillEmail, setCertPrefillEmail] = useState(true)
+  const [generatingCert, setGeneratingCert] = useState(false)
 
   // Bottom-left Gmail Toast Notification
   const [toast, setToast] = useState<{
@@ -342,6 +356,83 @@ export default function AdminMailPage() {
 
   const removeFile = (index: number) => {
     setFiles((prev) => prev.filter((_, i) => i !== index))
+  }
+
+  const openCertBuilder = () => {
+    const todayStr = new Date().toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    })
+    const randomCode = Math.random().toString(36).substring(2, 6).toUpperCase()
+    setCertIssueDate((prev) => prev || todayStr)
+    setCertCredentialId((prev) => prev || `WVX-2026-INT-${randomCode}`)
+    setCertBuilderOpen(true)
+  }
+
+  const handleGenerateAndAttachCert = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!certCandidateName.trim() || !certTrackTitle.trim()) return
+
+    setGeneratingCert(true)
+    try {
+      const firstRecipient = to
+        .split(",")
+        .map((x) => x.trim())
+        .find(Boolean)
+
+      const res = await fetch("/api/admin/certificate-pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          certificateId: certCredentialId.trim(),
+          candidateName: certCandidateName.trim(),
+          trackTitle: certTrackTitle.trim(),
+          internshipPeriod: certPeriod.trim(),
+          issueDate: certIssueDate.trim(),
+          registerInDb: certRegisterInDb,
+          candidateEmail: firstRecipient || "",
+        }),
+      })
+
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}))
+        throw new Error(errJson.error || "Failed to generate certificate PDF")
+      }
+
+      const blob = await res.blob()
+      const sanitizedName = certCandidateName.trim().replace(/[^a-zA-Z0-9]/g, "_")
+      const filename = `Wolvexis_Certificate_${sanitizedName}.pdf`
+      const certFile = new File([blob], filename, { type: "application/pdf" })
+
+      setFiles((prev) => [...prev, certFile])
+
+      if (certPrefillEmail) {
+        if (!subject.trim()) {
+          setSubject(
+            `Official Certificate of Completion: ${certTrackTitle.trim()} [ID: ${certCredentialId.trim()}] — Wolvexis Technologies`
+          )
+        }
+        if (!message.trim()) {
+          setMessage(
+            `Dear ${certCandidateName.trim()},\n\nCongratulations on successfully completing your ${certTrackTitle.trim()} (${certPeriod.trim()}) with Wolvexis Technologies!\n\nPlease find your official Internship Completion Certificate attached to this email.\n\nCredential ID: ${certCredentialId.trim()}\nDate of Issue: ${certIssueDate.trim()}\nOnline Verification: https://wolvexistechnologies.cloud/verify-certificate?id=${encodeURIComponent(certCredentialId.trim())}\n\nWe wish you continued success in your engineering journey!\n\nBest Regards,\nInternship & Engineering Coordination Team\nWolvexis Technologies`
+          )
+        }
+      }
+
+      setCertBuilderOpen(false)
+      setToast({
+        type: "success",
+        text: `Generated & attached ${filename}`,
+      })
+    } catch (err: any) {
+      setToast({
+        type: "error",
+        text: err?.message || "Could not generate certificate PDF.",
+      })
+    } finally {
+      setGeneratingCert(false)
+    }
   }
 
   const totalAttachmentSize = files.reduce((sum, f) => sum + f.size, 0)
@@ -1199,6 +1290,16 @@ export default function AdminMailPage() {
                     <Paperclip className="w-4 h-4" />
                   </button>
 
+                  <button
+                    type="button"
+                    onClick={openCertBuilder}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EAF1FB] hover:bg-[#D3E3FD] text-[#0B57D0] text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                    title="Dynamically create and attach an Internship Certificate PDF"
+                  >
+                    <Award className="w-3.5 h-3.5" />
+                    <span>Create &amp; Attach Certificate</span>
+                  </button>
+
                   {files.length > 0 && (
                     <span className="text-[10.5px] font-mono text-[#5F6368]">
                       {formatBytes(totalAttachmentSize)}
@@ -1217,6 +1318,177 @@ export default function AdminMailPage() {
               </div>
             </form>
           )}
+        </div>
+      )}
+
+      {/* ================= DYNAMIC CERTIFICATE GENERATOR MODAL ================= */}
+      {certBuilderOpen && (
+        <div
+          className="fixed inset-0 z-[70] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setCertBuilderOpen(false)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-5 shadow-2xl border border-[#E2E8F0]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[#EAF1FB] text-[#0B57D0] flex items-center justify-center">
+                  <Award className="w-4 h-4" />
+                </div>
+                <div>
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#0B57D0] font-bold block">
+                    Dynamic PDF Attachment
+                  </span>
+                  <h2 className="text-lg font-bold font-heading text-[#0F172A]">
+                    Create &amp; Attach Certificate
+                  </h2>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCertBuilderOpen(false)}
+                className="p-1.5 rounded-full hover:bg-[#F1F5F9] text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleGenerateAndAttachCert} className="space-y-3.5 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1 sm:col-span-2">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    Candidate Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={certCandidateName}
+                    onChange={(e) => setCertCandidateName(e.target.value)}
+                    placeholder="e.g. Harsh Rajani"
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0B57D0]"
+                  />
+                </div>
+
+                <div className="space-y-1 sm:col-span-2">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    Internship Role / Track *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={certTrackTitle}
+                    onChange={(e) => setCertTrackTitle(e.target.value)}
+                    placeholder="e.g. Full-Stack Developer Internship"
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0B57D0]"
+                  />
+                </div>
+
+                <div className="space-y-1 sm:col-span-2">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    Internship Period *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={certPeriod}
+                    onChange={(e) => setCertPeriod(e.target.value)}
+                    placeholder="02 September 2026 to 02 October 2026"
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0B57D0]"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    Date of Issue *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={certIssueDate}
+                    onChange={(e) => setCertIssueDate(e.target.value)}
+                    placeholder="02 October 2026"
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs font-mono text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0B57D0]"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    Credential ID *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={certCredentialId}
+                    onChange={(e) => setCertCredentialId(e.target.value)}
+                    placeholder="WVX-2026-INT-0101"
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs font-mono text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0B57D0]"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2 pt-1">
+                <label className="flex items-center gap-2 text-[11px] text-[#334155] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={certPrefillEmail}
+                    onChange={(e) => setCertPrefillEmail(e.target.checked)}
+                    className="rounded border-[#CBD5E1]"
+                  />
+                  <span>Auto-fill email subject &amp; congratulatory message (when empty)</span>
+                </label>
+
+                <label className="flex items-center gap-2 text-[11px] text-[#334155] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={certRegisterInDb}
+                    onChange={(e) => setCertRegisterInDb(e.target.checked)}
+                    className="rounded border-[#CBD5E1]"
+                  />
+                  <span>Register Credential ID in verification database (uses &ldquo;To&rdquo; recipient)</span>
+                </label>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-[#E2E8F0]">
+                <a
+                  href={`/api/admin/certificate-pdf?certificateId=${encodeURIComponent(certCredentialId)}&name=${encodeURIComponent(certCandidateName || "Candidate Name")}&trackTitle=${encodeURIComponent(certTrackTitle)}&period=${encodeURIComponent(certPeriod)}&issueDate=${encodeURIComponent(certIssueDate)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#CBD5E1] text-[#0F172A] text-xs font-semibold rounded-xl transition-colors"
+                >
+                  <span>Preview PDF</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCertBuilderOpen(false)}
+                    className="px-3.5 py-2 text-xs font-semibold text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={generatingCert}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0B57D0] hover:bg-[#0842A0] disabled:opacity-60 text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer"
+                  >
+                    {generatingCert ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Generating...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>Generate &amp; Attach to Email</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 
