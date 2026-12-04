@@ -22,7 +22,7 @@ export function IntroOverlay() {
     window.addEventListener("resize", checkMobile)
 
     try {
-      const hasSeen = localStorage.getItem(STORAGE_KEY)
+      const hasSeen = sessionStorage.getItem(STORAGE_KEY)
       if (!hasSeen) {
         setShow(true)
 
@@ -43,7 +43,7 @@ export function IntroOverlay() {
         }
       }
     } catch {
-      // LocalStorage not available (e.g. incognito)
+      // sessionStorage not available (e.g. restricted browsing mode)
     }
 
     return () => window.removeEventListener("resize", checkMobile)
@@ -52,7 +52,7 @@ export function IntroOverlay() {
   const handleDismiss = () => {
     setFadingOut(true)
     try {
-      localStorage.setItem(STORAGE_KEY, "true")
+      sessionStorage.setItem(STORAGE_KEY, "true")
     } catch {}
     setTimeout(() => {
       setShow(false)

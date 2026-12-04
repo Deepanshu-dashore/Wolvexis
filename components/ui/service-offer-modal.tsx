@@ -20,8 +20,8 @@ export function ServiceOfferModal() {
         return
       }
 
-      // Check if intro animation is running
-      const introAlreadySeen = localStorage.getItem(INTRO_STORAGE_KEY)
+      // Check if intro animation is running in this session
+      const introAlreadySeen = sessionStorage.getItem(INTRO_STORAGE_KEY)
       const delay = introAlreadySeen === "true" ? 1400 : 4800
 
       const timer = setTimeout(() => {
