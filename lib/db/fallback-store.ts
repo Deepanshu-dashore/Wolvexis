@@ -38,6 +38,8 @@ export interface StoredApplication {
   status: "submitted" | "under_review" | "interview" | "accepted" | "rejected"
   internalNotes?: string
   mentorAssigned?: string
+  internshipId?: string
+  certificateId?: string
   createdAt: string
   updatedAt: string
 }

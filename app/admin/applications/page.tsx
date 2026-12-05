@@ -19,6 +19,8 @@ import {
   Award,
   Download,
   Eye,
+  Pencil,
+  Pencil,
 } from "lucide-react"
 
 interface ApplicationItem {
@@ -205,6 +207,188 @@ export default function AdminApplicationsPage() {
     setCertificateCandidate(null)
   }
 
+  // Edit Candidate Application Modal state (text & URL fields only)
+  const [editingCandidate, setEditingCandidate] = useState<ApplicationItem | null>(null)
+  const [editName, setEditName] = useState("")
+  const [editEmail, setEditEmail] = useState("")
+  const [editPhone, setEditPhone] = useState("")
+  const [editRoleTitle, setEditRoleTitle] = useState("")
+  const [editType, setEditType] = useState<"job" | "internship">("internship")
+  const [editResumeUrl, setEditResumeUrl] = useState("")
+  const [editGithubUrl, setEditGithubUrl] = useState("")
+  const [editLinkedinUrl, setEditLinkedinUrl] = useState("")
+  const [editPortfolioUrl, setEditPortfolioUrl] = useState("")
+  const [editCoverLetter, setEditCoverLetter] = useState("")
+  const [savingEdit, setSavingEdit] = useState(false)
+  const [editErrorMsg, setEditErrorMsg] = useState("")
+  const [editSuccessMsg, setEditSuccessMsg] = useState("")
+
+  const openEditModal = (app: ApplicationItem) => {
+    setEditingCandidate(app)
+    setEditName(app.name || "")
+    setEditEmail(app.email || "")
+    setEditPhone(app.phone || "")
+    setEditRoleTitle(app.roleTitle || "")
+    setEditType(app.type || "internship")
+    setEditResumeUrl(app.resumeUrl || "")
+    setEditGithubUrl(app.githubUrl || "")
+    setEditLinkedinUrl(app.linkedinUrl || "")
+    setEditPortfolioUrl(app.portfolioUrl || "")
+    setEditCoverLetter(app.coverLetter || "")
+    setEditErrorMsg("")
+    setEditSuccessMsg("")
+  }
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editingCandidate) return
+    setSavingEdit(true)
+    setEditErrorMsg("")
+    setEditSuccessMsg("")
+
+    try {
+      const res = await fetch("/api/admin/applications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: editingCandidate._id,
+          name: editName,
+          email: editEmail,
+          phone: editPhone,
+          roleTitle: editRoleTitle,
+          type: editType,
+          resumeUrl: editResumeUrl,
+          githubUrl: editGithubUrl,
+          linkedinUrl: editLinkedinUrl,
+          portfolioUrl: editPortfolioUrl,
+          coverLetter: editCoverLetter,
+        }),
+      })
+      const json = await res.json()
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || "Failed to save application changes.")
+      }
+
+      const updated: ApplicationItem = json.application || {
+        ...editingCandidate,
+        name: editName.trim(),
+        email: editEmail.trim().toLowerCase(),
+        phone: editPhone.trim(),
+        roleTitle: editRoleTitle.trim(),
+        type: editType,
+        resumeUrl: editResumeUrl.trim(),
+        githubUrl: editGithubUrl.trim(),
+        linkedinUrl: editLinkedinUrl.trim(),
+        portfolioUrl: editPortfolioUrl.trim(),
+        coverLetter: editCoverLetter.trim(),
+      }
+
+      setEditingCandidate(updated)
+      setApplications((prev) =>
+        prev.map((item) => (item._id === editingCandidate._id ? updated : item))
+      )
+      if (viewingCandidate && viewingCandidate._id === editingCandidate._id) {
+        setViewingCandidate(updated)
+      }
+      setEditSuccessMsg("Candidate application updated successfully.")
+    } catch (err: any) {
+      setEditErrorMsg(err.message || "Unable to save application updates.")
+    } finally {
+      setSavingEdit(false)
+    }
+  }
+
+  // Edit Candidate Application Modal state (text & URL fields only)
+  const [editingCandidate, setEditingCandidate] = useState<ApplicationItem | null>(null)
+  const [editName, setEditName] = useState("")
+  const [editEmail, setEditEmail] = useState("")
+  const [editPhone, setEditPhone] = useState("")
+  const [editRoleTitle, setEditRoleTitle] = useState("")
+  const [editType, setEditType] = useState<"job" | "internship">("internship")
+  const [editResumeUrl, setEditResumeUrl] = useState("")
+  const [editGithubUrl, setEditGithubUrl] = useState("")
+  const [editLinkedinUrl, setEditLinkedinUrl] = useState("")
+  const [editPortfolioUrl, setEditPortfolioUrl] = useState("")
+  const [editCoverLetter, setEditCoverLetter] = useState("")
+  const [savingEdit, setSavingEdit] = useState(false)
+  const [editErrorMsg, setEditErrorMsg] = useState("")
+  const [editSuccessMsg, setEditSuccessMsg] = useState("")
+
+  const openEditModal = (app: ApplicationItem) => {
+    setEditingCandidate(app)
+    setEditName(app.name || "")
+    setEditEmail(app.email || "")
+    setEditPhone(app.phone || "")
+    setEditRoleTitle(app.roleTitle || "")
+    setEditType(app.type || "internship")
+    setEditResumeUrl(app.resumeUrl || "")
+    setEditGithubUrl(app.githubUrl || "")
+    setEditLinkedinUrl(app.linkedinUrl || "")
+    setEditPortfolioUrl(app.portfolioUrl || "")
+    setEditCoverLetter(app.coverLetter || "")
+    setEditErrorMsg("")
+    setEditSuccessMsg("")
+  }
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editingCandidate) return
+    setSavingEdit(true)
+    setEditErrorMsg("")
+    setEditSuccessMsg("")
+
+    try {
+      const res = await fetch("/api/admin/applications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: editingCandidate._id,
+          name: editName,
+          email: editEmail,
+          phone: editPhone,
+          roleTitle: editRoleTitle,
+          type: editType,
+          resumeUrl: editResumeUrl,
+          githubUrl: editGithubUrl,
+          linkedinUrl: editLinkedinUrl,
+          portfolioUrl: editPortfolioUrl,
+          coverLetter: editCoverLetter,
+        }),
+      })
+      const json = await res.json()
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || "Failed to save application changes.")
+      }
+
+      const updated: ApplicationItem = json.application || {
+        ...editingCandidate,
+        name: editName.trim(),
+        email: editEmail.trim().toLowerCase(),
+        phone: editPhone.trim(),
+        roleTitle: editRoleTitle.trim(),
+        type: editType,
+        resumeUrl: editResumeUrl.trim(),
+        githubUrl: editGithubUrl.trim(),
+        linkedinUrl: editLinkedinUrl.trim(),
+        portfolioUrl: editPortfolioUrl.trim(),
+        coverLetter: editCoverLetter.trim(),
+      }
+
+      setEditingCandidate(updated)
+      setApplications((prev) =>
+        prev.map((item) => (item._id === editingCandidate._id ? updated : item))
+      )
+      if (viewingCandidate && viewingCandidate._id === editingCandidate._id) {
+        setViewingCandidate(updated)
+      }
+      setEditSuccessMsg("Candidate application updated successfully.")
+    } catch (err: any) {
+      setEditErrorMsg(err.message || "Unable to save application updates.")
+    } finally {
+      setSavingEdit(false)
+    }
+  }
+
   // View Application Details Modal state
   const [viewingCandidate, setViewingCandidate] = useState<ApplicationItem | null>(null)
   const [detailMentor, setDetailMentor] = useState("")
@@ -235,8 +419,9 @@ export default function AdminApplicationsPage() {
           internalNotes: detailNotes,
         }),
       })
-      if (res.ok) {
-        const updated = {
+      const json = await res.json()
+      if (res.ok && json.success) {
+        const updated = json.application || {
           ...viewingCandidate,
           mentorAssigned: detailMentor,
           internalNotes: detailNotes,
@@ -766,6 +951,16 @@ export default function AdminApplicationsPage() {
 
                         <button
                           type="button"
+                          onClick={() => openEditModal(app)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-semibold rounded-full transition-colors cursor-pointer whitespace-nowrap shadow-2xs"
+                          title="Edit candidate application details"
+                        >
+                          <Pencil className="w-3 h-3 text-amber-700" />
+                          <span>Edit</span>
+                        </button>
+
+                        <button
+                          type="button"
                           onClick={() => openOnboardingModal(app)}
                           className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#0B1F44] hover:bg-[#153268] text-white text-[11px] font-semibold rounded-full transition-colors cursor-pointer whitespace-nowrap shadow-xs"
                           title="Send onboarding email + dynamic offer letter"
@@ -883,6 +1078,14 @@ export default function AdminApplicationsPage() {
                     >
                       <Eye className="w-3 h-3 text-[#2563EB]" />
                       <span>Details</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(app)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-semibold rounded-full cursor-pointer"
+                    >
+                      <Pencil className="w-3 h-3 text-amber-700" />
+                      <span>Edit</span>
                     </button>
                     <button
                       type="button"
@@ -1682,6 +1885,18 @@ export default function AdminApplicationsPage() {
                     onClick={() => {
                       const target = viewingCandidate
                       setViewingCandidate(null)
+                      openEditModal(target)
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold rounded-xl cursor-pointer"
+                  >
+                    <Pencil className="w-3 h-3 text-amber-700" />
+                    <span>Edit Application</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = viewingCandidate
+                      setViewingCandidate(null)
                       openOnboardingModal(target)
                     }}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0B1F44] hover:bg-[#153268] text-white text-xs font-semibold rounded-xl cursor-pointer"
@@ -1719,6 +1934,436 @@ export default function AdminApplicationsPage() {
                     {savingDetails ? "Saving..." : "Save Notes"}
                   </button>
                 </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================
+          EDIT CANDIDATE APPLICATION MODAL (TEXT & FIELD DATA ONLY)
+      ======================================================== */}
+      {editingCandidate && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+          onClick={() => setEditingCandidate(null)}
+        >
+          <div
+            className="bg-white border border-[#E2E8F0] rounded-3xl shadow-2xl max-w-2xl w-full p-6 sm:p-7 space-y-5 my-8 max-h-[92vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold uppercase text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded">
+                    <Pencil className="w-3 h-3" />
+                    <span>Edit Fields</span>
+                  </span>
+                  <span className="text-[11px] font-mono font-bold text-[#2563EB] bg-blue-50 px-2.5 py-0.5 rounded">
+                    {editingCandidate.referenceId}
+                  </span>
+                </div>
+                <h2 className="text-xl font-bold font-heading text-[#0F172A]">
+                  Edit Candidate Details — {editingCandidate.name}
+                </h2>
+                <p className="text-xs text-[#64748B]">
+                  Update candidate text details, applied role, profile URLs, and motivation note.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingCandidate(null)}
+                className="text-[#64748B] hover:text-[#0F172A] font-bold text-xl p-1 cursor-pointer"
+              >
+                &times;
+              </button>
+            </div>
+
+            {editErrorMsg && (
+              <div className="p-3.5 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-800 font-medium flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+                <span>{editErrorMsg}</span>
+              </div>
+            )}
+
+            {editSuccessMsg && (
+              <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs text-emerald-800 font-semibold flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+                <span>{editSuccessMsg}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSaveEdit} className="space-y-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="space-y-1">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    Email Address *
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={editEmail}
+                    onChange={(e) => setEditEmail(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    Phone Number
+                  </label>
+                  <input
+                    type="text"
+                    value={editPhone}
+                    onChange={(e) => setEditPhone(e.target.value)}
+                    placeholder="+91 98765 43210"
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    Application Type
+                  </label>
+                  <select
+                    value={editType}
+                    onChange={(e) => setEditType(e.target.value as "job" | "internship")}
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  >
+                    <option value="internship">Internship</option>
+                    <option value="job">Full-Time Job</option>
+                  </select>
+                </div>
+                <div className="sm:col-span-2 space-y-1">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    Applied Role / Track *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editRoleTitle}
+                    onChange={(e) => setEditRoleTitle(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+                <div className="sm:col-span-2 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="font-mono font-semibold uppercase text-[#334155] text-[11px]">
+                      Resume / CV URL *
+                    </label>
+                    {editResumeUrl && (
+                      <a
+                        href={editResumeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11px] font-semibold text-[#2563EB] hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>Open Link</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
+                  <input
+                    type="text"
+                    required
+                    value={editResumeUrl}
+                    onChange={(e) => setEditResumeUrl(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs font-mono text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    GitHub URL
+                  </label>
+                  <input
+                    type="url"
+                    value={editGithubUrl}
+                    onChange={(e) => setEditGithubUrl(e.target.value)}
+                    placeholder="https://github.com/username"
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    LinkedIn URL
+                  </label>
+                  <input
+                    type="url"
+                    value={editLinkedinUrl}
+                    onChange={(e) => setEditLinkedinUrl(e.target.value)}
+                    placeholder="https://linkedin.com/in/username"
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+                <div className="sm:col-span-2 space-y-1">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    Portfolio / Live Work URL
+                  </label>
+                  <input
+                    type="url"
+                    value={editPortfolioUrl}
+                    onChange={(e) => setEditPortfolioUrl(e.target.value)}
+                    placeholder="https://portfolio.example.com"
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+                <div className="sm:col-span-2 space-y-1">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    Problem Solving &amp; Motivation Note
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={editCoverLetter}
+                    onChange={(e) => setEditCoverLetter(e.target.value)}
+                    placeholder="Candidate motivation note or project summary..."
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+              </div>
+
+              {/* Footer Buttons */}
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-[#E2E8F0]">
+                <button
+                  type="button"
+                  onClick={() => setEditingCandidate(null)}
+                  className="px-4 py-2 text-xs font-semibold text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+                >
+                  Close
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEdit}
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#0B1F44] hover:bg-[#153268] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-xl cursor-pointer shadow-xs"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#D4AF6A]" />
+                  <span>{savingEdit ? "Saving..." : "Save Changes"}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================
+          EDIT CANDIDATE APPLICATION MODAL (TEXT & FIELD DATA ONLY)
+      ======================================================== */}
+      {editingCandidate && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+          onClick={() => setEditingCandidate(null)}
+        >
+          <div
+            className="bg-white border border-[#E2E8F0] rounded-3xl shadow-2xl max-w-2xl w-full p-6 sm:p-7 space-y-5 my-8 max-h-[92vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold uppercase text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded">
+                    <Pencil className="w-3 h-3" />
+                    <span>Edit Fields</span>
+                  </span>
+                  <span className="text-[11px] font-mono font-bold text-[#2563EB] bg-blue-50 px-2.5 py-0.5 rounded">
+                    {editingCandidate.referenceId}
+                  </span>
+                </div>
+                <h2 className="text-xl font-bold font-heading text-[#0F172A]">
+                  Edit Candidate Details — {editingCandidate.name}
+                </h2>
+                <p className="text-xs text-[#64748B]">
+                  Update candidate text details, applied role, profile URLs, and motivation note.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingCandidate(null)}
+                className="text-[#64748B] hover:text-[#0F172A] font-bold text-xl p-1 cursor-pointer"
+              >
+                &times;
+              </button>
+            </div>
+
+            {editErrorMsg && (
+              <div className="p-3.5 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-800 font-medium flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+                <span>{editErrorMsg}</span>
+              </div>
+            )}
+
+            {editSuccessMsg && (
+              <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs text-emerald-800 font-semibold flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+                <span>{editSuccessMsg}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSaveEdit} className="space-y-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="space-y-1">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    Email Address *
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={editEmail}
+                    onChange={(e) => setEditEmail(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    Phone Number
+                  </label>
+                  <input
+                    type="text"
+                    value={editPhone}
+                    onChange={(e) => setEditPhone(e.target.value)}
+                    placeholder="+91 98765 43210"
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    Application Type
+                  </label>
+                  <select
+                    value={editType}
+                    onChange={(e) => setEditType(e.target.value as "job" | "internship")}
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  >
+                    <option value="internship">Internship</option>
+                    <option value="job">Full-Time Job</option>
+                  </select>
+                </div>
+                <div className="sm:col-span-2 space-y-1">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    Applied Role / Track *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editRoleTitle}
+                    onChange={(e) => setEditRoleTitle(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+                <div className="sm:col-span-2 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="font-mono font-semibold uppercase text-[#334155] text-[11px]">
+                      Resume / CV URL *
+                    </label>
+                    {editResumeUrl && (
+                      <a
+                        href={editResumeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11px] font-semibold text-[#2563EB] hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>Open Link</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
+                  <input
+                    type="text"
+                    required
+                    value={editResumeUrl}
+                    onChange={(e) => setEditResumeUrl(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs font-mono text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    GitHub URL
+                  </label>
+                  <input
+                    type="url"
+                    value={editGithubUrl}
+                    onChange={(e) => setEditGithubUrl(e.target.value)}
+                    placeholder="https://github.com/username"
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    LinkedIn URL
+                  </label>
+                  <input
+                    type="url"
+                    value={editLinkedinUrl}
+                    onChange={(e) => setEditLinkedinUrl(e.target.value)}
+                    placeholder="https://linkedin.com/in/username"
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+                <div className="sm:col-span-2 space-y-1">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    Portfolio / Live Work URL
+                  </label>
+                  <input
+                    type="url"
+                    value={editPortfolioUrl}
+                    onChange={(e) => setEditPortfolioUrl(e.target.value)}
+                    placeholder="https://portfolio.example.com"
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+                <div className="sm:col-span-2 space-y-1">
+                  <label className="font-mono font-semibold uppercase text-[#334155] block text-[11px]">
+                    Problem Solving &amp; Motivation Note
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={editCoverLetter}
+                    onChange={(e) => setEditCoverLetter(e.target.value)}
+                    placeholder="Candidate motivation note or project summary..."
+                    className="w-full px-3 py-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+              </div>
+
+              {/* Footer Buttons */}
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-[#E2E8F0]">
+                <button
+                  type="button"
+                  onClick={() => setEditingCandidate(null)}
+                  className="px-4 py-2 text-xs font-semibold text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+                >
+                  Close
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEdit}
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#0B1F44] hover:bg-[#153268] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-xl cursor-pointer shadow-xs"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#D4AF6A]" />
+                  <span>{savingEdit ? "Saving..." : "Save Changes"}</span>
+                </button>
               </div>
             </form>
           </div>

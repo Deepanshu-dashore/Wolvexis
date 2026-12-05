@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { getAdminSession } from "@/lib/auth/admin-auth"
-import { getApplications, updateApplicationStatus, createCertificate } from "@/lib/db/repo"
+import { getApplications, updateApplicationDetails, createCertificate, type EditableApplicationFields } from "@/lib/db/repo"
 import { sendCandidateOnboardingEmail, sendCertificateEmail } from "@/lib/email/service"
 
 export async function GET() {
@@ -13,6 +13,9 @@ export async function GET() {
   return NextResponse.json({ success: true, applications })
 }
 
+const VALID_STATUSES = ["submitted", "under_review", "interview", "accepted", "rejected"] as const
+const VALID_TYPES = ["job", "internship"] as const
+
 export async function PATCH(request: Request) {
   const session = await getAdminSession()
   if (!session.authenticated) {
@@ -20,13 +23,85 @@ export async function PATCH(request: Request) {
   }
 
   try {
-    const { id, status, mentorAssigned, internalNotes } = await request.json()
-    if (!id || !status) {
-      return NextResponse.json({ error: "ID and status are required" }, { status: 400 })
+    const body = await request.json()
+    const { id } = body
+    if (!id || typeof id !== "string") {
+      return NextResponse.json({ error: "Application ID is required." }, { status: 400 })
     }
 
-    const updated = await updateApplicationStatus(id, status, mentorAssigned, internalNotes)
-    return NextResponse.json({ success: updated })
+    const updates: EditableApplicationFields = {}
+
+    if (body.name !== undefined) {
+      const cleanName = String(body.name).trim()
+      if (!cleanName) {
+        return NextResponse.json({ error: "Candidate name cannot be empty." }, { status: 400 })
+      }
+      updates.name = cleanName
+    }
+
+    if (body.email !== undefined) {
+      const cleanEmail = String(body.email).trim().toLowerCase()
+      if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        return NextResponse.json({ error: "A valid candidate email address is required." }, { status: 400 })
+      }
+      updates.email = cleanEmail
+    }
+
+    if (body.roleTitle !== undefined) {
+      const cleanRole = String(body.roleTitle).trim()
+      if (!cleanRole) {
+        return NextResponse.json({ error: "Role / Track title cannot be empty." }, { status: 400 })
+      }
+      updates.roleTitle = cleanRole
+    }
+
+    if (body.type !== undefined) {
+      if (!VALID_TYPES.includes(body.type)) {
+        return NextResponse.json({ error: "Application type must be 'internship' or 'job'." }, { status: 400 })
+      }
+      updates.type = body.type
+    }
+
+    if (body.status !== undefined) {
+      if (!VALID_STATUSES.includes(body.status)) {
+        return NextResponse.json({ error: "Invalid application status value." }, { status: 400 })
+      }
+      updates.status = body.status
+    }
+
+    const optionalStringFields: (keyof EditableApplicationFields)[] = [
+      "phone",
+      "portfolioUrl",
+      "githubUrl",
+      "linkedinUrl",
+      "resumeUrl",
+      "coverLetter",
+      "mentorAssigned",
+      "internalNotes",
+      "internshipId",
+      "certificateId",
+    ]
+
+    for (const field of optionalStringFields) {
+      if (body[field] !== undefined) {
+        const value = String(body[field]).trim()
+        if (field === "resumeUrl" && !value) {
+          return NextResponse.json({ error: "Resume URL cannot be empty." }, { status: 400 })
+        }
+        ;(updates as Record<string, string>)[field] = value
+      }
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json({ error: "No editable application fields were provided." }, { status: 400 })
+    }
+
+    const updatedApplication = await updateApplicationDetails(id, updates)
+    if (!updatedApplication) {
+      return NextResponse.json({ error: "Candidate application not found." }, { status: 404 })
+    }
+
+    return NextResponse.json({ success: true, application: updatedApplication })
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 })
   }

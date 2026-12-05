@@ -203,6 +203,8 @@ export async function getApplications(): Promise<StoredApplication[]> {
         status: item.status,
         internalNotes: item.internalNotes,
         mentorAssigned: item.mentorAssigned,
+        internshipId: item.internshipId,
+        certificateId: item.certificateId,
         createdAt: item.createdAt ? new Date(item.createdAt).toISOString() : new Date().toISOString(),
         updatedAt: item.updatedAt ? new Date(item.updatedAt).toISOString() : new Date().toISOString(),
       }))
@@ -264,6 +266,8 @@ export async function findApplicationByReferenceOrEmail(
               status: doc.status,
               internalNotes: doc.internalNotes,
               mentorAssigned: doc.mentorAssigned,
+              internshipId: doc.internshipId,
+              certificateId: doc.certificateId,
               createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : new Date().toISOString(),
               updatedAt: doc.updatedAt ? new Date(doc.updatedAt).toISOString() : new Date().toISOString(),
             },
@@ -309,6 +313,8 @@ export async function createApplication(data: Partial<StoredApplication>): Promi
         status: doc.status,
         internalNotes: doc.internalNotes,
         mentorAssigned: doc.mentorAssigned,
+        internshipId: doc.internshipId,
+        certificateId: doc.certificateId,
         createdAt: doc.createdAt.toISOString(),
         updatedAt: doc.updatedAt.toISOString(),
       }
@@ -333,11 +339,107 @@ export async function createApplication(data: Partial<StoredApplication>): Promi
     status: (data.status as any) || "submitted",
     internalNotes: data.internalNotes,
     mentorAssigned: data.mentorAssigned,
+    internshipId: data.internshipId,
+    certificateId: data.certificateId,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   }
   fallbackStore.applications.unshift(newApp)
   return newApp
+}
+
+export type EditableApplicationFields = Partial<
+  Pick<
+    StoredApplication,
+    | "roleTitle"
+    | "type"
+    | "name"
+    | "email"
+    | "phone"
+    | "portfolioUrl"
+    | "githubUrl"
+    | "linkedinUrl"
+    | "resumeUrl"
+    | "coverLetter"
+    | "status"
+    | "internalNotes"
+    | "mentorAssigned"
+    | "internshipId"
+    | "certificateId"
+  >
+>
+
+function mapApplicationDoc(doc: any): StoredApplication {
+  return {
+    _id: String(doc._id),
+    referenceId: doc.referenceId,
+    jobId: doc.jobId,
+    roleTitle: doc.roleTitle,
+    type: doc.type,
+    name: doc.name,
+    email: doc.email,
+    phone: doc.phone,
+    portfolioUrl: doc.portfolioUrl,
+    githubUrl: doc.githubUrl,
+    linkedinUrl: doc.linkedinUrl,
+    resumeUrl: doc.resumeUrl,
+    coverLetter: doc.coverLetter,
+    status: doc.status,
+    internalNotes: doc.internalNotes,
+    mentorAssigned: doc.mentorAssigned,
+    internshipId: doc.internshipId,
+    certificateId: doc.certificateId,
+    createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : new Date().toISOString(),
+    updatedAt: doc.updatedAt ? new Date(doc.updatedAt).toISOString() : new Date().toISOString(),
+  }
+}
+
+export async function updateApplicationDetails(
+  id: string,
+  updates: EditableApplicationFields
+): Promise<StoredApplication | null> {
+  const cleanUpdates: Record<string, unknown> = {}
+  const allowedKeys: (keyof EditableApplicationFields)[] = [
+    "roleTitle",
+    "type",
+    "name",
+    "email",
+    "phone",
+    "portfolioUrl",
+    "githubUrl",
+    "linkedinUrl",
+    "resumeUrl",
+    "coverLetter",
+    "status",
+    "internalNotes",
+    "mentorAssigned",
+    "internshipId",
+    "certificateId",
+  ]
+
+  for (const key of allowedKeys) {
+    if (updates[key] !== undefined) {
+      cleanUpdates[key] = updates[key]
+    }
+  }
+
+  const db = await connectToDatabase()
+  if (db.isConnected) {
+    try {
+      const query = id.match(/^[0-9a-fA-F]{24}$/) ? { _id: id } : { referenceId: id }
+      const doc = await Application.findOneAndUpdate(query, { $set: cleanUpdates }, { new: true, runValidators: true }).lean()
+      if (doc) return mapApplicationDoc(doc)
+    } catch (e) {
+      console.error("[DB Repo] Fallback updateApplicationDetails:", e)
+    }
+  }
+
+  const app = fallbackStore.applications.find((a) => a._id === id || a.referenceId === id)
+  if (app) {
+    Object.assign(app, cleanUpdates, { updatedAt: new Date().toISOString() })
+    return app
+  }
+  return null
 }
 
 export async function updateApplicationStatus(
@@ -346,27 +448,11 @@ export async function updateApplicationStatus(
   mentorAssigned?: string,
   internalNotes?: string
 ) {
-  const db = await connectToDatabase()
-  if (db.isConnected) {
-    try {
-      const update: any = { status }
-      if (mentorAssigned) update.mentorAssigned = mentorAssigned
-      if (internalNotes) update.internalNotes = internalNotes
-      const doc = await Application.findByIdAndUpdate(id, update, { new: true })
-      if (doc) return true
-    } catch (e) {
-      console.error("[DB Repo] Fallback updateApplicationStatus:", e)
-    }
-  }
-  const app = fallbackStore.applications.find((a) => a._id === id || a.referenceId === id)
-  if (app) {
-    app.status = status
-    if (mentorAssigned) app.mentorAssigned = mentorAssigned
-    if (internalNotes) app.internalNotes = internalNotes
-    app.updatedAt = new Date().toISOString()
-    return true
-  }
-  return false
+  const updates: EditableApplicationFields = { status }
+  if (mentorAssigned !== undefined) updates.mentorAssigned = mentorAssigned
+  if (internalNotes !== undefined) updates.internalNotes = internalNotes
+  const updated = await updateApplicationDetails(id, updates)
+  return Boolean(updated)
 }
 
 export async function seedJobsToDatabase() {
