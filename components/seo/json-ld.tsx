@@ -13,9 +13,18 @@ export function JsonLd() {
         alternateName: [
           "Wolvexis",
           "Wolvexis Tech",
-          "Wolvexis Technologies Indore",
+          "Wolvexis Technology",
           "Wolvexis Technologies India",
+          "Wolvexis Technologies Indore",
+          "Wolvexis Software Company",
+          "Walvexis",
+          "Walvexis Technologies",
+          "Wolvex",
+          "Wolvixis",
+          "Volvexis",
         ],
+        disambiguatingDescription:
+          "Wolvexis Technologies (short brand name Wolvexis; sometimes mistyped as Walvexis, Wolvex, or Wolvixis) is an independent software engineering and enterprise technology solutions company headquartered in Indore, Madhya Pradesh, India.",
         url: SITE_URL,
         logo: {
           "@type": "ImageObject",
@@ -30,16 +39,16 @@ export function JsonLd() {
           "@id": `${SITE_URL}/#logo`,
         },
         founder: [
-          { "@type": "Person", name: "Raj Manotra", jobTitle: "Founder" },
-          { "@type": "Person", name: "Neha Mahotra", jobTitle: "Co-Founder" },
+          { "@type": "Person", name: "Raj Malhotra", jobTitle: "Founder" },
+          { "@type": "Person", name: "Neha Malhotra", jobTitle: "Co-Founder" },
         ],
         employee: [
-          { "@type": "Person", name: "Padhuman Patil", jobTitle: "CEO" },
-          { "@type": "Person", name: "Devesh Joshi", jobTitle: "CTO" },
+          { "@type": "Person", name: "Pradhyuman Patil", jobTitle: "CEO" },
+          { "@type": "Person", name: "Deven Joshi", jobTitle: "CTO" },
           { "@type": "Person", name: "Rajesh Kukreja", jobTitle: "CFO" },
           { "@type": "Person", name: "Priyanshi Sharma", jobTitle: "Marketing Head" },
-          { "@type": "Person", name: "Siddharth Ray", jobTitle: "Senior Mentor" },
-          { "@type": "Person", name: "Abhishek Chauhan", jobTitle: "Program Executive" },
+          { "@type": "Person", name: "Siddharth Roy", jobTitle: "Senior Mentor" },
+          { "@type": "Person", name: "Abhishek Chohan", jobTitle: "Program Executive" },
           { "@type": "Person", name: "Adarsh Raut", jobTitle: "HR" },
         ],
         slogan: SITE_SLOGAN,
@@ -96,6 +105,7 @@ export function JsonLd() {
         "@id": `${SITE_URL}/#website`,
         url: SITE_URL,
         name: SITE_NAME,
+        alternateName: ["Wolvexis", "Wolvexis Technology", "Wolvexis Tech", "Walvexis"],
         description:
           "Official website and engineering portal of Wolvexis Technologies — Independent Software Engineering Company.",
         publisher: {

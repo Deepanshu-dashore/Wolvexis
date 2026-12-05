@@ -5,27 +5,22 @@ import { ArrowUpRight, Compass, ShieldCheck, HeartHandshake, Code2 } from "lucid
 import { CtaBanner } from "@/components/sections/cta-banner"
 import { PageHero } from "@/components/layout/page-hero"
 import { TeamMembersSection } from "@/components/sections/team-members"
-import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
+import { SITE_URL, buildSocialMetadata } from "@/lib/seo/site-config"
 
 export const metadata: Metadata = {
   title: "About Us — Engineering Tomorrow. Together.",
   description:
-    "Learn about Wolvexis Technologies: an independent technology company delivering enterprise software solutions, scalable systems, and engineering leadership led by Co-Founders Dipanshu Dashore and Naitik Gour.",
+    "Learn about Wolvexis Technologies: an independent technology company delivering enterprise software solutions, scalable systems, and engineering leadership led by Founder Raj Malhotra and Co-Founder Neha Malhotra.",
   alternates: {
     canonical: `${SITE_URL}/about`,
   },
-  openGraph: {
+  ...buildSocialMetadata({
     title: "About Wolvexis Technologies — Engineering Tomorrow. Together.",
     description:
       "Independent software engineering studio in Indore, India building dependable digital platforms, enterprise systems, and mentorship programs.",
-    url: `${SITE_URL}/about`,
-    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "About Wolvexis Technologies" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "About Wolvexis Technologies — Engineering Tomorrow. Together.",
-    images: [DEFAULT_OG_IMAGE],
-  },
+    path: "/about",
+    imageAlt: "About Wolvexis Technologies",
+  }),
 }
 
 export default function AboutPage() {

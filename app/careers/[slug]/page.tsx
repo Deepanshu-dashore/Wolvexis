@@ -15,7 +15,7 @@ import {
 import { CAREER_ROLES, getRoleBySlug } from "@/lib/data/careers-content"
 import { PageHero } from "@/components/layout/page-hero"
 import { CtaBanner } from "@/components/sections/cta-banner"
-import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
+import { SITE_URL, buildSocialMetadata } from "@/lib/seo/site-config"
 
 interface JobPageProps {
   params: Promise<{ slug: string }>
@@ -38,19 +38,13 @@ export async function generateMetadata({ params }: JobPageProps): Promise<Metada
     title: `${role.title} — Careers & Internships`,
     description: role.description,
     alternates: { canonical: url },
-    openGraph: {
+    ...buildSocialMetadata({
       title: `${role.title} | Wolvexis Technologies Careers`,
       description: role.description,
-      url,
-      type: "website",
-      images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: `${role.title} at Wolvexis Technologies` }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${role.title} — Wolvexis Technologies`,
-      description: role.description,
-      images: [DEFAULT_OG_IMAGE],
-    },
+      path: `/careers/${role.slug}`,
+      imageAlt: `${role.title} at Wolvexis Technologies`,
+      twitterTitle: `${role.title} — Wolvexis Technologies`,
+    }),
   }
 }
 

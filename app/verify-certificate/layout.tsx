@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
+import { SITE_URL, buildSocialMetadata } from "@/lib/seo/site-config"
 
 export const metadata: Metadata = {
   title: "Verify Internship & Training Certificate",
@@ -8,18 +8,14 @@ export const metadata: Metadata = {
   alternates: {
     canonical: `${SITE_URL}/verify-certificate`,
   },
-  openGraph: {
+  ...buildSocialMetadata({
     title: "Certificate Verification Portal | Wolvexis Technologies",
     description:
       "Official cryptographic and registry verification for Wolvexis Technologies internship and engineering training certificates.",
-    url: `${SITE_URL}/verify-certificate`,
-    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "Wolvexis Technologies Certificate Verification Portal" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Verify Certificate — Wolvexis Technologies",
-    images: [DEFAULT_OG_IMAGE],
-  },
+    path: "/verify-certificate",
+    imageAlt: "Wolvexis Technologies Certificate Verification Portal",
+    twitterTitle: "Verify Certificate — Wolvexis Technologies",
+  }),
 }
 
 export default function VerifyCertificateLayout({ children }: { children: React.ReactNode }) {

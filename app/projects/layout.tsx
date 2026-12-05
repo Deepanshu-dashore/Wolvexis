@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
+import { SITE_URL, buildSocialMetadata } from "@/lib/seo/site-config"
 
 export const metadata: Metadata = {
   title: "Projects & Case Studies",
@@ -8,18 +8,14 @@ export const metadata: Metadata = {
   alternates: {
     canonical: `${SITE_URL}/projects`,
   },
-  openGraph: {
+  ...buildSocialMetadata({
     title: "Projects & Case Studies | Wolvexis Technologies",
     description:
       "Production software engineering case studies spanning enterprise commerce, education portals, agritech platforms, and community ecosystems.",
-    url: `${SITE_URL}/projects`,
-    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "Wolvexis Technologies Case Studies & Projects" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Projects & Case Studies — Wolvexis Technologies",
-    images: [DEFAULT_OG_IMAGE],
-  },
+    path: "/projects",
+    imageAlt: "Wolvexis Technologies Case Studies & Projects",
+    twitterTitle: "Projects & Case Studies — Wolvexis Technologies",
+  }),
 }
 
 export default function ProjectsLayout({ children }: { children: React.ReactNode }) {

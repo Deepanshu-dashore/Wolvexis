@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
+import { SITE_URL, buildSocialMetadata } from "@/lib/seo/site-config"
 
 export const metadata: Metadata = {
   title: "Track Application Status",
@@ -12,12 +12,12 @@ export const metadata: Metadata = {
     index: false,
     follow: true,
   },
-  openGraph: {
+  ...buildSocialMetadata({
     title: "Application Status Tracker | Wolvexis Technologies",
     description: "Real-time candidate application status tracker for Wolvexis Technologies.",
-    url: `${SITE_URL}/careers/status`,
-    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "Wolvexis Technologies Application Status" }],
-  },
+    path: "/careers/status",
+    imageAlt: "Wolvexis Technologies Application Status",
+  }),
 }
 
 export default function CareersStatusLayout({ children }: { children: React.ReactNode }) {

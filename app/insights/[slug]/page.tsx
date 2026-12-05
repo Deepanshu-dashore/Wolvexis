@@ -6,7 +6,7 @@ import { ArrowLeft, Clock, Calendar, User, ArrowUpRight } from "lucide-react"
 import { INSIGHTS } from "@/lib/data/site-content"
 import { CtaBanner } from "@/components/sections/cta-banner"
 import { PageHero } from "@/components/layout/page-hero"
-import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
+import { SITE_URL, buildSocialMetadata } from "@/lib/seo/site-config"
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -29,26 +29,37 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const url = `${SITE_URL}/insights/${insight.id}`
-  const imageUrl = insight.image.startsWith("http") ? insight.image : `${SITE_URL}${insight.image}`
+  const rawImageUrl = insight.image
+    ? insight.image.startsWith("http")
+      ? insight.image
+      : `${SITE_URL}${insight.image}`
+    : undefined
+  const imageUrl =
+    rawImageUrl && rawImageUrl.includes("images.unsplash.com") && !rawImageUrl.includes("&h=")
+      ? `${rawImageUrl}&h=630`
+      : rawImageUrl
 
   return {
     title: `${insight.title} — Insights`,
     description: insight.summary,
     alternates: { canonical: url },
-    openGraph: {
+    ...buildSocialMetadata({
       title: `${insight.title} | Wolvexis Technologies`,
       description: insight.summary,
-      url,
+      path: `/insights/${insight.id}`,
       type: "article",
       authors: [insight.author.name],
-      images: [{ url: imageUrl || DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: insight.title }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: insight.title,
-      description: insight.summary,
-      images: [imageUrl || DEFAULT_OG_IMAGE],
-    },
+      ...(imageUrl
+        ? {
+            imageUrl,
+            imageWidth: 1200,
+            imageHeight: 630,
+            imageType: imageUrl.endsWith(".png") ? "image/png" : "image/jpeg",
+          }
+        : {}),
+      imageAlt: insight.title,
+      twitterTitle: insight.title,
+    }),
   }
 }
 

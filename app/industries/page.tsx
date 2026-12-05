@@ -5,7 +5,7 @@ import { ArrowUpRight, CheckCircle2, AlertCircle } from "lucide-react"
 import { INDUSTRIES, PROJECTS } from "@/lib/data/site-content"
 import { CtaBanner } from "@/components/sections/cta-banner"
 import { PageHero } from "@/components/layout/page-hero"
-import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
+import { SITE_URL, buildSocialMetadata } from "@/lib/seo/site-config"
 
 export const metadata: Metadata = {
   title: "Industries Served — Pragmatic Sector Solutions",
@@ -14,18 +14,14 @@ export const metadata: Metadata = {
   alternates: {
     canonical: `${SITE_URL}/industries`,
   },
-  openGraph: {
+  ...buildSocialMetadata({
     title: "Industries Served | Wolvexis Technologies",
     description:
       "Domain-focused software platforms for retail, education, agritech, professional services, and community publishing.",
-    url: `${SITE_URL}/industries`,
-    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "Industries Served by Wolvexis Technologies" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Industries Served — Wolvexis Technologies",
-    images: [DEFAULT_OG_IMAGE],
-  },
+    path: "/industries",
+    imageAlt: "Industries Served by Wolvexis Technologies",
+    twitterTitle: "Industries Served — Wolvexis Technologies",
+  }),
 }
 
 export default function IndustriesPage() {

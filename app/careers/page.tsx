@@ -4,7 +4,7 @@ import { Users, Code2, Terminal } from "lucide-react"
 import { CtaBanner } from "@/components/sections/cta-banner"
 import { CareersPositionsTable } from "@/components/sections/careers-positions-table"
 import { TeamQuotesSection } from "@/components/sections/team-quotes-section"
-import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
+import { SITE_URL, buildSocialMetadata } from "@/lib/seo/site-config"
 
 export const metadata: Metadata = {
   title: "Careers & Internships",
@@ -20,30 +20,16 @@ export const metadata: Metadata = {
   alternates: {
     canonical: `${SITE_URL}/careers`,
   },
-  openGraph: {
+  ...buildSocialMetadata({
     title: "Engineering Careers & Internships — Wolvexis Technologies",
     description:
       "Join our engineering team in building distributed systems, Next.js platforms, and enterprise cloud solutions. Apply for full-time engineering roles and mentorship internships.",
-    url: `${SITE_URL}/careers`,
-    siteName: "Wolvexis Technologies",
-    locale: "en_US",
-    type: "website",
-    images: [
-      {
-        url: DEFAULT_OG_IMAGE,
-        width: 1200,
-        height: 630,
-        alt: "Careers & Internships at Wolvexis Technologies",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Careers & Internships — Wolvexis Technologies",
-    description:
+    path: "/careers",
+    imageAlt: "Careers & Internships at Wolvexis Technologies",
+    twitterTitle: "Careers & Internships — Wolvexis Technologies",
+    twitterDescription:
       "Join our engineering team. Explore full-time roles and practical student mentorship internships at Wolvexis Technologies.",
-    images: [DEFAULT_OG_IMAGE],
-  },
+  }),
 }
 
 export default function CareersPage() {

@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
+import { SITE_URL, buildSocialMetadata } from "@/lib/seo/site-config"
 
 export const metadata: Metadata = {
   title: "Contact Us — Discuss Your Software Project",
@@ -8,18 +8,14 @@ export const metadata: Metadata = {
   alternates: {
     canonical: `${SITE_URL}/contact`,
   },
-  openGraph: {
+  ...buildSocialMetadata({
     title: "Contact Wolvexis Technologies — Start an Engineering Conversation",
     description:
       "Reach our engineering and executive team to scope enterprise software systems, web applications, or cloud modernization projects.",
-    url: `${SITE_URL}/contact`,
-    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "Contact Wolvexis Technologies" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Contact Wolvexis Technologies",
-    images: [DEFAULT_OG_IMAGE],
-  },
+    path: "/contact",
+    imageAlt: "Contact Wolvexis Technologies",
+    twitterTitle: "Contact Wolvexis Technologies",
+  }),
 }
 
 export default function ContactLayout({ children }: { children: React.ReactNode }) {

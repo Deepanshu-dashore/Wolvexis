@@ -6,7 +6,7 @@ import { INSIGHTS } from "@/lib/data/site-content"
 import { InsightCard } from "@/components/cards/insight-card"
 import { CtaBanner } from "@/components/sections/cta-banner"
 import { PageHero } from "@/components/layout/page-hero"
-import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
+import { SITE_URL, buildSocialMetadata } from "@/lib/seo/site-config"
 
 export const metadata: Metadata = {
   title: "Insights & Perspectives — Software Engineering Strategy",
@@ -15,18 +15,14 @@ export const metadata: Metadata = {
   alternates: {
     canonical: `${SITE_URL}/insights`,
   },
-  openGraph: {
+  ...buildSocialMetadata({
     title: "Engineering Insights & Perspectives | Wolvexis Technologies",
     description:
       "Architecture essays, digital transformation notes, and practical engineering perspectives from Wolvexis Technologies.",
-    url: `${SITE_URL}/insights`,
-    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "Wolvexis Technologies Engineering Insights" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Engineering Insights — Wolvexis Technologies",
-    images: [DEFAULT_OG_IMAGE],
-  },
+    path: "/insights",
+    imageAlt: "Wolvexis Technologies Engineering Insights",
+    twitterTitle: "Engineering Insights — Wolvexis Technologies",
+  }),
 }
 
 export default function InsightsPage() {

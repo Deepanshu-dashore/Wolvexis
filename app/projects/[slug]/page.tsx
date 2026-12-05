@@ -25,7 +25,7 @@ import {
 import { PROJECTS } from "@/lib/data/site-content"
 import { SectionBadge } from "@/components/ui/section-badge"
 import { ProjectTechLoop } from "@/components/sections/project-tech-loop"
-import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
+import { SITE_URL, buildSocialMetadata } from "@/lib/seo/site-config"
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -48,25 +48,33 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const url = `${SITE_URL}/projects/${project.id}`
-  const imageUrl = project.image.startsWith("http") ? project.image : `${SITE_URL}${project.image}`
+  const hasProjectImage = Boolean(project.image)
+  const imageUrl = hasProjectImage
+    ? project.image.startsWith("http")
+      ? project.image
+      : `${SITE_URL}${project.image}`
+    : undefined
 
   return {
     title: `${project.title} — Case Study`,
     description: project.summary,
     alternates: { canonical: url },
-    openGraph: {
+    ...buildSocialMetadata({
       title: `${project.title} — Case Study | Wolvexis Technologies`,
       description: project.summary,
-      url,
+      path: `/projects/${project.id}`,
       type: "article",
-      images: [{ url: imageUrl || DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: `${project.title} case study` }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${project.title} — Wolvexis Technologies`,
-      description: project.summary,
-      images: [imageUrl || DEFAULT_OG_IMAGE],
-    },
+      ...(imageUrl
+        ? {
+            imageUrl,
+            imageWidth: 1024,
+            imageHeight: 571,
+            imageType: imageUrl.endsWith(".png") ? "image/png" : "image/jpeg",
+          }
+        : {}),
+      imageAlt: `${project.title} case study`,
+      twitterTitle: `${project.title} — Wolvexis Technologies`,
+    }),
   }
 }
 

@@ -5,7 +5,7 @@ import { ArrowUpRight, CheckCircle2, Layers, Cpu, Code2, Cloud, Workflow, Sparkl
 import { SERVICES, PROJECTS } from "@/lib/data/site-content"
 import { CtaBanner } from "@/components/sections/cta-banner"
 import { PageHero } from "@/components/layout/page-hero"
-import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
+import { SITE_URL, buildSocialMetadata } from "@/lib/seo/site-config"
 
 export const metadata: Metadata = {
   title: "What We Do — Enterprise Engineering Capabilities",
@@ -14,18 +14,14 @@ export const metadata: Metadata = {
   alternates: {
     canonical: `${SITE_URL}/what-we-do`,
   },
-  openGraph: {
+  ...buildSocialMetadata({
     title: "What We Do — Enterprise Engineering Capabilities | Wolvexis Technologies",
     description:
       "Custom software platforms, SaaS product engineering, Next.js web applications, cloud-native backend systems, and automated workflows.",
-    url: `${SITE_URL}/what-we-do`,
-    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "Wolvexis Technologies Capabilities & Services" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "What We Do — Wolvexis Technologies",
-    images: [DEFAULT_OG_IMAGE],
-  },
+    path: "/what-we-do",
+    imageAlt: "Wolvexis Technologies Capabilities & Services",
+    twitterTitle: "What We Do — Wolvexis Technologies",
+  }),
 }
 
 export default function WhatWeDoPage() {

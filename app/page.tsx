@@ -31,7 +31,7 @@ import { StrokeText } from "@/components/ui/stroke-text"
 import { TypewriterText } from "@/components/ui/typing-text"
 import { ScrollVelocity } from "@/components/ui/scroll-velocity"
 import { StarBorder } from "@/components/ui/star-border"
-import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
+import { SITE_URL, buildSocialMetadata } from "@/lib/seo/site-config"
 
 export const metadata: Metadata = {
   title: "Wolvexis Technologies — Enterprise Software Engineering & Digital Solutions",
@@ -40,29 +40,13 @@ export const metadata: Metadata = {
   alternates: {
     canonical: SITE_URL,
   },
-  openGraph: {
+  ...buildSocialMetadata({
     title: "Wolvexis Technologies — Engineering Tomorrow. Together.",
     description:
       "Enterprise software development, digital product engineering, cloud-native backend systems, and technology consulting.",
-    url: SITE_URL,
-    siteName: "Wolvexis Technologies",
-    type: "website",
-    images: [
-      {
-        url: DEFAULT_OG_IMAGE,
-        width: 1200,
-        height: 630,
-        alt: "Wolvexis Technologies — Engineering Tomorrow. Together.",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Wolvexis Technologies — Engineering Tomorrow. Together.",
-    description:
+    twitterDescription:
       "Enterprise software development, scalable web platforms, cloud architecture, and business automation.",
-    images: [DEFAULT_OG_IMAGE],
-  },
+  }),
 }
 
 export default function HomePage() {
@@ -562,6 +546,100 @@ export default function HomePage() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* ========================================================
+          SECTION 8B — BRAND & ENGINEERING FAQ (SEO + AEO)
+      ======================================================== */}
+      <section className="py-20 lg:py-28 bg-white border-b border-[#E2E6EB]">
+        <div className="site-container">
+          <div className="max-w-3xl mb-12 space-y-3">
+            <SectionBadge icon="shield" label="Brand & Answers" tag="Frequently Asked Questions" variant="blue" size="sm" />
+            <h2 className="text-3xl sm:text-4xl font-bold font-heading text-[#17191B] leading-tight">
+              About Wolvexis Technologies &amp; our work.
+            </h2>
+            <p className="text-[#5A626A] text-base font-light">
+              Clear answers about our company identity, software engineering capabilities, and credential verification.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {[
+              {
+                q: "Is Wolvexis the same as Wolvexis Technologies?",
+                a: "Yes. Wolvexis is the brand name of Wolvexis Technologies (often searched as Wolvexis Technology or Wolvexis Tech, or occasionally mistyped as Walvexis or Wolvex), an independent software development company headquartered in Indore, Madhya Pradesh, India at wolvexistechnologies.cloud.",
+              },
+              {
+                q: "What software services does Wolvexis Technologies provide?",
+                a: "We deliver custom enterprise software development, Next.js and React web platforms, cloud-native backend engineering, business process automation, point-of-sale systems (such as OmniRetail™), and technology consulting worldwide.",
+              },
+              {
+                q: "Where is Wolvexis Technologies located and who do you work with?",
+                a: "Our engineering office is based in Indore, India (PIN 452001), serving startups, SMBs, and enterprise clients across retail, education, agritech, professional services, and community platforms globally.",
+              },
+              {
+                q: "How can I verify a Wolvexis Technologies internship certificate?",
+                a: "Every completion certificate issued by Wolvexis Technologies carries a unique Credential ID that can be verified instantaneously through our official Certificate Verification Portal at /verify-certificate.",
+              },
+            ].map((item) => (
+              <div
+                key={item.q}
+                className="bg-[#F8FAFC] border border-[#E2E6EB] p-6 sm:p-7 space-y-2.5"
+              >
+                <h3 className="text-base sm:text-lg font-heading font-semibold text-[#17191B]">
+                  {item.q}
+                </h3>
+                <p className="text-sm text-[#5A626A] leading-relaxed font-light">
+                  {item.a}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "FAQPage",
+                mainEntity: [
+                  {
+                    "@type": "Question",
+                    name: "Is Wolvexis the same as Wolvexis Technologies?",
+                    acceptedAnswer: {
+                      "@type": "Answer",
+                      text: "Yes. Wolvexis is the brand name of Wolvexis Technologies (often searched as Wolvexis Technology or Wolvexis Tech, or occasionally mistyped as Walvexis or Wolvex), an independent software development company headquartered in Indore, Madhya Pradesh, India at https://www.wolvexistechnologies.cloud.",
+                    },
+                  },
+                  {
+                    "@type": "Question",
+                    name: "What software services does Wolvexis Technologies provide?",
+                    acceptedAnswer: {
+                      "@type": "Answer",
+                      text: "Wolvexis Technologies delivers custom enterprise software development, Next.js and React web platforms, cloud-native backend engineering, business process automation, point-of-sale systems, and technology consulting.",
+                    },
+                  },
+                  {
+                    "@type": "Question",
+                    name: "Where is Wolvexis Technologies located and who do you work with?",
+                    acceptedAnswer: {
+                      "@type": "Answer",
+                      text: "Our engineering headquarters is in Indore, Madhya Pradesh, India (PIN 452001), delivering software platforms for businesses globally.",
+                    },
+                  },
+                  {
+                    "@type": "Question",
+                    name: "How can I verify a Wolvexis Technologies internship certificate?",
+                    acceptedAnswer: {
+                      "@type": "Answer",
+                      text: "Every completion certificate issued by Wolvexis Technologies carries a unique Credential ID verifiable through https://www.wolvexistechnologies.cloud/verify-certificate.",
+                    },
+                  },
+                ],
+              }),
+            }}
+          />
         </div>
       </section>
 

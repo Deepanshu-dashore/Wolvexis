@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
+import { SITE_URL, buildSocialMetadata } from "@/lib/seo/site-config"
 
 export const metadata: Metadata = {
   title: "Apply for Careers & Internships",
@@ -8,18 +8,14 @@ export const metadata: Metadata = {
   alternates: {
     canonical: `${SITE_URL}/careers/apply`,
   },
-  openGraph: {
+  ...buildSocialMetadata({
     title: "Apply to Wolvexis Technologies — Careers & Internships",
     description:
       "Online application portal for full-time engineering positions and student mentorship internships at Wolvexis Technologies.",
-    url: `${SITE_URL}/careers/apply`,
-    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: "Apply to Wolvexis Technologies Careers" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Apply — Wolvexis Technologies Careers",
-    images: [DEFAULT_OG_IMAGE],
-  },
+    path: "/careers/apply",
+    imageAlt: "Apply to Wolvexis Technologies Careers",
+    twitterTitle: "Apply — Wolvexis Technologies Careers",
+  }),
 }
 
 export default function CareersApplyLayout({ children }: { children: React.ReactNode }) {

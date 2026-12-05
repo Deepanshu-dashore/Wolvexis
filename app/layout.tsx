@@ -1,5 +1,5 @@
 import { Plus_Jakarta_Sans, Inter, Geist_Mono } from "next/font/google"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -9,7 +9,11 @@ import { Footer } from "@/components/layout/footer"
 import { IntroOverlay } from "@/components/ui/intro-overlay"
 import { ServiceOfferModal } from "@/components/ui/service-offer-modal"
 import { JsonLd } from "@/components/seo/json-ld"
-import { SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE } from "@/lib/seo/site-config"
+import {
+  SITE_URL,
+  SITE_NAME,
+  buildSocialMetadata,
+} from "@/lib/seo/site-config"
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -43,6 +47,11 @@ export const metadata: Metadata = {
   keywords: [
     "Wolvexis Technologies",
     "Wolvexis",
+    "Wolvexis Technology",
+    "Wolvexis Tech",
+    "Wolvexis Technologies India",
+    "Wolvexis Technologies Indore",
+    "Wolvexis Software Company",
     "Software Engineering Company",
     "Custom Software Development Indore",
     "Enterprise Software Solutions",
@@ -85,34 +94,11 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  openGraph: {
+  ...buildSocialMetadata({
     title: "Wolvexis Technologies — Engineering Tomorrow. Together.",
     description:
       "Independent software engineering company delivering enterprise point-of-sale systems, scalable cloud platforms, and practical engineering mentorship.",
-    url: SITE_URL,
-    siteName: SITE_NAME,
-    locale: "en_US",
-    type: "website",
-    images: [
-      {
-        url: DEFAULT_OG_IMAGE,
-        secureUrl: DEFAULT_OG_IMAGE,
-        width: 1200,
-        height: 630,
-        type: "image/png",
-        alt: "Wolvexis Technologies — Engineering Tomorrow. Together.",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Wolvexis Technologies — Engineering Tomorrow. Together.",
-    description:
-      "Independent software engineering company delivering enterprise point-of-sale systems, scalable cloud platforms, and practical engineering mentorship.",
-    site: "@WolvexisTech",
-    creator: "@WolvexisTech",
-    images: [DEFAULT_OG_IMAGE],
-  },
+  }),
   icons: {
     icon: [
       { url: "/wolvexis-favicon-navy-512.png", type: "image/png", sizes: "512x512" },
@@ -122,13 +108,11 @@ export const metadata: Metadata = {
     apple: "/wolvexis-favicon-navy-512.png",
   },
   manifest: "/manifest.webmanifest",
-  other: {
-    "whatsapp:title": "Wolvexis Technologies — Engineering Tomorrow. Together.",
-    "whatsapp:description":
-      "Independent software engineering company delivering enterprise point-of-sale systems, scalable cloud architectures, and practical engineering mentorship.",
-    "whatsapp:image": DEFAULT_OG_IMAGE,
-  },
   category: "technology",
+}
+
+export const viewport: Viewport = {
+  themeColor: "#0B1F44",
 }
 
 export default function RootLayout({
