@@ -1000,21 +1000,21 @@ export default function AdminApplicationsPage() {
                         <button
                           type="button"
                           onClick={() => openDetailsModal(app)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-white hover:bg-[#F1F5F9] text-[#0F172A] border border-[#CBD5E1] text-[11px] font-semibold rounded-full transition-colors cursor-pointer whitespace-nowrap shadow-2xs"
+                          className="w-7 h-7 inline-flex items-center justify-center bg-white hover:bg-[#F1F5F9] text-[#2563EB] border border-[#CBD5E1] rounded-full transition-colors cursor-pointer shadow-2xs shrink-0"
                           title="View full application & notes"
+                          aria-label={`View details for ${app.name}`}
                         >
-                          <Eye className="w-3 h-3 text-[#2563EB]" />
-                          <span>Details</span>
+                          <Eye className="w-3.5 h-3.5" />
                         </button>
 
                         <button
                           type="button"
                           onClick={() => openEditModal(app)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-semibold rounded-full transition-colors cursor-pointer whitespace-nowrap shadow-2xs"
+                          className="w-7 h-7 inline-flex items-center justify-center bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-300 rounded-full transition-colors cursor-pointer shadow-2xs shrink-0"
                           title="Edit candidate application details"
+                          aria-label={`Edit application for ${app.name}`}
                         >
-                          <Pencil className="w-3 h-3 text-amber-700" />
-                          <span>Edit</span>
+                          <Pencil className="w-3.5 h-3.5" />
                         </button>
 
                         <button
@@ -1123,18 +1123,20 @@ export default function AdminApplicationsPage() {
                     <button
                       type="button"
                       onClick={() => openDetailsModal(app)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#F1F5F9] border border-[#CBD5E1] text-[#0F172A] text-[11px] font-semibold rounded-full cursor-pointer"
+                      className="w-7 h-7 inline-flex items-center justify-center bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] text-[#2563EB] rounded-full cursor-pointer shrink-0"
+                      title="View full application & notes"
+                      aria-label={`View details for ${app.name}`}
                     >
-                      <Eye className="w-3 h-3 text-[#2563EB]" />
-                      <span>Details</span>
+                      <Eye className="w-3.5 h-3.5" />
                     </button>
                     <button
                       type="button"
                       onClick={() => openEditModal(app)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-semibold rounded-full cursor-pointer"
+                      className="w-7 h-7 inline-flex items-center justify-center bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-700 rounded-full cursor-pointer shrink-0"
+                      title="Edit candidate application details"
+                      aria-label={`Edit application for ${app.name}`}
                     >
-                      <Pencil className="w-3 h-3 text-amber-700" />
-                      <span>Edit</span>
+                      <Pencil className="w-3.5 h-3.5" />
                     </button>
                     <button
                       type="button"
