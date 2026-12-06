@@ -21,7 +21,15 @@ interface ApplicationStatusData {
   type: string
   name: string
   email: string
-  status: "submitted" | "under_review" | "interview" | "accepted" | "rejected"
+  status:
+    | "submitted"
+    | "under_review"
+    | "interview"
+    | "accepted"
+    | "onboarded"
+    | "in_progress"
+    | "certificate_issued"
+    | "rejected"
   appliedAt: string
   updatedAt: string
   mentorAssigned?: string
@@ -85,7 +93,8 @@ function StatusTracker() {
     { key: "submitted", label: "Application Logged", desc: "Logged in Wolvexis system" },
     { key: "under_review", label: "Codebase Review", desc: "Evaluation of code & portfolio" },
     { key: "interview", label: "Technical Sync", desc: "Discussion with engineering lead" },
-    { key: "accepted", label: "Final Milestone", desc: "Decision & onboarding" },
+    { key: "accepted", label: "Onboarding & Active Track", desc: "Accepted, onboarded & active work" },
+    { key: "certificate_issued", label: "Completion & Credential", desc: "Final decision & certificate issued" },
   ]
 
   const getStepIndex = (status: string) => {
@@ -97,8 +106,12 @@ function StatusTracker() {
       case "interview":
         return 2
       case "accepted":
-      case "rejected":
+      case "onboarded":
+      case "in_progress":
         return 3
+      case "certificate_issued":
+      case "rejected":
+        return 4
       default:
         return 0
     }
@@ -177,7 +190,7 @@ function StatusTracker() {
               Application Milestones
             </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
               {steps.map((step, idx) => {
                 const isPassed = idx < currentStep
                 const isCurrent = idx === currentStep
@@ -225,14 +238,16 @@ function StatusTracker() {
               </span>
               <span
                 className={`text-xs font-mono font-bold px-3 py-1 rounded-full uppercase tracking-wider ${
-                  data.status === "accepted"
+                  data.status === "accepted" || data.status === "onboarded" || data.status === "certificate_issued"
                     ? "bg-emerald-100 text-emerald-800"
+                    : data.status === "in_progress"
+                    ? "bg-indigo-100 text-indigo-800"
                     : data.status === "rejected"
                     ? "bg-slate-200 text-slate-700"
                     : "bg-blue-100 text-blue-800"
                 }`}
               >
-                {data.status.replace("_", " ").toUpperCase()}
+                {data.status.replace(/_/g, " ").toUpperCase()}
               </span>
             </div>
 
@@ -266,6 +281,54 @@ function StatusTracker() {
                 )}
                 <p className="text-xs text-[#64748B]">
                   Please check your inbox for your formal Onboarding Welcome Email with GitHub repository access instructions.
+                </p>
+              </div>
+            )}
+
+            {data.status === "onboarded" && (
+              <div className="space-y-2">
+                <p className="text-sm font-semibold text-emerald-800">
+                  You have been officially Onboarded onto the Wolvexis Engineering Track.
+                </p>
+                {data.mentorAssigned && (
+                  <p className="text-xs text-[#334155] font-mono">
+                    Assigned Mentor: <strong className="text-[#0F172A]">{data.mentorAssigned}</strong>
+                  </p>
+                )}
+                <p className="text-xs text-[#64748B]">
+                  Your onboarding letter and track workspace instructions have been issued. Check your inbox for sprint guidelines.
+                </p>
+              </div>
+            )}
+
+            {data.status === "in_progress" && (
+              <div className="space-y-2">
+                <p className="text-sm font-semibold text-indigo-800">
+                  Your internship / engineering track is currently In Progress.
+                </p>
+                {data.mentorAssigned && (
+                  <p className="text-xs text-[#334155] font-mono">
+                    Assigned Mentor: <strong className="text-[#0F172A]">{data.mentorAssigned}</strong>
+                  </p>
+                )}
+                <p className="text-xs text-[#64748B]">
+                  Continue collaborating with your assigned lead on repository milestones and pull request reviews.
+                </p>
+              </div>
+            )}
+
+            {data.status === "certificate_issued" && (
+              <div className="space-y-2">
+                <p className="text-sm font-semibold text-emerald-800">
+                  Track Completed! Your official Wolvexis Certificate of Completion has been issued.
+                </p>
+                {data.mentorAssigned && (
+                  <p className="text-xs text-[#334155] font-mono">
+                    Supervising Mentor: <strong className="text-[#0F172A]">{data.mentorAssigned}</strong>
+                  </p>
+                )}
+                <p className="text-xs text-[#64748B]">
+                  Check your inbox for your PDF credential and verify it anytime using the Certificate Verification Portal.
                 </p>
               </div>
             )}

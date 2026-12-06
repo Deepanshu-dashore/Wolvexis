@@ -22,9 +22,8 @@ export default async function AdminLayout({
 
   // Note: if user is not authenticated, AdminNav or child login page handles the view.
   return (
-    <div className="min-h-screen bg-[#F4F6F8] text-[#0F172A] flex flex-col font-sans">
-      <AdminNav authenticated={session.authenticated} email={session.email} />
-      <main className="flex-1">{children}</main>
-    </div>
+    <AdminNav authenticated={session.authenticated} email={session.email}>
+      {children}
+    </AdminNav>
   )
 }

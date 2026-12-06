@@ -1,19 +1,47 @@
 import { NextResponse } from "next/server"
 import { getAdminSession } from "@/lib/auth/admin-auth"
-import { getApplications, updateApplicationDetails, createCertificate, type EditableApplicationFields } from "@/lib/db/repo"
+import { getApplicationsPaginated, updateApplicationDetails, createCertificate, type EditableApplicationFields } from "@/lib/db/repo"
 import { sendCandidateOnboardingEmail, sendCertificateEmail } from "@/lib/email/service"
 
-export async function GET() {
+export async function GET(request: Request) {
   const session = await getAdminSession()
   if (!session.authenticated) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  const applications = await getApplications()
-  return NextResponse.json({ success: true, applications })
+  const { searchParams } = new URL(request.url)
+  const page = Number(searchParams.get("page") || "1")
+  const limit = Number(searchParams.get("limit") || "10")
+  const type = searchParams.get("type") || "all"
+  const status = searchParams.get("status") || "all"
+  const search = searchParams.get("search") || ""
+
+  const result = await getApplicationsPaginated({
+    page: Number.isFinite(page) ? page : 1,
+    limit: Number.isFinite(limit) ? limit : 10,
+    type,
+    status,
+    search,
+  })
+
+  return NextResponse.json({
+    success: true,
+    applications: result.applications,
+    pagination: result.pagination,
+    counts: result.counts,
+  })
 }
 
-const VALID_STATUSES = ["submitted", "under_review", "interview", "accepted", "rejected"] as const
+const VALID_STATUSES = [
+  "submitted",
+  "under_review",
+  "interview",
+  "accepted",
+  "onboarded",
+  "in_progress",
+  "certificate_issued",
+  "rejected",
+] as const
 const VALID_TYPES = ["job", "internship"] as const
 
 export async function PATCH(request: Request) {

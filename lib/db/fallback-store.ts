@@ -1,3 +1,4 @@
+import type { ApplicationStatus } from "./models/application"
 import { INITIAL_JOBS, SeedJob } from "./seed-data"
 
 export interface StoredInquiry {
@@ -35,7 +36,7 @@ export interface StoredApplication {
   linkedinUrl?: string
   resumeUrl: string
   coverLetter?: string
-  status: "submitted" | "under_review" | "interview" | "accepted" | "rejected"
+  status: ApplicationStatus
   internalNotes?: string
   mentorAssigned?: string
   internshipId?: string

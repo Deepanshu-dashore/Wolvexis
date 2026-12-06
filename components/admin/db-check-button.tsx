@@ -97,10 +97,10 @@ export function DbCheckButton({
         <button
           type="button"
           onClick={runDbCheck}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white/85 hover:text-white bg-white/10 hover:bg-white/15 border border-white/15 rounded-lg transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#334155] hover:text-[#0F172A] bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] rounded-full transition-colors cursor-pointer shadow-2xs"
           title="Check MongoDB Connection & Collections"
         >
-          <Database className="w-3.5 h-3.5 text-[#D4AF6A]" />
+          <Database className="w-3.5 h-3.5 text-[#635BFF]" />
           <span className="hidden sm:inline">DB Check</span>
         </button>
       ) : (

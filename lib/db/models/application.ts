@@ -1,5 +1,15 @@
 import mongoose, { Schema, Document, Model } from "mongoose"
 
+export type ApplicationStatus =
+  | "submitted"
+  | "under_review"
+  | "interview"
+  | "accepted"
+  | "onboarded"
+  | "in_progress"
+  | "certificate_issued"
+  | "rejected"
+
 export interface IApplication extends Document {
   referenceId: string
   jobId?: string
@@ -13,7 +23,7 @@ export interface IApplication extends Document {
   linkedinUrl?: string
   resumeUrl: string
   coverLetter?: string
-  status: "submitted" | "under_review" | "interview" | "accepted" | "rejected"
+  status: ApplicationStatus
   internalNotes?: string
   mentorAssigned?: string
   internshipId?: string
@@ -83,7 +93,16 @@ const ApplicationSchema: Schema = new Schema<IApplication>(
     },
     status: {
       type: String,
-      enum: ["submitted", "under_review", "interview", "accepted", "rejected"],
+      enum: [
+        "submitted",
+        "under_review",
+        "interview",
+        "accepted",
+        "onboarded",
+        "in_progress",
+        "certificate_issued",
+        "rejected",
+      ],
       default: "submitted",
     },
     internalNotes: {

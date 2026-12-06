@@ -1,7 +1,7 @@
 import { connectToDatabase } from "./mongodb"
 import Inquiry, { IInquiry } from "./models/inquiry"
 import Job, { IJob } from "./models/job"
-import Application, { IApplication } from "./models/application"
+import Application, { IApplication, type ApplicationStatus } from "./models/application"
 import MailLog from "./models/mail-log"
 import Certificate from "./models/certificate"
 import { fallbackStore, StoredInquiry, StoredJob, StoredApplication, StoredMailLog, StoredCertificate } from "./fallback-store"
@@ -186,33 +186,171 @@ export async function getApplications(): Promise<StoredApplication[]> {
   if (db.isConnected) {
     try {
       const items = await Application.find().sort({ createdAt: -1 }).lean()
-      return items.map((item: any) => ({
-        _id: String(item._id),
-        referenceId: item.referenceId,
-        jobId: item.jobId,
-        roleTitle: item.roleTitle,
-        type: item.type,
-        name: item.name,
-        email: item.email,
-        phone: item.phone,
-        portfolioUrl: item.portfolioUrl,
-        githubUrl: item.githubUrl,
-        linkedinUrl: item.linkedinUrl,
-        resumeUrl: item.resumeUrl,
-        coverLetter: item.coverLetter,
-        status: item.status,
-        internalNotes: item.internalNotes,
-        mentorAssigned: item.mentorAssigned,
-        internshipId: item.internshipId,
-        certificateId: item.certificateId,
-        createdAt: item.createdAt ? new Date(item.createdAt).toISOString() : new Date().toISOString(),
-        updatedAt: item.updatedAt ? new Date(item.updatedAt).toISOString() : new Date().toISOString(),
-      }))
+      return items.map(mapApplicationDoc)
     } catch (e) {
       console.error("[DB Repo] Fallback getApplications:", e)
     }
   }
   return fallbackStore.applications
+}
+
+export interface PaginatedApplicationsResult {
+  applications: StoredApplication[]
+  pagination: {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+    hasNextPage: boolean
+    hasPrevPage: boolean
+  }
+  counts: {
+    all: number
+    submitted: number
+    under_review: number
+    interview: number
+    accepted: number
+    onboarded: number
+    in_progress: number
+    certificate_issued: number
+    rejected: number
+  }
+}
+
+function buildStatusCounts(items: Array<{ status: string }>) {
+  const counts = {
+    all: items.length,
+    submitted: 0,
+    under_review: 0,
+    interview: 0,
+    accepted: 0,
+    onboarded: 0,
+    in_progress: 0,
+    certificate_issued: 0,
+    rejected: 0,
+  }
+  for (const item of items) {
+    if (item.status in counts && item.status !== "all") {
+      counts[item.status as keyof typeof counts] += 1
+    }
+  }
+  return counts
+}
+
+export async function getApplicationsPaginated(options: {
+  page?: number
+  limit?: number
+  type?: string
+  status?: string
+  search?: string
+} = {}): Promise<PaginatedApplicationsResult> {
+  const limit = Math.min(100, Math.max(1, Math.floor(options.limit || 10)))
+  const requestedPage = Math.max(1, Math.floor(options.page || 1))
+  const type = options.type && options.type !== "all" ? options.type : undefined
+  const status = options.status && options.status !== "all" ? options.status : undefined
+  const search = options.search?.trim() || ""
+
+  const db = await connectToDatabase()
+  if (db.isConnected) {
+    try {
+      const filter: Record<string, any> = {}
+      if (type) filter.type = type
+      if (status) filter.status = status
+      if (search) {
+        const regex = new RegExp(escapeRegExp(search), "i")
+        filter.$or = [
+          { name: regex },
+          { email: regex },
+          { roleTitle: regex },
+          { referenceId: regex },
+        ]
+      }
+
+      const [total, rawCounts] = await Promise.all([
+        Application.countDocuments(filter),
+        Application.aggregate([
+          { $group: { _id: "$status", count: { $sum: 1 } } },
+        ]),
+      ])
+
+      const totalPages = Math.max(1, Math.ceil(total / limit))
+      const page = Math.min(requestedPage, totalPages)
+      const skip = (page - 1) * limit
+
+      const items = await Application.find(filter)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean()
+
+      const counts = {
+        all: 0,
+        submitted: 0,
+        under_review: 0,
+        interview: 0,
+        accepted: 0,
+        onboarded: 0,
+        in_progress: 0,
+        certificate_issued: 0,
+        rejected: 0,
+      }
+      for (const row of rawCounts) {
+        counts.all += row.count
+        if (row._id && row._id in counts && row._id !== "all") {
+          counts[row._id as keyof typeof counts] = row.count
+        }
+      }
+
+      return {
+        applications: items.map(mapApplicationDoc),
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages,
+          hasNextPage: page < totalPages,
+          hasPrevPage: page > 1,
+        },
+        counts,
+      }
+    } catch (e) {
+      console.error("[DB Repo] Fallback getApplicationsPaginated:", e)
+    }
+  }
+
+  const allItems = fallbackStore.applications
+  const filtered = allItems.filter((app) => {
+    if (type && app.type !== type) return false
+    if (status && app.status !== status) return false
+    if (search) {
+      const q = search.toLowerCase()
+      return (
+        app.name.toLowerCase().includes(q) ||
+        app.email.toLowerCase().includes(q) ||
+        app.roleTitle.toLowerCase().includes(q) ||
+        app.referenceId.toLowerCase().includes(q)
+      )
+    }
+    return true
+  })
+
+  const total = filtered.length
+  const totalPages = Math.max(1, Math.ceil(total / limit))
+  const page = Math.min(requestedPage, totalPages)
+  const skip = (page - 1) * limit
+
+  return {
+    applications: filtered.slice(skip, skip + limit),
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPrevPage: page > 1,
+    },
+    counts: buildStatusCounts(allItems),
+  }
 }
 
 function escapeRegExp(str: string): string {
@@ -444,7 +582,7 @@ export async function updateApplicationDetails(
 
 export async function updateApplicationStatus(
   id: string,
-  status: "submitted" | "under_review" | "interview" | "accepted" | "rejected",
+  status: ApplicationStatus,
   mentorAssigned?: string,
   internalNotes?: string
 ) {
